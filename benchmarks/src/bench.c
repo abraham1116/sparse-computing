@@ -1,4 +1,4 @@
-/* Portable reference workload: same Mandelbrot checksum as spatial/compute/workloads.py.
+/* Portable reference workload: same Mandelbrot checksum as sparse_computing/compute/workloads.py.
  * Built for Mach-O (native), Linux ELF, Windows PE and WASM/WASI from this single source.
  * Output: "RESULT <checksum> <elapsed_ms>"                                              */
 #include <stdio.h>

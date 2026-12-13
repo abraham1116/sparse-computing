@@ -1,10 +1,10 @@
-# Spatial Computing
+# Sparse Computing
 
 **Measure. Decide. Prove.**
 
-One objective for the whole infrastructure: get every job done correctly at the lowest cost, and prove it. Spatial Computing prices every way to run a job across compute, memory, runtime, AI and a fleet of machines, picks the cheapest, and records the estimate next to what really happened. A gain is claimed only when it is measured. It does not add RAM, cores or GPUs: it compares execution strategies on the hardware you have, trades one resource for another in numbers, and says plainly what it cannot do.
+One objective for the whole infrastructure: get every job done correctly at the lowest cost, and prove it. Sparse Computing prices every way to run a job across compute, memory, runtime, AI and a fleet of machines, picks the cheapest, and records the estimate next to what really happened. A gain is claimed only when it is measured. It does not add RAM, cores or GPUs: it compares execution strategies on the hardware you have, trades one resource for another in numbers, and says plainly what it cannot do.
 
-> **Status: v0.22.0, early-stage open-source toolkit.** Everything here was built and measured on a single 2017 MacBook Pro (Intel i7-7660U, 2 cores, 16 GB). Nothing has been proven on a second machine or a data-center GPU. See [Limitations](docs/LIMITATIONS.md) and the [site](https://spatial-computing-ecru.vercel.app).
+> **Status: v0.22.0, early-stage open-source toolkit.** Everything here was built and measured on a single 2017 MacBook Pro (Intel i7-7660U, 2 cores, 16 GB). Nothing has been proven on a second machine or a data-center GPU. See [Limitations](docs/LIMITATIONS.md) and the [site](https://sparse-computing.vercel.app).
 
 [Français](README.fr.md)
 
@@ -14,14 +14,14 @@ Python 3.10 or newer.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install spatial-computing
-spatial audit
+pip install sparse-computing
+sparse audit
 ```
 
 From source, to develop:
 
 ```bash
-git clone https://github.com/abraham1116/spatial-computing && cd spatial-computing
+git clone https://github.com/abraham1116/sparse-computing && cd sparse-computing
 pip install -e ".[dev]"
 pytest
 ```
@@ -37,28 +37,28 @@ shasum -a 256 -c SHA256SUMS
 
 ## Console (accounts, apps, API keys, jobs, billing)
 ```bash
-spatial token init --master-key-file hub.key
-spatial serve hub --master-key-file hub.key --port 7700 --usage-file usage.jsonl --revoked-file revoked.txt
-spatial platform serve --master-key-file hub.key --hub 127.0.0.1:7700 --usage-file usage.jsonl --revoked-file revoked.txt
+sparse token init --master-key-file hub.key
+sparse serve hub --master-key-file hub.key --port 7700 --usage-file usage.jsonl --revoked-file revoked.txt
+sparse platform serve --master-key-file hub.key --hub 127.0.0.1:7700 --usage-file usage.jsonl --revoked-file revoked.txt
 # open http://127.0.0.1:8090/ : sign up, create an app, create a node key and a client key
-spatial agent --hub 127.0.0.1:7700 --token-file node.tok     # the machine appears in Fleet; submit jobs from Jobs
+sparse agent --hub 127.0.0.1:7700 --token-file node.tok     # the machine appears in Fleet; submit jobs from Jobs
 ```
 Production (hub, console, HTTPS): `docker compose --env-file deploy/.env up -d --build`. See [docs/PLATFORM.md](docs/PLATFORM.md) and [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Use
 
 ```bash
-spatial audit                       # hardware, current usage, limits of this machine
-spatial status                      # honest status of every engine
-spatial plan app.exe                # detected format + execution routes, with reasons
-spatial run  app.elf 600 300        # run through the first feasible route (micro-VM here)
-spatial bench all                   # redo every measurement and regenerate the results table
+sparse audit                       # hardware, current usage, limits of this machine
+sparse status                      # honest status of every engine
+sparse plan app.exe                # detected format + execution routes, with reasons
+sparse run  app.elf 600 300        # run through the first feasible route (micro-VM here)
+sparse bench all                   # redo every measurement and regenerate the results table
 ```
 
 Tiered memory as a library:
 
 ```python
-from spatial.memory import TieredStore, FileBackend
+from sparse_computing.memory import TieredStore, FileBackend
 st = TieredStore(hot_bytes=16 << 20, compressed_bytes=16 << 20,
                  far=FileBackend("/tmp/far.bin"), prefetch=16, keep_far_copy=True)
 st.put(0, b"..." * 1000); st.get(0); print(st.stats())
@@ -75,9 +75,9 @@ st.put(0, b"..." * 1000); st.get(0); print(st.stats())
 | Tiered memory (hot / compressed / far) | operational prototype | `tests/test_memory.py`, `benchmarks/bench_memory.py` |
 | Runtime Engine (inspect binaries, route, micro-VM, WASI, containers incl. ARM64 via emulation) | operational prototype | `tests/test_runtime.py`, `benchmarks/bench_runtime.py` |
 | Portable kernels (one source, CPU/Metal/CUDA/HIP/Triton; market-vertical presets) | first components | `tests/test_kernel.py`, `benchmarks/bench_kernel.py` |
-| Live GPU market prices (`spatial market`, read-only, no account) | first components | `tests/test_market.py`, [docs/MARKET.md](docs/MARKET.md) |
-| In-vehicle multi-chip placement (`spatial automotive`, declared chip specs, no real silicon) | first components | `tests/test_automotive.py`, [docs/AUTOMOTIVE.md](docs/AUTOMOTIVE.md) |
-| Redundant-execution verification, fleet screening and signed attestations (`spatial verify`, `spatial screen`, `spatial attest`; faults injected in tests, not cryptographic proof, see limits) | first components | `tests/test_verify.py`, `tests/test_screen.py`, `tests/test_attest.py`, [docs/VERIFY.md](docs/VERIFY.md) |
+| Live GPU market prices (`sparse market`, read-only, no account) | first components | `tests/test_market.py`, [docs/MARKET.md](docs/MARKET.md) |
+| In-vehicle multi-chip placement (`sparse automotive`, declared chip specs, no real silicon) | first components | `tests/test_automotive.py`, [docs/AUTOMOTIVE.md](docs/AUTOMOTIVE.md) |
+| Redundant-execution verification, fleet screening and signed attestations (`sparse verify`, `sparse screen`, `sparse attest`; faults injected in tests, not cryptographic proof, see limits) | first components | `tests/test_verify.py`, `tests/test_screen.py`, `tests/test_attest.py`, [docs/VERIFY.md](docs/VERIFY.md) |
 | AI, Intelligence | first components (toy model) | `tests/test_engines.py`, `tests/test_domains.py` |
 
 Measured on the reference machine (AC power): Numba JIT ×31.6 over pure Python with an identical result; 0.88 s to boot an isolated Linux micro-VM on macOS; −75 % local RAM for a skewed-access dataset at 107× the mean access latency. Full table and conditions: [docs/RESULTATS.fr.md](docs/RESULTATS.fr.md).
@@ -94,7 +94,7 @@ The core in this repository is licensed under [Apache-2.0](LICENSE). Advanced pl
 
 ## Documentation
 
-The site has the full reference: <https://spatial-computing-ecru.vercel.app> (English and French). [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) is current and in English; the other in-repo reports are historical v0.1 notes in French, and English translations are welcome (see [CONTRIBUTING](CONTRIBUTING.md)).
+The site has the full reference: <https://sparse-computing.vercel.app> (English and French). [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) is current and in English; the other in-repo reports are historical v0.1 notes in French, and English translations are welcome (see [CONTRIBUTING](CONTRIBUTING.md)).
 
 ## Contributing
 

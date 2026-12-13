@@ -4,8 +4,8 @@ import math
 
 import pytest
 
-from spatial.interconnect import choose, fit_link, launch, predict
-from spatial.interconnect import tasks
+from sparse_computing.interconnect import choose, fit_link, launch, predict
+from sparse_computing.interconnect import tasks
 
 
 @pytest.mark.parametrize("n,algo", [(2, "ring"), (3, "ring"), (4, "ring"), (2, "halving_doubling"), (4, "halving_doubling"),

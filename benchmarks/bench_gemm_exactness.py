@@ -10,9 +10,9 @@ import sys
 import numpy as np
 from common import context, save
 
-from spatial.fabric import metal
-from spatial.kernel import kernel
-from spatial.verify import screen_kernel
+from sparse_computing.fabric import metal
+from sparse_computing.kernel import kernel
+from sparse_computing.verify import screen_kernel
 
 
 @kernel

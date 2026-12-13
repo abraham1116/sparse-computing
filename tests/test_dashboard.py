@@ -6,9 +6,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from spatial.fleet import Hub, serve_hub
-from spatial.fleet.alerts import AlertEngine, post_webhook
-from spatial.fleet.dashboard import Dashboard
+from sparse_computing.fleet import Hub, serve_hub
+from sparse_computing.fleet.alerts import AlertEngine, post_webhook
+from sparse_computing.fleet.dashboard import Dashboard
 
 TOK = b"dash"
 GB = 2 ** 30
@@ -64,7 +64,7 @@ def test_dashboard_serves_state_only_on_loopback_with_the_key_and_read_only():
         assert get(d.port, f"/?key={d.key}", host="evil.example.com")[0] == 403  # DNS rebinding
         assert get(d.port, f"/?key={d.key}", method="POST")[0] == 405            # read-only
         st, page = get(d.port, f"/?key={d.key}")
-        assert st == 200 and b"Spatial Fleet" in page and b"esc=" in page       # page escapes what it prints
+        assert st == 200 and b"Sparse Fleet" in page and b"esc=" in page       # page escapes what it prints
         st, body = get(d.port, f"/api/state?key={d.key}")
         s = json.loads(body)
         assert st == 200 and {n["node"] for n in s["nodes"]} == {"n1", "<img src=x onerror=alert(1)>"}

@@ -3,8 +3,8 @@ import os
 import numpy as np
 import pytest
 
-from spatial.memory import FarArray, FileBackend, RemoteBackend, TieredStore
-from spatial.memory.pageserver import LocalPageServer
+from sparse_computing.memory import FarArray, FileBackend, RemoteBackend, TieredStore
+from sparse_computing.memory.pageserver import LocalPageServer
 
 PAGE = 16384
 

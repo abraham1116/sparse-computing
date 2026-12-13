@@ -5,12 +5,12 @@ import time
 
 import pytest
 
-from spatial.compute import workloads
-from spatial.compute.worker import serve as serve_worker
-from spatial.core import auth
-from spatial.core.ledger import Ledger
-from spatial.core.protocol import RpcClient, RpcServer
-from spatial.memory.pageserver import PageStore
+from sparse_computing.compute import workloads
+from sparse_computing.compute.worker import serve as serve_worker
+from sparse_computing.core import auth
+from sparse_computing.core.ledger import Ledger
+from sparse_computing.core.protocol import RpcClient, RpcServer
+from sparse_computing.memory.pageserver import PageStore
 
 
 def _echo(h, b):
@@ -52,7 +52,7 @@ def test_session_keys_are_ephemeral_so_a_leaked_secret_cannot_decrypt_a_recordin
     # the attacker knows the secret and saw both public keys and both nonces; without an
     # ephemeral private key the best it can do is the old, secret-only derivation:
     from cryptography.exceptions import InvalidTag
-    from spatial.core.protocol import SecureChannel
+    from sparse_computing.core.protocol import SecureChannel
     forged = SecureChannel(socket.socket(), secret, nonce_s, nonce_c, is_server=False)
     record = s2c[48:]
     n = int.from_bytes(record[:4], "big")

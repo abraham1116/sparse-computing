@@ -3,8 +3,8 @@ import threading
 
 import pytest
 
-from spatial.memory import SharedPages, VersionConflict
-from spatial.memory.pageserver import LocalPageServer
+from sparse_computing.memory import SharedPages, VersionConflict
+from sparse_computing.memory.pageserver import LocalPageServer
 
 
 def test_two_writers_never_lose_an_update():

@@ -2,9 +2,9 @@
 import numpy as np
 import pytest
 
-from spatial.fabric import metal
-from spatial.kernel.library import batch_score, collatz, mandelbrot
-from spatial.verify import VerificationError, consensus, verify_kernel
+from sparse_computing.fabric import metal
+from sparse_computing.kernel.library import batch_score, collatz, mandelbrot
+from sparse_computing.verify import VerificationError, consensus, verify_kernel
 
 needs_metal = pytest.mark.skipif(not metal.available(), reason="no Metal")
 
@@ -76,15 +76,15 @@ def test_verify_kernel_cpu_vs_metal_float_kernel_agrees_within_tolerance():
 
 
 def test_cli_verify_runs(capsys):
-    from spatial.cli import main
+    from sparse_computing.cli import main
     assert main(["verify", "--family", "collatz", "--n", "8", "--devices", "cpu,cpu", "--exact", "--params", '{"limit":100}']) == 0
     out = capsys.readouterr().out
     assert "AGREE" in out
 
 
 def test_cli_verify_disagree_exits_nonzero(capsys, monkeypatch):
-    import spatial.kernel.library as lib
-    from spatial.kernel.dsl import Kernel
+    import sparse_computing.kernel.library as lib
+    from sparse_computing.kernel.dsl import Kernel
 
     calls = {"n": 0}
     real_run = lib.collatz.run
@@ -98,6 +98,6 @@ def test_cli_verify_disagree_exits_nonzero(capsys, monkeypatch):
         return out
 
     monkeypatch.setattr(lib.collatz, "run", fake_run)
-    from spatial.cli import main
+    from sparse_computing.cli import main
     assert main(["verify", "--family", "collatz", "--n", "8", "--devices", "cpu,cpu", "--exact", "--params", '{"limit":100}']) == 1
     assert "DISAGREE" in capsys.readouterr().out

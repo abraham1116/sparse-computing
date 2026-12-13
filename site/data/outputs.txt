@@ -26,7 +26,7 @@ benchmarks/build/bench-linux.elf: elf / linux / x86_64 64-bit
   [x] microvm-tcg      software emulation (works without HVF or across CPU families)
   [ ] container        no Docker/Podman installed
 ### run_elf
-[spatial] route=microvm-hvf ok=True wall=1.63s 
+[sparse] route=microvm-hvf ok=True wall=1.63s 
 RESULT 4503273 18.812
 ### q_bell
 bell counts: {'00': 989, '11': 1011}
@@ -63,4 +63,4 @@ far_hits 16
 prefetched 240
 clean_evictions 227
 ### unknown
-spatial: FileNotFoundError: [Errno 2] No such file or directory: '/nonexistent'
+sparse: FileNotFoundError: [Errno 2] No such file or directory: '/nonexistent'

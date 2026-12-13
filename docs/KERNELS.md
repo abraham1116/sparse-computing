@@ -15,7 +15,7 @@ Optional, later: ZLUDA could be listed as an external runtime for a customer who
 
 ## Language
 ```python
-from spatial.kernel import kernel
+from sparse_computing.kernel import kernel
 
 @kernel
 def collatz(i: int, j: int, n: int, limit: int):

@@ -14,8 +14,8 @@ sys.path.insert(0, str(ROOT))
 RESULTS = ROOT / "benchmarks" / "results"
 RESULTS.mkdir(parents=True, exist_ok=True)
 
-from spatial.compute import detect_node, snapshot  # noqa: E402
-from spatial.core import energy  # noqa: E402
+from sparse_computing.compute import detect_node, snapshot  # noqa: E402
+from sparse_computing.core import energy  # noqa: E402
 
 
 def context() -> dict:

@@ -2,11 +2,11 @@
 import numpy as np
 import pytest
 
-from spatial.ai import ToyTransformer, measure_restore_vs_recompute
-from spatial.compute import detect_node
-from spatial.compute.scheduler import ComputeScheduler
-from spatial.core.ledger import Ledger
-from spatial.memory import FileBackend, TieredStore
+from sparse_computing.ai import ToyTransformer, measure_restore_vs_recompute
+from sparse_computing.compute import detect_node
+from sparse_computing.compute.scheduler import ComputeScheduler
+from sparse_computing.core.ledger import Ledger
+from sparse_computing.memory import FileBackend, TieredStore
 
 
 def test_ai_kv_cache_restore_equals_recompute_and_is_measured(tmp_path):

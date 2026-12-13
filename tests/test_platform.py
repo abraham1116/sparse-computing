@@ -9,14 +9,14 @@ import time
 
 import pytest
 
-from spatial.core.auth import Authorizer
-from spatial.core.protocol import RpcClient
-from spatial.fleet import Agent, serve_hub
-from spatial.platform import security as sec
-from spatial.platform.billing import Pricing, Stripe
-from spatial.platform.db import DB
-from spatial.platform.server import serve
-from spatial.platform.service import ApiError, Platform, period_of
+from sparse_computing.core.auth import Authorizer
+from sparse_computing.core.protocol import RpcClient
+from sparse_computing.fleet import Agent, serve_hub
+from sparse_computing.platform import security as sec
+from sparse_computing.platform.billing import Pricing, Stripe
+from sparse_computing.platform.db import DB
+from sparse_computing.platform.server import serve
+from sparse_computing.platform.service import ApiError, Platform, period_of
 
 PW = "correct horse battery"
 
@@ -132,7 +132,7 @@ def test_apps_belong_to_their_owner_and_keys_are_shown_once_and_revocable(tmp_pa
     node = pf.create_key(a, app["id"], "n1", "node")
     assert set(auth.principal(node["token"].split("~")[0]).scopes) == {"fleet:report", "fleet:work"}
     pf.revoke_key(a, app["id"], key["id"])
-    from spatial.core.auth import AuthError
+    from sparse_computing.core.auth import AuthError
     with pytest.raises(AuthError):
         auth.principal(cred)                                                     # revoked at once (and via the file for a hub process)
     assert f"app{app['id']}:k{key['id']}" in open(tmp_path / "revoked.txt").read()
@@ -156,7 +156,7 @@ def test_a_second_authorizer_reading_the_revoked_file_rejects_the_key(tmp_path):
     cred = key["token"].split("~")[0]
     assert hub_side.principal(cred)
     pf.revoke_key(u, app["id"], key["id"])
-    from spatial.core.auth import AuthError
+    from sparse_computing.core.auth import AuthError
     with pytest.raises(AuthError):
         hub_side.principal(cred)
 
@@ -357,7 +357,7 @@ def test_http_signup_cookie_flags_csrf_origin_and_security_headers(web):
 def test_http_static_app_is_served_and_path_traversal_is_refused(web):
     c, _ = web
     st, body, r = c.req("GET", "/")
-    assert st == 200 and b"Spatial Computing" in body and r.getheader("Content-Type").startswith("text/html")
+    assert st == 200 and b"Sparse Computing" in body and r.getheader("Content-Type").startswith("text/html")
     assert c.req("GET", "/app.js")[0] == 200 and c.req("GET", "/style.css")[0] == 200 and c.req("GET", "/fonts/Inter-normal-400.woff2")[0] == 200
     assert c.req("GET", "/..%2f..%2fetc/passwd.txt")[0] == 404
     st, body, _ = c.req("GET", "/../../../etc/passwd")

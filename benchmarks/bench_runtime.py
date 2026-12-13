@@ -13,9 +13,9 @@ import tempfile
 import time
 
 from common import ROOT, med, save
-from spatial.compute import workloads
-from spatial.runtime import execute, inspect, plan, toolchain
-from spatial.runtime.envs import IsolatedEnv, detect_interpreters
+from sparse_computing.compute import workloads
+from sparse_computing.runtime import execute, inspect, plan, toolchain
+from sparse_computing.runtime.envs import IsolatedEnv, detect_interpreters
 
 N, ITERS = "1500", "300"
 
@@ -64,7 +64,7 @@ def main():
         out["runs"].append(row)
         print(row)
     # dependency management: isolated environment creation
-    with tempfile.TemporaryDirectory(prefix="spatial-env-") as td:
+    with tempfile.TemporaryDirectory(prefix="sparse-env-") as td:
         env = IsolatedEnv(td + "/env")
         t = env.create(["tomli==2.0.1"])
         r = env.run("import tomli, sys; print(tomli.__name__, sys.version_info[:2])")

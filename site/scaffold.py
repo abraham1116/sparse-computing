@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-REPO = "https://github.com/abraham1116/spatial-computing"
+REPO = "https://github.com/abraham1116/sparse-computing"
 TEST_COUNT = 321   # checked against pytest's collected total by tests/test_site_claims.py
 E = html.escape
 
@@ -53,7 +53,7 @@ def nav(base, active, alt):
         return f'<a href="{base}{href}"{cur} class="{cls}">{label}</a>'
     other = "FR" if CFG["lang"] == "en" else "EN"
     other_name = "Français" if CFG["lang"] == "en" else "English"
-    return (f'<header class="nav"><div class="wrap"><a class="brand" href="{base}index.html"><img src="{p}assets/logo.svg" alt="">Spatial Computing</a>'
+    return (f'<header class="nav"><div class="wrap"><a class="brand" href="{base}index.html"><img src="{p}assets/logo.svg" alt="">Sparse Computing</a>'
             f'<nav aria-label="{ui["nav_label"]}">{a("docs/index.html", "Docs", "docs")}{a("index.html#proof", ui["proof"], "p", "hide-sm")}'
             f'<a class="hide-sm" href="{REPO}" rel="noopener">GitHub</a>'
             + (f'<a class="hide-sm" href="{os.environ["CONSOLE_URL"]}">{ui.get("signin", "Sign in")}</a>' if os.environ.get("CONSOLE_URL") else "") +
@@ -81,7 +81,7 @@ def doc(key, title, lead, body, panels):
     side = "".join(f'<h4>{g}</h4>' + "".join(
         f'<a href="{k}.html"' + (' aria-current="page"' if k == key else "") + f'>{t}</a>' for k, t in items) for g, items in groups)
     alt = alt_url(True, key)
-    page = head(f"{title} — Spatial Computing docs", lead, "../", alt) + "<body>" + nav("../", "docs", alt)
+    page = head(f"{title} — Sparse Computing docs", lead, "../", alt) + "<body>" + nav("../", "docs", alt)
     page += (f'<div class="docs"><aside class="side" aria-label="{CFG["ui"]["docs_label"]}">{side}</aside>'
              f'<main class="main"><h1>{title}</h1><p class="lead" style="margin-bottom:8px">{lead}</p>{body}<div class="pager">{prev}{nxt}</div></main>'
              f'<aside class="rail" aria-label="{CFG["ui"]["examples_label"]}">{rail(panels)}</aside></div>'

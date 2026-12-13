@@ -1,7 +1,7 @@
 """The QR encoder: structure always; module-for-module identity with the `qrcode` library when it is installed (dev only)."""
 import pytest
 
-from spatial.platform import qr, totp
+from sparse_computing.platform import qr, totp
 
 
 def test_structure_size_finders_timing_and_determinism():

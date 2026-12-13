@@ -1,6 +1,6 @@
 # Security policy
 
-Spatial Computing is a research prototype. Its network components (`spatial serve compute`, `spatial serve memory`) **must not be exposed** to untrusted networks: the channel (SWP/2) is authenticated, encrypted (AES-256-GCM) and forward-secret (ephemeral X25519), and servers can issue scoped, expiring credentials with quotas and an audit log. None of this has had an independent security review.
+Sparse Computing is a research prototype. Its network components (`sparse serve compute`, `sparse serve memory`) **must not be exposed** to untrusted networks: the channel (SWP/2) is authenticated, encrypted (AES-256-GCM) and forward-secret (ephemeral X25519), and servers can issue scoped, expiring credentials with quotas and an audit log. None of this has had an independent security review.
 
 ## Reporting a vulnerability
 

@@ -3,10 +3,10 @@
 # private service or another host. For a single machine with both, use deploy/fly.toml or docker-compose.yml.
 services:
   - type: web
-    name: spatial-console
+    name: sparse-console
     runtime: docker
     dockerfilePath: ./Dockerfile
-    dockerCommand: spatial platform serve --db /data/platform.db --host 0.0.0.0 --port 10000 --allow-remote --secure-cookies
+    dockerCommand: sparse platform serve --db /data/platform.db --host 0.0.0.0 --port 10000 --allow-remote --secure-cookies
     healthCheckPath: /api/health
     disk:
       name: data

@@ -1,17 +1,17 @@
 # Live GPU market prices
 
-`spatial.market` reads real, current prices from Vast.ai's public GPU marketplace — the same
+`sparse_computing.market` reads real, current prices from Vast.ai's public GPU marketplace — the same
 data their own search page shows a logged-out visitor. No API key, no account, no rented
 hardware, no money spent: this module only reads.
 
 ```bash
-spatial market --gpu H100
-spatial market --gpu H100 --neocloud-usd-per-hour 4.0        # arbitrage spread against your own reference price
-spatial market --vertical render --neocloud-usd-per-hour 1.5 # a preset list of GPUs instead of one chip
+sparse market --gpu H100
+sparse market --gpu H100 --neocloud-usd-per-hour 4.0        # arbitrage spread against your own reference price
+sparse market --vertical render --neocloud-usd-per-hour 1.5 # a preset list of GPUs instead of one chip
 ```
 
 ```python
-from spatial.market import fetch_offers, cheapest, cheapest_for, spread_vs, spread_for, VERTICALS
+from sparse_computing.market import fetch_offers, cheapest, cheapest_for, spread_vs, spread_for, VERTICALS
 offers = fetch_offers()
 cheapest(offers, "H100")                                # the cheapest reliable (>= 0.5) H100 listing right now
 spread_vs(offers, "H100", neocloud_usd_per_hour=4.0)     # {"market_usd_h", "neocloud_usd_h", "spread_usd_h", "spread_pct", "offer"}
@@ -21,7 +21,7 @@ spread_for(offers, "render", neocloud_usd_per_hour=1.5)
 
 ## Verticals
 
-Same pattern as the `pk_rtb`/`pk_credit`/... presets over `batch_score` (`spatial.kernel`): a
+Same pattern as the `pk_rtb`/`pk_credit`/... presets over `batch_score` (`sparse_computing.kernel`): a
 name over the SAME mechanism (`cheapest_among`/`spread_among`), never a different algorithm —
 only the list of GPU names differs.
 
@@ -45,7 +45,7 @@ live spread, not a cited blog figure.
 **It does not prove we can capture that spread.** Reading a price is free and instant; actually
 renting that GPU, running a real job on it, and reselling the result is a separate, later step
 that needs an account on the marketplace, spends real money, and needs the user's explicit
-go-ahead each time — nothing in this module does any of that. `spatial.verify`
+go-ahead each time — nothing in this module does any of that. `sparse_computing.verify`
 ([docs/VERIFY.md](VERIFY.md)) is the first piece of what trusting that result would take
 (redundant-execution comparison), not the whole answer — it has not been exercised against a
 real rented, untrusted provider either.
@@ -64,8 +64,8 @@ real rented, untrusted provider either.
 ## Price history
 
 ```bash
-spatial market --record prices.jsonl      # reads the market AND appends one timestamped snapshot
-spatial market --history prices.jsonl     # min / max / latest per tracked GPU, no network
+sparse market --record prices.jsonl      # reads the market AND appends one timestamped snapshot
+sparse market --history prices.jsonl     # min / max / latest per tracked GPU, no network
 ```
 Each snapshot stores the cheapest sufficiently reliable per-GPU price for H100, A100, RTX 4090, RTX 5090 and for each
 vertical, plus how many offers were read. A gap in the file is a gap in the data; nothing is interpolated. A torn last

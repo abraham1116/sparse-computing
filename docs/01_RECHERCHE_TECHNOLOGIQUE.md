@@ -11,7 +11,7 @@ Le brief évoque une interview où Sam Altman aurait proposé d'utiliser les res
 - **[FAIT]** Le sens : dans un contexte de pénurie de DRAM, la mémoire est mieux utilisée dans un centre de données (fort taux d'utilisation) que dans des PC personnels. Il ne propose **pas** de mobiliser les PC des particuliers comme nœuds de calcul.
 - **[FAIT]** Le chiffre de 5 % est son estimation, sans étude citée. Après la polémique, il a précisé vouloir que les gens puissent mettre autant de mémoire qu'ils veulent dans leurs ordinateurs.
 
-Conséquence pour SPATIAL COMPUTING : l'argument de marché ne peut pas s'appuyer sur « Altman veut utiliser vos PC ». Ce qu'on peut en tirer est plus solide : **le dirigeant du plus gros acheteur de calcul au monde désigne publiquement le taux d'utilisation de la mémoire comme le problème.** C'est un problème d'utilisation, pas de décentralisation.
+Conséquence pour SPARSE COMPUTING : l'argument de marché ne peut pas s'appuyer sur « Altman veut utiliser vos PC ». Ce qu'on peut en tirer est plus solide : **le dirigeant du plus gros acheteur de calcul au monde désigne publiquement le taux d'utilisation de la mémoire comme le problème.** C'est un problème d'utilisation, pas de décentralisation.
 
 ## 2. Mémoire : ce qui existe, ce qui marche, ce qui ne marche pas
 
@@ -40,7 +40,7 @@ Conséquence pour SPATIAL COMPUTING : l'argument de marché ne peut pas s'appuye
 
 | Question du brief | Réponse |
 |---|---|
-| Peut-on donner accès à de la mémoire d'une autre machine ? | **Oui techniquement, au niveau applicatif** (prototype `spatial.memory`). Non comme pagination transparente du noyau sur macOS : pas de périphérique de swap réseau accessible, pas d'API de pagination en espace utilisateur comparable à `userfaultfd`. Sous Linux : possible (swap sur NBD ou NVMe-oF, zswap, `userfaultfd`). |
+| Peut-on donner accès à de la mémoire d'une autre machine ? | **Oui techniquement, au niveau applicatif** (prototype `sparse_computing.memory`). Non comme pagination transparente du noyau sur macOS : pas de périphérique de swap réseau accessible, pas d'API de pagination en espace utilisateur comparable à `userfaultfd`. Sous Linux : possible (swap sur NBD ou NVMe-oF, zswap, `userfaultfd`). |
 | Une couche qui gère local + distant + stockage ? | Oui : c'est exactement ce que fait le prototype (chaud / compressé / lointain). |
 | Transparent pour les applications ? | Seulement pour celles qui passent par l'API, ou sous Linux via le noyau. Pas pour une application macOS arbitraire. |
 | Quelles applications en profitent ? | Celles dont l'accès est fortement biaisé (peu de données chaudes) ou séquentiel : caches, analytique par colonnes, jeux de données scientifiques, cache KV de LLM, onglets et documents dormants. |
@@ -77,7 +77,7 @@ Conséquence pour SPATIAL COMPUTING : l'argument de marché ne peut pas s'appuye
 |---|---|
 | Transfert des poids | 40 Go de poids à 50 Mb/s montants = près de 2 heures par nœud |
 | Latence | Chaque coupure du pipeline ajoute un aller-retour par jeton : à 20 ms, dix coupures = 200 ms par jeton, soit 5 jetons/s au mieux |
-| Disponibilité | Dix nœuds à 90 % chacun = chaîne disponible 35 % du temps (calculé par `spatial.ai.placement`) |
+| Disponibilité | Dix nœuds à 90 % chacun = chaîne disponible 35 % du temps (calculé par `sparse_computing.ai.placement`) |
 | Hétérogénéité | Le nœud le plus lent fixe le débit d'un pipeline |
 | Confidentialité | Les activations en clair fuient le prompt ; le chiffrement homomorphe est des ordres de grandeur trop lent ; les enclaves GPU grand public n'existent pas |
 | Énergie | Un PC de joueur tire 300-500 W en charge, avec un PUE domestique et un tarif résidentiel plus élevés qu'un centre de données |

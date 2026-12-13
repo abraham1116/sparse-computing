@@ -18,7 +18,7 @@ import numpy as np
 import psutil
 
 from common import save
-from spatial.memory import FileBackend, TieredStore
+from sparse_computing.memory import FileBackend, TieredStore
 
 PAGE = 1 << 20          # 1 MiB pages
 
@@ -38,7 +38,7 @@ def main():
     gib = float(sys.argv[1]) if len(sys.argv) > 1 else 24.0
     n = int(gib * (1 << 30) / PAGE)
     ram = psutil.virtual_memory().total
-    d = tempfile.mkdtemp(prefix="spatial-big-")
+    d = tempfile.mkdtemp(prefix="sparse-big-")
     far = FileBackend(os.path.join(d, "far.bin"))
     st = TieredStore(hot_bytes=256 << 20, compressed_bytes=256 << 20, far=far, codec_name="lz4", keep_latencies=True)
     proc = psutil.Process()

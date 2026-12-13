@@ -16,23 +16,23 @@ import time
 from pathlib import Path
 
 from common import ROOT, save
-from spatial.compute import workloads
+from sparse_computing.compute import workloads
 
 PY = sys.executable
 N_TASKS, PARAMS = 12, {"n": 1400, "iters": 300}
 
 
 def cli(*args, input_text=None):
-    r = subprocess.run([PY, "-m", "spatial.cli", *args], capture_output=True, text=True, cwd=ROOT, timeout=300)
+    r = subprocess.run([PY, "-m", "sparse_computing.cli", *args], capture_output=True, text=True, cwd=ROOT, timeout=300)
     if r.returncode != 0:
-        raise RuntimeError(f"spatial {' '.join(args)} failed: {r.stderr[-400:]}")
+        raise RuntimeError(f"sparse {' '.join(args)} failed: {r.stderr[-400:]}")
     return r.stdout.strip()
 
 
 def scenario(n_agents: int, tmp: Path) -> dict:
     master, audit, dlog = tmp / f"master{n_agents}.key", tmp / f"audit{n_agents}.jsonl", tmp / f"decisions{n_agents}.jsonl"
     cli("token", "init", "--master-key-file", str(master))
-    hub = subprocess.Popen([PY, "-m", "spatial.fleet.hub", "--master-key-file", str(master), "--audit-log", str(audit),
+    hub = subprocess.Popen([PY, "-m", "sparse_computing.fleet.hub", "--master-key-file", str(master), "--audit-log", str(audit),
                             "--decision-log", str(dlog)], cwd=ROOT, stdout=subprocess.PIPE, text=True)
     port = int(hub.stdout.readline().split()[1])
     addr = f"127.0.0.1:{port}"
@@ -44,7 +44,7 @@ def scenario(n_agents: int, tmp: Path) -> dict:
         return str(p)
 
     ops = token("ops", "fleet:read,fleet:submit")
-    agents = [subprocess.Popen([PY, "-m", "spatial.cli", "agent", "--hub", addr, "--token-file",
+    agents = [subprocess.Popen([PY, "-m", "sparse_computing.cli", "agent", "--hub", addr, "--token-file",
                                 token(f"agent-{i}", "fleet:report,fleet:work"), "--interval", "1", "--usd-per-hour", "1.5"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for i in range(n_agents)]
     try:
@@ -88,7 +88,7 @@ def scenario(n_agents: int, tmp: Path) -> dict:
         for a in agents:
             a.terminate()
         hub.terminate()
-        from spatial.core.ledger import Ledger
+        from sparse_computing.core.ledger import Ledger
         for a in agents + [hub]:
             try:
                 a.wait(timeout=5)
@@ -99,7 +99,7 @@ def scenario(n_agents: int, tmp: Path) -> dict:
 
 
 def main():
-    tmp = Path(tempfile.mkdtemp(prefix="spatial-fleet-"))
+    tmp = Path(tempfile.mkdtemp(prefix="sparse-fleet-"))
     workloads.mandel_numba(8, 8)
     a = scenario(1, tmp)
     ca = dict(_chain)

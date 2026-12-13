@@ -3,7 +3,7 @@
 The part of "what NVLink does" that exists in software: N workers combine their data (all-reduce, broadcast) over an encrypted channel, and the system chooses the algorithm from a measured cost model. It does **not** make a link faster. NVLink is silicon and copper; this is a software layer over whatever link exists (loopback, Ethernet, later RDMA).
 
 ## What is built
-`spatial/interconnect/`
+`sparse_computing/interconnect/`
 
 | File | Role |
 |---|---|

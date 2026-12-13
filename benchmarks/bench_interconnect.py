@@ -7,8 +7,8 @@ from __future__ import annotations
 import json
 
 from common import save
-from spatial.interconnect import launch, tasks
-from spatial.interconnect.model import is_pow2, choose, choose_calibrated, fit_algo
+from sparse_computing.interconnect import launch, tasks
+from sparse_computing.interconnect.model import is_pow2, choose, choose_calibrated, fit_algo
 
 NVLINK5_BYTES_PER_S = 900e9
 SIZES = [256, 4096, 1 << 16, 1 << 18, 1 << 20, 1 << 22]          # float32 elements: 1 KiB .. 16 MiB

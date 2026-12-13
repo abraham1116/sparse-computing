@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from spatial.compute import workloads
-from spatial.core import auth
-from spatial.core.ledger import Ledger
-from spatial.core.protocol import RpcClient
-from spatial.fleet import Agent, serve_hub
-from spatial.unified import Job, Objective, PlanError, Planner, Prices
+from sparse_computing.compute import workloads
+from sparse_computing.core import auth
+from sparse_computing.core.ledger import Ledger
+from sparse_computing.core.protocol import RpcClient
+from sparse_computing.fleet import Agent, serve_hub
+from sparse_computing.unified import Job, Objective, PlanError, Planner, Prices
 
 BUILD = Path(__file__).resolve().parents[1] / "benchmarks" / "build"
 
@@ -20,7 +20,7 @@ def planner(tmp_path):
 
 
 def test_every_engine_family_is_registered_and_variants_agree():
-    from spatial.unified.providers import FAMILIES
+    from sparse_computing.unified.providers import FAMILIES
     for fam in FAMILIES.values():
         assert all(w in workloads.REGISTRY for w in fam["variants"].values())
 

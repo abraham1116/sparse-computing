@@ -12,7 +12,7 @@ PY=${PYTHON:-$ROOT/.venv/bin/python}
 OUT=$ROOT/benchmarks/results/energy.json
 sample() {  # $1 = label, $2.. = command; prints "label mean_watts duration_s"
   label=$1; shift
-  powermetrics -i 1000 --samplers cpu_power,gpu_power -f plist > /tmp/spatial_pm.plist 2>/dev/null &
+  powermetrics -i 1000 --samplers cpu_power,gpu_power -f plist > /tmp/sparse_pm.plist 2>/dev/null &
   PM=$!
   t0=$(date +%s)
   "$@" >/dev/null 2>&1 || true
@@ -21,7 +21,7 @@ sample() {  # $1 = label, $2.. = command; prints "label mean_watts duration_s"
   "$PY" - "$label" $((t1 - t0)) <<'PYEOF'
 import plistlib, re, sys
 label, dur = sys.argv[1], sys.argv[2]
-raw = open("/tmp/spatial_pm.plist", "rb").read()
+raw = open("/tmp/sparse_pm.plist", "rb").read()
 vals = [float(m) for m in re.findall(rb"<key>(?:combined_power|package_watts|cpu_power)</key>\s*<real>([0-9.]+)</real>", raw)]
 mean = sum(vals) / len(vals) if vals else None
 print(f"{label} {mean} {dur}")
@@ -29,9 +29,9 @@ PYEOF
 }
 {
   sample idle sleep 10
-  sample numba_1thread "$PY" -c "from spatial.compute import workloads as w; w.mandel_numba(8,8); w.mandel_numba(3000,300)"
-  sample numba_2threads "$PY" -c "from spatial.compute import workloads as w; w.mandel_numba_parallel(8,8); w.mandel_numba_parallel(3000,300)"
-  sample python_pure "$PY" -c "from spatial.compute import workloads as w; w.mandel_python(500,300)"
+  sample numba_1thread "$PY" -c "from sparse_computing.compute import workloads as w; w.mandel_numba(8,8); w.mandel_numba(3000,300)"
+  sample numba_2threads "$PY" -c "from sparse_computing.compute import workloads as w; w.mandel_numba_parallel(8,8); w.mandel_numba_parallel(3000,300)"
+  sample python_pure "$PY" -c "from sparse_computing.compute import workloads as w; w.mandel_python(500,300)"
 } | "$PY" -c "
 import json, sys
 rows = [l.split() for l in sys.stdin if l.strip()]

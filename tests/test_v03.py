@@ -3,13 +3,13 @@ from pathlib import Path
 
 import pytest
 
-from spatial.compute import detect_node, workloads
-from spatial.compute.detect import parse_nvidia_smi
-from spatial.compute.scheduler import ComputeScheduler
-from spatial.core.ledger import Ledger
-from spatial.runtime import execute, microvm
-from spatial.runtime.planner import find_wine
-from spatial.runtime.runner import LocalRunnerProcess, run_remote
+from sparse_computing.compute import detect_node, workloads
+from sparse_computing.compute.detect import parse_nvidia_smi
+from sparse_computing.compute.scheduler import ComputeScheduler
+from sparse_computing.core.ledger import Ledger
+from sparse_computing.runtime import execute, microvm
+from sparse_computing.runtime.planner import find_wine
+from sparse_computing.runtime.runner import LocalRunnerProcess, run_remote
 
 BUILD = Path(__file__).resolve().parents[1] / "benchmarks" / "build"
 vm = pytest.mark.skipif(not all(microvm.available().values()) or not (BUILD / "bench-linux.elf").exists(),

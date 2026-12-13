@@ -6,7 +6,7 @@ What exists is a prototype. This is what is missing, by area. Items marked **nee
 Everything that needs hardware or people is tracked, with how to run it, in [`docs/TESTS_NOT_DONE.md`](docs/TESTS_NOT_DONE.md).
 
 - [ ] Test offload and remote memory between **two real machines** (needs hardware)
-- [x] `nvidia-smi` detection in `spatial audit` (v0.3; parser tested, never run on a real NVIDIA GPU)
+- [x] `nvidia-smi` detection in `sparse audit` (v0.3; parser tested, never run on a real NVIDIA GPU)
 - [ ] Validation of the scheduler on Linux + NVIDIA (needs hardware)
 - [ ] Real per-run energy measurement (`powermetrics` as root, or an external meter)
 - [x] Channel encryption (SWP/1: AES-256-GCM, v0.2) and far-page encryption

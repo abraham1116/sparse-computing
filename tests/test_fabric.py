@@ -1,10 +1,10 @@
 """Virtual accelerator fabric: one job, several devices, chosen by measured cost."""
 import pytest
 
-from spatial.compute import workloads
-from spatial.core.ledger import Ledger
-from spatial.fabric import discover, metal
-from spatial.unified import Job, Objective, Planner, Prices
+from sparse_computing.compute import workloads
+from sparse_computing.core.ledger import Ledger
+from sparse_computing.fabric import discover, metal
+from sparse_computing.unified import Job, Objective, Planner, Prices
 
 needs_metal = pytest.mark.skipif(not metal.available(), reason="no Metal GPU (macOS with swiftc)")
 
@@ -22,7 +22,7 @@ def test_discovery_always_reports_the_cpu_and_never_pretends_about_nvidia():
 
 
 def test_cuda_variant_is_rejected_with_the_reason_when_there_is_no_nvidia_gpu(planner):
-    from spatial.fabric import cuda
+    from sparse_computing.fabric import cuda
     if cuda.available():
         pytest.skip("a real CUDA device is present: covered by the hardware test A2")
     plan = planner.plan(Job.compute("mandel_f32", n=64, iters=50))

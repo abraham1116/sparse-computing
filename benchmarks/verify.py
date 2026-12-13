@@ -30,8 +30,8 @@ def saved(name):
 
 
 def interconnect():
-    from spatial.interconnect import launch, tasks
-    from spatial.interconnect.model import choose_calibrated, fit_algo, is_pow2
+    from sparse_computing.interconnect import launch, tasks
+    from sparse_computing.interconnect.model import choose_calibrated, fit_algo, is_pow2
     n = 4
     errs = launch(n, tasks.check_allreduce, "ring", 4096, timeout_s=120)
     errs += launch(n, tasks.check_allreduce, "halving_doubling", 4096, timeout_s=120)
@@ -51,8 +51,8 @@ def interconnect():
 
 
 def kernels():
-    from spatial.kernel.library import collatz, mandelbrot
-    from spatial.fabric import metal
+    from sparse_computing.kernel.library import collatz, mandelbrot
+    from sparse_computing.fabric import metal
     a = collatz.run("cpu", 96, limit=300)
     check("kernels: CPU result equals the plain-Python reference", all(int(a[i, j]) == _ref(i * 96 + j + 1, 300) for i in (0, 31, 95) for j in (0, 17, 95)), "spot checks")
     if metal.available():
@@ -61,9 +61,9 @@ def kernels():
         check("kernels: Metal shared-memory reduction exact", collatz.reduce("metal", 100, limit=300) == collatz.reduce("cpu", 100, limit=300), "n=100")
     else:
         print("SKIP  kernels on Metal: no Metal device on this machine")
-    from spatial.unified import Job, Objective, Planner
+    from sparse_computing.unified import Job, Objective, Planner
     pl, reg = Planner(), []
-    from spatial.compute import workloads
+    from sparse_computing.compute import workloads
     for n, it in ((64, 100), (1024, 200)):
         plan = pl.plan(Job.compute("pk_mandel", n=n, iters=it), Objective())
         real = {}

@@ -5,8 +5,8 @@ from __future__ import annotations
 import time
 
 from common import save
-from spatial.compute import workloads
-from spatial.unified import Job, Objective, Planner
+from sparse_computing.compute import workloads
+from sparse_computing.unified import Job, Objective, Planner
 
 CASES = [("pk_mandel", {"n": 64, "iters": 200}), ("pk_mandel", {"n": 512, "iters": 300}), ("pk_mandel", {"n": 2048, "iters": 400}),
          ("pk_collatz", {"n": 64, "limit": 500}), ("pk_collatz", {"n": 512, "limit": 1000}), ("pk_collatz", {"n": 1536, "limit": 2000}),

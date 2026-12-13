@@ -14,9 +14,9 @@ import time
 from pathlib import Path
 
 from common import save
-from spatial.fleet import Agent
-from spatial.fleet.ha import connect_active
-from spatial.core.protocol import RpcClient
+from sparse_computing.fleet import Agent
+from sparse_computing.fleet.ha import connect_active
+from sparse_computing.core.protocol import RpcClient
 
 PY = sys.executable
 
@@ -37,7 +37,7 @@ def trial(tmp: Path) -> dict:
     pa, pb = free_port(), free_port()
     procs = {}
     for name, port, peer in (("a", pa, pb), ("b", pb, pa)):
-        procs[name] = subprocess.Popen([PY, "-m", "spatial.fleet.hub", "--token-file", str(tokf), "--port", str(port), "--name", name,
+        procs[name] = subprocess.Popen([PY, "-m", "sparse_computing.fleet.hub", "--token-file", str(tokf), "--port", str(port), "--name", name,
                                         "--peer", f"127.0.0.1:{peer}", "--decision-log", str(tmp / f"{name}.jsonl")],
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])})
     ports = {"a": pa, "b": pb}

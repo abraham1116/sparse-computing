@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 
 from common import RESULTS, ROOT
-from spatial.compute.cost import CostModel
-from spatial.core.registry import table as engine_table
+from sparse_computing.compute.cost import CostModel
+from sparse_computing.core.registry import table as engine_table
 
 
 def load(name):
@@ -206,7 +206,7 @@ def main():
     # ------------------------------------------------------------------ costs
     L += ["## Test 6 — Coûts", "",
           "**Aucun coût n'a été mesuré directement.** L'énergie n'a pas pu l'être (jauge de batterie figée, voir Limitations) et aucune ressource "
-          "cloud n'a été louée. Le tableau applique le modèle de `spatial/compute/cost.py` aux durées mesurées, avec des hypothèses explicites.", "",
+          "cloud n'a été louée. Le tableau applique le modèle de `sparse_computing/compute/cost.py` aux durées mesurées, avec des hypothèses explicites.", "",
           "Hypothèses : électricité 0,17 $/kWh ; puissance de la machine entière 32,5 W (seule lecture de jauge obtenue, sur batterie) ; "
           "prix à la demande AWS de mémoire, **non revérifiés** (c7i.large 0,0893 $/h, c7i.4xlarge 0,714 $/h) ; facturation minimale de 60 s ; "
           "rapports de vitesse cloud/local supposés (1,5× pour 2 vCPU récents, 12× pour 16 vCPU) ; portable à 1500 $ amorti sur 4 ans à 8 h/jour (hypothèse).", ""]

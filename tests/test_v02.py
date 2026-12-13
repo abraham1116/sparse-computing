@@ -6,15 +6,15 @@ import socket
 import numpy as np
 import pytest
 
-from spatial.compute.taskqueue import TaskQueue
-from spatial.compute.worker import LocalWorkerProcess
-from spatial.compute import workloads
-from spatial.core.ledger import Ledger
-from spatial.core.model import Measurement
-from spatial.core.protocol import RpcClient, RpcServer
-from spatial.memory import FileBackend, TieredStore
-from spatial.memory.secure import EncryptedBackend, PageIntegrityError, ReplicatedBackend
-from spatial.runtime import microvm
+from sparse_computing.compute.taskqueue import TaskQueue
+from sparse_computing.compute.worker import LocalWorkerProcess
+from sparse_computing.compute import workloads
+from sparse_computing.core.ledger import Ledger
+from sparse_computing.core.model import Measurement
+from sparse_computing.core.protocol import RpcClient, RpcServer
+from sparse_computing.memory import FileBackend, TieredStore
+from sparse_computing.memory.secure import EncryptedBackend, PageIntegrityError, ReplicatedBackend
+from sparse_computing.runtime import microvm
 
 PAGE = 16384
 

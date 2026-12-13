@@ -4,9 +4,9 @@ import socket
 
 import pytest
 
-from spatial.core.protocol import RpcClient
-from spatial.fleet import serve_hub
-from spatial.fleet.ha import QuorumController, connect_active
+from sparse_computing.core.protocol import RpcClient
+from sparse_computing.fleet import serve_hub
+from sparse_computing.fleet.ha import QuorumController, connect_active
 
 TOK = b"quorum-secret"
 
@@ -106,7 +106,7 @@ def test_a_leader_cut_off_from_the_majority_stops_serving_then_steps_down_while_
             old["ctl"].step()
         assert old["ctl"].state == "leader" and not old["ctl"].lease_ok()
         with pytest.raises(RuntimeError, match="no quorum"):
-            from spatial.fleet.hub import make_handler
+            from sparse_computing.fleet.hub import make_handler
             make_handler(old["hub"])({"op": "nodes"}, b"")
         run(clk, others, 25)
         assert len(leaders(others)) == 1

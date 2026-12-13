@@ -4,8 +4,8 @@ import time
 
 import pytest
 
-from spatial.fleet import Agent, Hub, serve_hub
-from spatial.fleet.ha import HAController, connect_active
+from sparse_computing.fleet import Agent, Hub, serve_hub
+from sparse_computing.fleet.ha import HAController, connect_active
 
 TOK = b"ha-secret"
 
@@ -40,7 +40,7 @@ def test_promotion_following_failover_and_demotion_of_the_returning_hub():
         cb.step()
         assert sorted(hb.tasks) == sorted(ids) and hb.epoch == 2
         with pytest.raises(RuntimeError, match="standby"):    # a standby refuses real work
-            from spatial.core.protocol import RpcClient
+            from sparse_computing.core.protocol import RpcClient
             RpcClient("127.0.0.1", pb, TOK).call({"op": "nodes"})
         sa.stop()                                             # the active hub dies
         clk.t += 3

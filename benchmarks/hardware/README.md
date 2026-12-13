@@ -9,5 +9,5 @@ acceptance criteria.
 | Script | Needs | What it measures |
 |---|---|---|
 | `two_machines.py` | a second computer on the network | offload to a remote worker, remote page-server latency, over a real link |
-| `gpu_node.py` | an NVIDIA GPU machine (Linux) | `spatial audit` GPU detection, matmul throughput, host-to-GPU bandwidth, prefill proxy, KV restore-vs-recompute inputs |
+| `gpu_node.py` | an NVIDIA GPU machine (Linux) | `sparse audit` GPU detection, matmul throughput, host-to-GPU bandwidth, prefill proxy, KV restore-vs-recompute inputs |
 | `energy.sh` | administrator rights (`sudo powermetrics`) | package power during idle and during each compute strategy (macOS) |

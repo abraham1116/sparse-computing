@@ -1,6 +1,6 @@
 # In-vehicle multi-chip placement
 
-`spatial.automotive.placement` applies this project's placement idea — one task,
+`sparse_computing.automotive.placement` applies this project's placement idea — one task,
 several devices, lowest finish time — inside a vehicle instead of across a cloud.
 
 ## Why
@@ -16,7 +16,7 @@ matter. This module is the software side of that gap: a placement algorithm, not
 a chip.
 
 ```bash
-spatial automotive --file vehicle.json
+sparse automotive --file vehicle.json
 ```
 ```json
 {
@@ -32,7 +32,7 @@ spatial automotive --file vehicle.json
 ```
 
 ```python
-from spatial.automotive import Chip, Task, place, makespan_s, total_energy_j
+from sparse_computing.automotive import Chip, Task, place, makespan_s, total_energy_j
 chips = (Chip("mcu", flops_per_s=4e9, power_w=5.0),
          Chip("npu", flops_per_s=2e9, power_w=15.0, supports_npu=True))
 tasks = (Task("camera_isp", flops=1e9),

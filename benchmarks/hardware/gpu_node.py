@@ -1,7 +1,7 @@
 """NVIDIA GPU node: detection, throughput, host<->GPU bandwidth, prefill proxy.
 
 Needs a Linux machine with an NVIDIA GPU, the driver, and PyTorch with CUDA:
-    pip install "spatial-computing" torch
+    pip install "sparse-computing" torch
     python3 benchmarks/hardware/gpu_node.py [--layers 32 --d 4096 --tokens 2048]
 
 Outputs the inputs the private KV-cache policy needs (restore bandwidth to GPU memory, prefill
@@ -35,7 +35,7 @@ def main():
         need("PyTorch is not installed")
     if not torch.cuda.is_available():
         need("no CUDA GPU visible to PyTorch")
-    from spatial.compute.detect import detect_node
+    from sparse_computing.compute.detect import detect_node
     node = detect_node()
     dev = torch.device("cuda")
     props = torch.cuda.get_device_properties(0)

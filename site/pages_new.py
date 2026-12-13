@@ -20,7 +20,7 @@ def en():
 <tr><td>Remote node</td><td>Fleet hub</td><td>tested on loopback</td></tr></tbody></table>
 <h2>Portable kernels</h2>
 <p>A kernel is a typed subset of Python (<code>int</code>, <code>float32</code>, loops, branches, <code>sin</code>, <code>sqrt</code>…). The same source gives CPU code, Metal code and CUDA/HIP source. Unsupported code is refused with a line number.</p>
-<pre><code>from spatial.kernel import kernel
+<pre><code>from sparse_computing.kernel import kernel
 
 @kernel
 def collatz(i: int, j: int, n: int, limit: int):
@@ -46,14 +46,14 @@ print(collatz.to_cuda_c(), collatz.to_hip())</code></pre>
 <tr><td>Planner choice for portable kernels</td><td>4 of 6 right, mean regret 1.09×; both misses at the crossover</td></tr></tbody></table>
 <h2>Limits</h2>
 <p>Two kernel shapes (2-D map, whole-grid sum). No tiling, tensor cores or other reductions. Work is modelled as n², so data-dependent kernels are only roughly proportional. Details: <code>docs/KERNELS.md</code>, <code>docs/FABRIC.md</code>.</p>''',
-        [("Run it", '<span class="k">$ spatial devices</span>\n<span class="k">$ spatial optimize compute \\\n    --family pk_collatz \\\n    --params \'{"n":1536,"limit":2000}\' \\\n    --execute</span>'),
+        [("Run it", '<span class="k">$ sparse devices</span>\n<span class="k">$ sparse optimize compute \\\n    --family pk_collatz \\\n    --params \'{"n":1536,"limit":2000}\' \\\n    --execute</span>'),
          ("Collatz, 1536 × 1536", '<span class="d">cpu         597 ms\ngpu_metal    94 ms\nplanner chose gpu_metal\n(regret 1.00×)</span>')])
 
     doc("interconnect", "Interconnect",
         "Collective operations between workers over the encrypted channel, with the algorithm chosen by a measured cost model.",
         '''<div class="callout warn"><b>Not an NVLink</b>NVLink is silicon and copper. This is a software layer over whatever link exists. On the reference machine its best bus bandwidth is about 0.2 to 0.3 GB/s; NVLink 5 is quoted at 900 GB/s per direction (vendor figure), about <b>3,000 to 4,000 times faster</b>.</div>
 <h2>What it does</h2>
-<p><code>spatial.interconnect</code> runs N processes that exchange data through SWP/2 (AES-256-GCM, forward-secret). It provides ring, halving-doubling and tree all-reduce, and broadcast. A cost model <code>t = α + M/β</code> predicts the time of each algorithm; <code>allreduce(..., algo="auto")</code> takes the cheapest.</p>
+<p><code>sparse_computing.interconnect</code> runs N processes that exchange data through SWP/2 (AES-256-GCM, forward-secret). It provides ring, halving-doubling and tree all-reduce, and broadcast. A cost model <code>t = α + M/β</code> predicts the time of each algorithm; <code>allreduce(..., algo="auto")</code> takes the cheapest.</p>
 <table><thead><tr><th>Algorithm</th><th>Predicted time (M bytes, N ranks)</th><th>Good for</th></tr></thead><tbody>
 <tr><td>ring</td><td>2(N−1)α + 2(N−1)/N · M/β</td><td>large messages</td></tr>
 <tr><td>halving-doubling</td><td>2·log₂N·α + 2(N−1)/N · M/β (N a power of two)</td><td>medium messages</td></tr>
@@ -69,16 +69,16 @@ print(collatz.to_cuda_c(), collatz.to_hip())</code></pre>
 <tr><td>16 MiB</td><td><b>228 ms</b></td><td>289 ms</td><td>369 ms</td></tr></tbody></table>
 <h2>Limits</h2>
 <p>One machine, loopback, N = 4, 6, 8, 16 as processes on two cores (this measures CPU contention as much as a link). No RDMA, no GPU memory, no fault tolerance. NCCL, MPI, UCC and MSCCL++ are mature: the value here is a cost-model-driven, encrypted, hardware-neutral layer that feeds the same planner. Details: <code>docs/INTERCONNECT.md</code>.</p>''',
-        [("Use it", '<span class="d">from spatial.interconnect import launch, allreduce\n\ndef work(comm):\n    x = local_vector(comm.rank)\n    return allreduce(comm, x, algo="auto")\n\nlaunch(8, work)</span>'),
+        [("Use it", '<span class="d">from sparse_computing.interconnect import launch, allreduce\n\ndef work(comm):\n    x = local_vector(comm.rank)\n    return allreduce(comm, x, algo="auto")\n\nlaunch(8, work)</span>'),
          ("Peak bus bandwidth", '<span class="d">this layer   ~0.28 GB/s\nNVLink 5    900 GB/s (vendor)\nratio       ~3,200×</span>')])
 
     doc("operations", "Operations",
         "Run the fleet hub for real: restarts, failover, a local dashboard, alerts. Measured on one machine; what it does not guarantee is stated.",
         f'''<h2>Dashboard</h2>
-<p><code>spatial dashboard</code> opens a read-only page: nodes with CPU bars, alerts, recommendations (savings are labelled estimates), tenants and the task queue, plus the hub's role and epoch. It is served on <b>127.0.0.1 only</b> (no option to bind elsewhere), needs a random key printed at start, rejects non-loopback Host headers (DNS rebinding) and accepts GET only. For another machine, use an SSH tunnel.</p>
+<p><code>sparse dashboard</code> opens a read-only page: nodes with CPU bars, alerts, recommendations (savings are labelled estimates), tenants and the task queue, plus the hub's role and epoch. It is served on <b>127.0.0.1 only</b> (no option to bind elsewhere), needs a random key printed at start, rejects non-loopback Host headers (DNS rebinding) and accepts GET only. For another machine, use an SSH tunnel.</p>
 <p><img src="{CFG["prefix"]}../assets/dashboard.png" alt="Fleet dashboard with a node-down alert" style="max-width:100%;border:1px solid var(--line)"></p>
 <h2>Alerts</h2>
-<p><code>spatial watch</code> and the dashboard banner turn high-severity recommendations into events: one when a condition appears, one when it clears. <code>--webhook URL</code> POSTs them as JSON; that sends fleet data to the URL you give.</p>
+<p><code>sparse watch</code> and the dashboard banner turn high-severity recommendations into events: one when a condition appears, one when it clears. <code>--webhook URL</code> POSTs them as JSON; that sends fleet data to the URL you give.</p>
 <h2>Persistence and restart</h2>
 <p><code>--state-file</code> saves tasks, queue and tenant usage every 5 s (atomic write). After a restart, running tasks are requeued (the workloads are pure functions, so running twice is safe) and agents reconnect by themselves. Node measurements are not saved; agents rebuild them within one report interval.</p>
 <h2>High availability</h2>
@@ -95,8 +95,8 @@ print(collatz.to_cuda_c(), collatz.to_hip())</code></pre>
 <tr><td>1,000</td><td>477</td><td>0.8 / 15 ms</td><td>36 / 35 ms</td><td>109 MiB</td></tr></tbody></table>
 <p>Simulated agents are threads of one process sharing two cores with the hub: latencies are upper bounds. At the 1,000-agent burst, 31 connections were reset (a real agent retries). Finding along the way: the server's listen backlog of 5 refused simultaneous reconnects; now 1,024.</p>
 <div class="callout warn"><b>Limits</b>Everything above ran on one machine over loopback. No real network partition, clock skew or machine failure. Alerts come from the hub's heuristics: no custom rules, routing or acknowledgement. Details: <code>docs/HA.md</code>, <code>docs/INFRASTRUCTURE.md</code>.</div>''',
-        [("Start a hub pair", '<span class="k">$ spatial serve hub --token-file t \\\n    --name a --peer B:7700 \\\n    --state-file a.json</span>'),
-         ("Dashboard and alerts", '<span class="k">$ spatial dashboard --hub A:7700,B:7700 \\\n    --token-file ops.tok</span>\n<span class="d">dashboard (read-only, this machine only):\nhttp://127.0.0.1:PORT/?key=…</span>\n<span class="k">$ spatial watch --hub A:7700 \\\n    --token-file ops.tok</span>')])
+        [("Start a hub pair", '<span class="k">$ sparse serve hub --token-file t \\\n    --name a --peer B:7700 \\\n    --state-file a.json</span>'),
+         ("Dashboard and alerts", '<span class="k">$ sparse dashboard --hub A:7700,B:7700 \\\n    --token-file ops.tok</span>\n<span class="d">dashboard (read-only, this machine only):\nhttp://127.0.0.1:PORT/?key=…</span>\n<span class="k">$ sparse watch --hub A:7700 \\\n    --token-file ops.tok</span>')])
 
     doc("roadmap", "Roadmap and open tests",
         "What is built, what needs hardware, and what needs people. Every item not yet tested is listed with how to run it.",
@@ -133,7 +133,7 @@ print(collatz.to_cuda_c(), collatz.to_hip())</code></pre>
 <h2>0.10.0</h2><ul><li>One objective for every engine: the planner.</li></ul>
 <h2>0.9.0</h2><ul><li>Fleet: agent, hub, recommendations.</li></ul>
 <p>Full text: <code>CHANGELOG.md</code>.</p>''',
-        [("Upgrade", '<span class="k">$ pip install -U spatial-computing</span>')])
+        [("Upgrade", '<span class="k">$ pip install -U sparse-computing</span>')])
 
 
 # ---------------------------------------------------------------------------------------------------- French
@@ -154,7 +154,7 @@ def fr():
 <tr><td>Nœud distant</td><td>Hub de la flotte</td><td>testé en boucle locale</td></tr></tbody></table>
 <h2>Noyaux portables</h2>
 <p>Un noyau est un sous-ensemble typé de Python (<code>int</code>, <code>float32</code>, boucles, branches, <code>sin</code>, <code>sqrt</code>…). La même source donne du code CPU, du code Metal et une source CUDA/HIP. Le code non pris en charge est refusé avec un numéro de ligne.</p>
-<pre><code>from spatial.kernel import kernel
+<pre><code>from sparse_computing.kernel import kernel
 
 @kernel
 def collatz(i: int, j: int, n: int, limit: int):
@@ -180,14 +180,14 @@ print(collatz.to_cuda_c(), collatz.to_hip())</code></pre>
 <tr><td>Choix du planificateur pour les noyaux portables</td><td>4 sur 6 corrects, regret moyen 1,09× ; les deux erreurs au point de croisement</td></tr></tbody></table>
 <h2>Limites</h2>
 <p>Deux formes de noyau (table 2-D, somme de toute la grille). Pas de tuilage, de cœurs tenseurs ni d'autres réductions. Le travail est modélisé en n² : les noyaux dépendants des données ne sont que grossièrement proportionnels. Détails : <code>docs/KERNELS.md</code>, <code>docs/FABRIC.md</code>.</p>''',
-        [("Lancer", '<span class="k">$ spatial devices</span>\n<span class="k">$ spatial optimize compute \\\n    --family pk_collatz \\\n    --params \'{"n":1536,"limit":2000}\' \\\n    --execute</span>'),
+        [("Lancer", '<span class="k">$ sparse devices</span>\n<span class="k">$ sparse optimize compute \\\n    --family pk_collatz \\\n    --params \'{"n":1536,"limit":2000}\' \\\n    --execute</span>'),
          ("Collatz, 1536 × 1536", '<span class="d">cpu         597 ms\ngpu_metal    94 ms\nle planificateur a choisi gpu_metal\n(regret 1,00×)</span>')])
 
     doc("interconnect", "Interconnexion",
         "Opérations collectives entre processus sur le canal chiffré, avec l'algorithme choisi par un modèle de coût mesuré.",
         '''<div class="callout warn"><b>Pas un NVLink</b>NVLink, c'est du silicium et du cuivre. Ici, c'est une couche logicielle au-dessus du lien existant. Sur la machine de référence, la meilleure bande passante de bus est d'environ 0,2 à 0,3 Go/s ; NVLink 5 est annoncé à 900 Go/s par direction (chiffre du fabricant), soit environ <b>3 000 à 4 000 fois plus rapide</b>.</div>
 <h2>Ce que ça fait</h2>
-<p><code>spatial.interconnect</code> lance N processus qui échangent des données par SWP/2 (AES-256-GCM, confidentialité persistante). Il fournit all-reduce en anneau, halving-doubling et arbre, et la diffusion. Un modèle de coût <code>t = α + M/β</code> prédit le temps de chaque algorithme ; <code>allreduce(..., algo="auto")</code> prend le moins cher.</p>
+<p><code>sparse_computing.interconnect</code> lance N processus qui échangent des données par SWP/2 (AES-256-GCM, confidentialité persistante). Il fournit all-reduce en anneau, halving-doubling et arbre, et la diffusion. Un modèle de coût <code>t = α + M/β</code> prédit le temps de chaque algorithme ; <code>allreduce(..., algo="auto")</code> prend le moins cher.</p>
 <table><thead><tr><th>Algorithme</th><th>Temps prédit (M octets, N rangs)</th><th>Adapté à</th></tr></thead><tbody>
 <tr><td>anneau</td><td>2(N−1)α + 2(N−1)/N · M/β</td><td>gros messages</td></tr>
 <tr><td>halving-doubling</td><td>2·log₂N·α + 2(N−1)/N · M/β (N puissance de 2)</td><td>messages moyens</td></tr>
@@ -203,16 +203,16 @@ print(collatz.to_cuda_c(), collatz.to_hip())</code></pre>
 <tr><td>16 Mio</td><td><b>228 ms</b></td><td>289 ms</td><td>369 ms</td></tr></tbody></table>
 <h2>Limites</h2>
 <p>Une machine, boucle locale, N = 4, 6, 8, 16 en processus sur deux cœurs (cela mesure autant la contention CPU qu'un lien). Pas de RDMA, pas de mémoire GPU, pas de tolérance aux pannes. NCCL, MPI, UCC et MSCCL++ sont matures : la valeur ici est une couche pilotée par un modèle de coût, chiffrée et neutre vis-à-vis du matériel, branchée sur le même planificateur. Détails : <code>docs/INTERCONNECT.md</code>.</p>''',
-        [("Utilisation", '<span class="d">from spatial.interconnect import launch, allreduce\n\ndef work(comm):\n    x = local_vector(comm.rank)\n    return allreduce(comm, x, algo="auto")\n\nlaunch(8, work)</span>'),
+        [("Utilisation", '<span class="d">from sparse_computing.interconnect import launch, allreduce\n\ndef work(comm):\n    x = local_vector(comm.rank)\n    return allreduce(comm, x, algo="auto")\n\nlaunch(8, work)</span>'),
          ("Pic de bande passante de bus", '<span class="d">cette couche  ~0,28 Go/s\nNVLink 5     900 Go/s (fabricant)\nrapport      ~3 200×</span>')])
 
     doc("operations", "Exploitation",
         "Faire tourner le hub de la flotte pour de vrai : redémarrages, bascule, tableau de bord local, alertes. Mesuré sur une machine ; ce qui n'est pas garanti est dit.",
         f'''<h2>Tableau de bord</h2>
-<p><code>spatial dashboard</code> ouvre une page en lecture seule : nœuds avec barres de CPU, alertes, recommandations (les économies sont marquées comme estimations), locataires et file de tâches, plus le rôle et l'époque du hub. Elle est servie sur <b>127.0.0.1 uniquement</b> (aucune option pour écouter ailleurs), exige une clé aléatoire affichée au démarrage, refuse les en-têtes Host hors boucle locale (rebinding DNS) et n'accepte que GET. Pour une autre machine, utilisez un tunnel SSH.</p>
+<p><code>sparse dashboard</code> ouvre une page en lecture seule : nœuds avec barres de CPU, alertes, recommandations (les économies sont marquées comme estimations), locataires et file de tâches, plus le rôle et l'époque du hub. Elle est servie sur <b>127.0.0.1 uniquement</b> (aucune option pour écouter ailleurs), exige une clé aléatoire affichée au démarrage, refuse les en-têtes Host hors boucle locale (rebinding DNS) et n'accepte que GET. Pour une autre machine, utilisez un tunnel SSH.</p>
 <p><img src="{CFG["prefix"]}../assets/dashboard.png" alt="Tableau de bord de la flotte avec une alerte de nœud arrêté" style="max-width:100%;border:1px solid var(--line)"></p>
 <h2>Alertes</h2>
-<p><code>spatial watch</code> et le bandeau du tableau de bord transforment les recommandations de gravité haute en événements : un quand une condition apparaît, un quand elle disparaît. <code>--webhook URL</code> les envoie en JSON ; cela envoie des données de la flotte à l'adresse indiquée.</p>
+<p><code>sparse watch</code> et le bandeau du tableau de bord transforment les recommandations de gravité haute en événements : un quand une condition apparaît, un quand elle disparaît. <code>--webhook URL</code> les envoie en JSON ; cela envoie des données de la flotte à l'adresse indiquée.</p>
 <h2>Persistance et redémarrage</h2>
 <p><code>--state-file</code> sauvegarde les tâches, la file et l'usage par locataire toutes les 5 s (écriture atomique). Après un redémarrage, les tâches en cours sont remises en file (les charges sont des fonctions pures : les exécuter deux fois est sans danger) et les agents se reconnectent seuls. Les mesures des nœuds ne sont pas sauvegardées ; les agents les reconstruisent en un intervalle de rapport.</p>
 <h2>Haute disponibilité</h2>
@@ -229,8 +229,8 @@ print(collatz.to_cuda_c(), collatz.to_hip())</code></pre>
 <tr><td>1 000</td><td>477</td><td>0,8 / 15 ms</td><td>36 / 35 ms</td><td>109 Mio</td></tr></tbody></table>
 <p>Les agents simulés sont des fils d'un même processus qui partagent deux cœurs avec le hub : les latences sont des majorants. Lors de la rafale de 1 000 agents, 31 connexions ont été réinitialisées (un vrai agent réessaie). Trouvaille en chemin : la file d'attente d'écoute du serveur (5) refusait les reconnexions simultanées ; elle est à 1 024.</p>
 <div class="callout warn"><b>Limites</b>Tout ce qui précède a tourné sur une seule machine en boucle locale. Pas de vraie partition réseau, de dérive d'horloge ni de panne de machine. Les alertes viennent des heuristiques du hub : pas de règles personnalisées, d'acheminement ni d'accusé de réception. Détails : <code>docs/HA.md</code>, <code>docs/INFRASTRUCTURE.md</code>.</div>''',
-        [("Lancer une paire de hubs", '<span class="k">$ spatial serve hub --token-file t \\\n    --name a --peer B:7700 \\\n    --state-file a.json</span>'),
-         ("Tableau de bord et alertes", '<span class="k">$ spatial dashboard --hub A:7700,B:7700 \\\n    --token-file ops.tok</span>\n<span class="d">dashboard (lecture seule, cette machine) :\nhttp://127.0.0.1:PORT/?key=…</span>\n<span class="k">$ spatial watch --hub A:7700 \\\n    --token-file ops.tok</span>')])
+        [("Lancer une paire de hubs", '<span class="k">$ sparse serve hub --token-file t \\\n    --name a --peer B:7700 \\\n    --state-file a.json</span>'),
+         ("Tableau de bord et alertes", '<span class="k">$ sparse dashboard --hub A:7700,B:7700 \\\n    --token-file ops.tok</span>\n<span class="d">dashboard (lecture seule, cette machine) :\nhttp://127.0.0.1:PORT/?key=…</span>\n<span class="k">$ sparse watch --hub A:7700 \\\n    --token-file ops.tok</span>')])
 
     doc("roadmap", "Feuille de route et tests ouverts",
         "Ce qui est construit, ce qui demande du matériel, ce qui demande des gens. Chaque test non fait est listé avec la façon de le lancer.",
@@ -267,4 +267,4 @@ print(collatz.to_cuda_c(), collatz.to_hip())</code></pre>
 <h2>0.10.0</h2><ul><li>Un seul objectif pour tous les moteurs : le planificateur.</li></ul>
 <h2>0.9.0</h2><ul><li>Flotte : agent, hub, recommandations.</li></ul>
 <p>Texte complet : <code>CHANGELOG.md</code>.</p>''',
-        [("Mettre à jour", '<span class="k">$ pip install -U spatial-computing</span>')])
+        [("Mettre à jour", '<span class="k">$ pip install -U sparse-computing</span>')])

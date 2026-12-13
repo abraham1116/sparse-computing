@@ -1,6 +1,6 @@
 # Console and account service
 
-`spatial platform serve` runs the account service: sign up, sign in, apps linked to the infrastructure, API keys, usage, invoices and payment, with a single-page console in `spatial/platform/static/`.
+`sparse platform serve` runs the account service: sign up, sign in, apps linked to the infrastructure, API keys, usage, invoices and payment, with a single-page console in `sparse_computing/platform/static/`.
 
 ## What exists
 | Part | How |
@@ -31,12 +31,12 @@
 
 ## Run it
 ```bash
-spatial token init --master-key-file hub.key
-spatial serve hub --master-key-file hub.key --port 7700 --usage-file usage.jsonl --revoked-file revoked.txt
-spatial platform serve --master-key-file hub.key --hub 127.0.0.1:7700 --usage-file usage.jsonl --revoked-file revoked.txt
+sparse token init --master-key-file hub.key
+sparse serve hub --master-key-file hub.key --port 7700 --usage-file usage.jsonl --revoked-file revoked.txt
+sparse platform serve --master-key-file hub.key --hub 127.0.0.1:7700 --usage-file usage.jsonl --revoked-file revoked.txt
 # open http://127.0.0.1:8090/ , create an account, an app, a node key and a client key
-spatial agent --hub 127.0.0.1:7700 --token-file node.tok
-spatial fleet submit --hub 127.0.0.1:7700 --token-file client.tok --workload montecarlo_pi --params '{"samples":1000000}'
+sparse agent --hub 127.0.0.1:7700 --token-file node.tok
+sparse fleet submit --hub 127.0.0.1:7700 --token-file client.tok --workload montecarlo_pi --params '{"samples":1000000}'
 ```
 The hub, the platform and the files must share the master key, the usage file and the revoked file (same host or a shared volume). Production layout: [DEPLOY.md](DEPLOY.md).
 

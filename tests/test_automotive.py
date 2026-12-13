@@ -1,7 +1,7 @@
 """In-vehicle multi-chip placement: declared chip specs, never real automotive silicon."""
 import pytest
 
-from spatial.automotive import Chip, PlacementError, Task, makespan_s, place, total_energy_j
+from sparse_computing.automotive import Chip, PlacementError, Task, makespan_s, place, total_energy_j
 
 
 def test_single_task_single_chip():
@@ -75,7 +75,7 @@ def test_total_energy_is_power_times_busy_time_summed_per_chip():
 
 def test_cli_automotive_runs_a_sample_catalogue(tmp_path, capsys):
     import json
-    from spatial.cli import main
+    from sparse_computing.cli import main
     cat = {
         "chips": [
             {"name": "mcu", "flops_per_s": 4e9, "power_w": 5.0},
@@ -95,7 +95,7 @@ def test_cli_automotive_runs_a_sample_catalogue(tmp_path, capsys):
 
 def test_cli_automotive_reports_placement_error_cleanly(tmp_path, capsys):
     import json
-    from spatial.cli import main
+    from sparse_computing.cli import main
     cat = {"chips": [{"name": "mcu", "flops_per_s": 1e9, "power_w": 5.0}],
            "tasks": [{"name": "segment", "flops": 1e9, "needs_npu": True}]}
     f = tmp_path / "vehicle.json"

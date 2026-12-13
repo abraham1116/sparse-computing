@@ -13,7 +13,7 @@ Thanks for helping. This is a research prototype with one rule: **no claim witho
 ## Setup
 
 ```bash
-git clone https://github.com/abraham1116/spatial-computing && cd spatial-computing
+git clone https://github.com/abraham1116/sparse-computing && cd sparse-computing
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 pytest
@@ -21,7 +21,7 @@ pytest
 
 ## Where help is most useful
 
-See [ROADMAP.md](ROADMAP.md). Good first areas: a Linux/NVIDIA port of `spatial audit`, English translations of the reports in `docs/`, more workloads for the compute scheduler, and tests on a second real machine.
+See [ROADMAP.md](ROADMAP.md). Good first areas: a Linux/NVIDIA port of `sparse audit`, English translations of the reports in `docs/`, more workloads for the compute scheduler, and tests on a second real machine.
 
 ## Pull requests
 

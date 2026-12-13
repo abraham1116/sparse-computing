@@ -1,6 +1,6 @@
-# 05 — Architecture : SPATIAL CORE et les moteurs
+# 05 — Architecture : SPARSE CORE et les moteurs
 
-État du code : prototype de recherche. Le statut de chaque moteur est déclaré dans `spatial/core/registry.py` et un test vérifie qu'aucun statut n'est donné sans preuve associée.
+État du code : prototype de recherche. Le statut de chaque moteur est déclaré dans `sparse_computing/core/registry.py` et un test vérifie qu'aucun statut n'est donné sans preuve associée.
 
 ## 1. Vue d'ensemble
 
@@ -14,17 +14,17 @@ flowchart TB
 
     subgraph Engines["Moteurs"]
         Q["SPATIAL Q<br/>langage, compilateur, SQIR, runtime"]
-        CE["Spatial Compute Engine<br/>détection, stratégies, déport, coût"]
-        RE["Spatial Resource Engine<br/>mémoire à étages"]
-        RT["Spatial Runtime Engine<br/>inspection, planification, exécution"]
-        AI["Spatial AI Engine<br/>(planificateur de placement)"]
+        CE["Sparse Compute Engine<br/>détection, stratégies, déport, coût"]
+        RE["Sparse Resource Engine<br/>mémoire à étages"]
+        RT["Sparse Runtime Engine<br/>inspection, planification, exécution"]
+        AI["Sparse AI Engine<br/>(planificateur de placement)"]
         SCI["Scientific & Industrial<br/>(job de référence)"]
         SIM["Simulation<br/>(solveur de chaleur)"]
         INT["Intelligence<br/>(prédicteur de durée)"]
         HOLO["Holographic<br/>(modèle de données)"]
     end
 
-    subgraph Core["SPATIAL CORE"]
+    subgraph Core["SPARSE CORE"]
         MODEL["Modèle : Node, Resource, Task, Measurement"]
         PROTO["Protocole SWP/0 : trames + HMAC"]
         LEDGER["Registre : mesures et décisions (JSONL)"]
@@ -58,15 +58,15 @@ flowchart TB
 
 Trait plein : implémenté et testé. Pointillé : interface présente, exécution refusée faute d'accès.
 
-## 2. SPATIAL CORE
+## 2. SPARSE CORE
 
 | Composant | Fichier | Rôle |
 |---|---|---|
-| Modèle de données | `spatial/core/model.py` | `Node` expose des `Resource` typées (`cpu`, `gpu`, `npu`, `ram`, `far_memory`, `storage`, `network`, `qpu`, `qsim`). `Task` nomme une charge autorisée et ses besoins. `Measurement` est le résultat de toute exécution, échecs compris. |
-| Protocole SWP/0 | `spatial/core/protocol.py` | RPC sur TCP : en-tête JSON + blob binaire, authentification HMAC-SHA256 par défi. |
-| Registre | `spatial/core/ledger.py` | Journal JSONL en ajout seul des mesures et des décisions avec leur raison. |
-| Énergie | `spatial/core/energy.py` | Lecture de la jauge batterie ; signale quand la lecture est figée. |
-| Statuts | `spatial/core/registry.py` | Statut, preuve et « non fait » de chaque moteur. |
+| Modèle de données | `sparse_computing/core/model.py` | `Node` expose des `Resource` typées (`cpu`, `gpu`, `npu`, `ram`, `far_memory`, `storage`, `network`, `qpu`, `qsim`). `Task` nomme une charge autorisée et ses besoins. `Measurement` est le résultat de toute exécution, échecs compris. |
+| Protocole SWP/0 | `sparse_computing/core/protocol.py` | RPC sur TCP : en-tête JSON + blob binaire, authentification HMAC-SHA256 par défi. |
+| Registre | `sparse_computing/core/ledger.py` | Journal JSONL en ajout seul des mesures et des décisions avec leur raison. |
+| Énergie | `sparse_computing/core/energy.py` | Lecture de la jauge batterie ; signale quand la lecture est figée. |
+| Statuts | `sparse_computing/core/registry.py` | Statut, preuve et « non fait » de chaque moteur. |
 
 Principe de typage : la mémoire compressée, distante ou sur disque est de type `far_memory`, jamais `ram`. Un test l'impose.
 
@@ -104,7 +104,7 @@ env, rt = run_source(source, worker_client=None, seed=1); rt.trace
 circuit, info = compile_kernel(program.kernels["k"], [args]); circuit.to_qasm3(); circuit.to_json()
 ```
 
-Ligne de commande : `python -m spatial.q {run|check|qasm|ir} fichier.sq`.
+Ligne de commande : `python -m sparse_computing.q {run|check|qasm|ir} fichier.sq`.
 
 ## 5. Protocole de communication SWP/0
 
@@ -166,16 +166,16 @@ Environnements : processus hôte ; pool de processus ; worker SWP/0 ; micro-VM L
 ## 10. Organisation du code
 
 ```
-spatial/core         modèle, protocole, registre, énergie, statuts
-spatial/compute      detect, monitor, workloads, worker, scheduler, cost
-spatial/memory       tiered (étages), pageserver, fararray
-spatial/runtime      inspect, planner, microvm, toolchain, envs
-spatial/q            lexer, parser, ir, compiler, sim, backends, runtime
-spatial/ai           placement (planificateur analytique)
-spatial/scientific   jobs (Monte-Carlo validé par formule fermée)
-spatial/simulation   heat (diffusion 2D)
-spatial/intelligence predictor (loi de puissance)
-spatial/holographic  model (grille de voxels, spécification champ lumineux)
+sparse_computing/core         modèle, protocole, registre, énergie, statuts
+sparse_computing/compute      detect, monitor, workloads, worker, scheduler, cost
+sparse_computing/memory       tiered (étages), pageserver, fararray
+sparse_computing/runtime      inspect, planner, microvm, toolchain, envs
+sparse_computing/q            lexer, parser, ir, compiler, sim, backends, runtime
+sparse_computing/ai           placement (planificateur analytique)
+sparse_computing/scientific   jobs (Monte-Carlo validé par formule fermée)
+sparse_computing/simulation   heat (diffusion 2D)
+sparse_computing/intelligence predictor (loi de puissance)
+sparse_computing/holographic  model (grille de voxels, spécification champ lumineux)
 benchmarks/          bench_*.py, src/, results/*.json
 tests/               pytest
 examples/            programmes .sq

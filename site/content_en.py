@@ -15,25 +15,25 @@ NAV_GROUPS = [
 UI = {"nav_label": "Main", "proof": "Proof", "install": "Install", "docs_label": "Documentation", "examples_label": "Examples"}
 
 INSTALL = """python3 -m venv .venv && source .venv/bin/activate
-pip install spatial-computing
-spatial audit
-spatial status"""
+pip install sparse-computing
+sparse audit
+sparse status"""
 
-RUN_FLEET = 'spatial token init --master-key-file hub.key\nspatial serve hub --master-key-file hub.key --port 7700\nspatial token issue --master-key-file hub.key --name node-1 --scopes fleet:report,fleet:work > node-1.tok\nspatial token issue --master-key-file hub.key --name ops --scopes fleet:read,fleet:submit > ops.tok\n# on every machine\nspatial agent --hub HUB:7700 --token-file node-1.tok --usd-per-hour 1.5\n# the operator\nspatial fleet status --hub HUB:7700 --token-file ops.tok\nspatial fleet advise --hub HUB:7700 --token-file ops.tok\nspatial fleet submit --hub HUB:7700 --token-file ops.tok --workload mandel_numba --params \'{"n":1400,"iters":300}\''
+RUN_FLEET = 'sparse token init --master-key-file hub.key\nsparse serve hub --master-key-file hub.key --port 7700\nsparse token issue --master-key-file hub.key --name node-1 --scopes fleet:report,fleet:work > node-1.tok\nsparse token issue --master-key-file hub.key --name ops --scopes fleet:read,fleet:submit > ops.tok\n# on every machine\nsparse agent --hub HUB:7700 --token-file node-1.tok --usd-per-hour 1.5\n# the operator\nsparse fleet status --hub HUB:7700 --token-file ops.tok\nsparse fleet advise --hub HUB:7700 --token-file ops.tok\nsparse fleet submit --hub HUB:7700 --token-file ops.tok --workload mandel_numba --params \'{"n":1400,"iters":300}\''
 FLEET_STATUS = 'node     up  cores cpu% ramfree%\nagent-0  yes     4   48       43\nagent-1  yes     4   50       43\nagent-2  yes     4   52       43\nfleet: 3 nodes, 12 cores,\nCPU utilization 50.1%\n(last 6 s)'
 
-PLAN_CMDS = 'spatial optimize compute --family pk_batch_score --params \'{"n":512,"signals":16}\' --execute\nspatial optimize dataset --gib 24 --accesses 200000 --max-ram-gib 2\nspatial optimize kv --prefix-tokens 2000 --reuse 0.8 --execute\nspatial optimize binary --file app.elf --isolated 64 50'
+PLAN_CMDS = 'sparse optimize compute --family pk_batch_score --params \'{"n":512,"signals":16}\' --execute\nsparse optimize dataset --gib 24 --accesses 200000 --max-ram-gib 2\nsparse optimize kv --prefix-tokens 2000 --reuse 0.8 --execute\nsparse optimize binary --file app.elf --isolated 64 50'
 PLAN_HEAT = "job: compute {'family': 'pk_batch_score', 'params': {'n': 512, 'signals': 16}}\nobjective: minimize cost   (local price 0.134 $/h)\n>> compute/cpu    0.02183 s   chosen\n   compute/gpu_metal    0.06099 s   ok\nexecuted compute/cpu: 0.03646 s (estimated 0.02183 s, error +67%)"
 PLAN_DATA = 'job: dataset 24 GiB, 200000 accesses\nobjective: minimize cost, RAM <= 2 GiB\n>> memory/tiered_ssd  41.4 s   chosen\n   memory/in_ram      -        rejected: 24.0 GiB does\n                      not fit the 2.0 GiB RAM budget'
 
 def landing():
     import landing_new
-    from spatial import __version__
+    from sparse_computing import __version__
     landing_new.render("en", {"INSTALL": INSTALL, "PLAN": PLAN_HEAT, "FLEET": FLEET_STATUS}, __version__)
 
 
 def docs():
-    doc("index", "Documentation", "Spatial Computing measures, compares and chooses how a workload runs. Here is where to start.",
+    doc("index", "Documentation", "Sparse Computing measures, compares and chooses how a workload runs. Here is where to start.",
         '''<div class="paths">
 <a href="console.html"><b>Console</b><span>Create an account, an app, an API key; send jobs; watch usage and pay.</span></a>
 <a href="quickstart.html"><b>Quickstart</b><span>From zero to a first job, with the console or the CLI.</span></a>
@@ -54,26 +54,26 @@ def docs():
 <ul><li><b>A measurement before any claim.</b> Every run produces a <code>Measurement</code>; failures are kept.</li>
 <li><b>Verified result.</b> A faster strategy is kept only if it computes the same thing as the reference.</li>
 <li><b>Explicit refusals.</b> What a machine cannot do is stated with the reason, never faked.</li>
-<li><b>No implicit network exposure.</b> Everything listens on loopback by default.</li></ul>'''.replace("@@V@@", __import__("spatial").__version__).replace("@@N@@", str(S.TEST_COUNT)),
-        [("First command", f'<span class="k">$ spatial audit</span>\n<span class="d">{out_block("audit", 7)}</span>')])
+<li><b>No implicit network exposure.</b> Everything listens on loopback by default.</li></ul>'''.replace("@@V@@", __import__("sparse_computing").__version__).replace("@@N@@", str(S.TEST_COUNT)),
+        [("First command", f'<span class="k">$ sparse audit</span>\n<span class="d">{out_block("audit", 7)}</span>')])
 
     doc("quickstart", "Quickstart", "From zero to a first job. Two ways: the console (accounts, keys, jobs) or the command line alone.",
         f'''<h2>Fastest path: the console</h2>
 <ol><li>Open the console (<code>http://127.0.0.1:8090</code> if you run it yourself, see <a href="console.html">Console and accounts</a>) and <b>create an account</b>.</li>
 <li>On the Overview, press <b>New app</b>, then create a <b>node key</b> and a <b>client key</b> (API keys). Each is shown once: save it.</li>
-<li>On a machine: <code>pip install spatial-computing</code>, then <code>spatial agent --hub HUB:7700 --token-file node.tok</code>. It appears in <b>Fleet</b>.</li>
+<li>On a machine: <code>pip install sparse-computing</code>, then <code>sparse agent --hub HUB:7700 --token-file node.tok</code>. It appears in <b>Fleet</b>.</li>
 <li>Open <b>Jobs</b>, pick <code>montecarlo_pi</code>, submit. See the result, the usage and the estimated charge in <b>Usage &amp; billing</b>.</li></ol>
 <p>Prefer scripts? The same steps are in the <a href="api.html">REST API</a>.</p>
 <h2>Command line only</h2>
 <div class="callout"><b>Python 3.10 or newer</b>Tested on macOS 13 (Intel) with Python 3.13, and in CI on Linux and macOS.</div>
-<div class="callout"><b>On PyPI</b>Published as <code>spatial-computing</code>. To work on the code itself, clone the GitHub repository and run <code>pip install -e ".[dev]"</code>.</div>
+<div class="callout"><b>On PyPI</b>Published as <code>sparse-computing</code>. To work on the code itself, clone the GitHub repository and run <code>pip install -e ".[dev]"</code>.</div>
 <h2>1. Environment</h2>
 <pre id="q1"><code>{E(INSTALL.splitlines()[0])}
 {E(INSTALL.splitlines()[1])}</code></pre>
 <p><code>numpy</code> (&lt; 2.2) and <code>numba</code> (&lt; 0.62) are bounded: newer Numba needs an <code>llvmlite</code> that does not build on the reference Mac.</p>
 <h2>2. Verify</h2>
-<pre><code>spatial audit
-spatial status
+<pre><code>sparse audit
+sparse status
 pytest</code></pre>
 <h2>3. Linux micro-VM (optional)</h2>
 <p>The <code>microvm</code> route of the Runtime Engine needs QEMU (for example <code>sudo port install qemu</code> with MacPorts) and two files downloaded once into <code>vendor/</code>, checked by SHA-256.</p>
@@ -82,8 +82,8 @@ curl -O https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/netboot/vmli
 curl -o busybox-x86_64 https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/busybox
 shasum -a 256 -c SHA256SUMS</code></pre>
 <h2>4. Test binaries (optional)</h2>
-<p>To reproduce the runtime tests, install the <code>build</code> extra (the <code>ziglang</code> cross-compiler) and run <code>spatial bench runtime</code>: it compiles the same C program for macOS, Linux, Windows and WASM into <code>benchmarks/build/</code>.</p>''',
-        [("Verification", '<span class="k">$ spatial status</span>\n<span class="d">Spatial Compute Engine          operational-prototype\nSpatial Resource Engine         operational-prototype\nSpatial Runtime Engine          operational-prototype\n…</span>'),
+<p>To reproduce the runtime tests, install the <code>build</code> extra (the <code>ziglang</code> cross-compiler) and run <code>sparse bench runtime</code>: it compiles the same C program for macOS, Linux, Windows and WASM into <code>benchmarks/build/</code>.</p>''',
+        [("Verification", '<span class="k">$ sparse status</span>\n<span class="d">Sparse Compute Engine          operational-prototype\nSparse Resource Engine         operational-prototype\nSparse Runtime Engine          operational-prototype\n…</span>'),
          ("Tests", '<span class="k">$ pytest</span>\n<span class="g">274 tests</span>\n<span class="d"># a handful are skipped when a tool is not installed (e.g. Docker)</span>')])
 
     doc("planner", "Planner", "One objective for every engine: get each job done correctly at the lowest cost, and prove it.",
@@ -115,11 +115,11 @@ shasum -a 256 -c SHA256SUMS</code></pre>
     doc("fleet", "Fleet", "An agent on every machine, a hub that sees the whole fleet: measure, place, recommend, audit.",
         f'''<div class="callout warn"><b>Scope</b>Validated on <b>one</b> machine: up to 3 real agents, and 1,000 simulated agents (threads) against one hub. This proves the chain (identity, scopes, placement, results, audit) and the hub's limits on one box, not behaviour on a real network.</div>
 <h2>The parts</h2>
-<ul><li><b>Agent</b> (<code>spatial agent</code>): measures CPU, RAM, memory pressure and NVIDIA GPUs every few seconds, reports to the hub, asks for work and runs it. Outbound connections only. Buffers measurements while the hub is down and delivers them with their original times.</li>
-<li><b>Hub</b> (<code>spatial serve hub</code>): keeps each node's measurements, queues and places tasks, computes utilization and recommendations. It never changes a machine by itself.</li>
-<li><b>Operator CLI</b> (<code>spatial fleet</code>): status, recommendations, submit, result.</li>
-<li><b>Dashboard</b> (<code>spatial dashboard</code>): a read-only page in your browser, served on 127.0.0.1 only behind a random key printed at start; nodes, alerts, recommendations, tenants, queue.</li>
-<li><b>Alerts</b> (<code>spatial watch</code>, dashboard banner): edge-triggered (one event when a condition appears, one when it clears). A webhook receives them only if you pass <code>--webhook</code>; that sends fleet data off the machine.</li>
+<ul><li><b>Agent</b> (<code>sparse agent</code>): measures CPU, RAM, memory pressure and NVIDIA GPUs every few seconds, reports to the hub, asks for work and runs it. Outbound connections only. Buffers measurements while the hub is down and delivers them with their original times.</li>
+<li><b>Hub</b> (<code>sparse serve hub</code>): keeps each node's measurements, queues and places tasks, computes utilization and recommendations. It never changes a machine by itself.</li>
+<li><b>Operator CLI</b> (<code>sparse fleet</code>): status, recommendations, submit, result.</li>
+<li><b>Dashboard</b> (<code>sparse dashboard</code>): a read-only page in your browser, served on 127.0.0.1 only behind a random key printed at start; nodes, alerts, recommendations, tenants, queue.</li>
+<li><b>Alerts</b> (<code>sparse watch</code>, dashboard banner): edge-triggered (one event when a condition appears, one when it clears). A webhook receives them only if you pass <code>--webhook</code>; that sends fleet data off the machine.</li>
 <li><b>High availability</b> (<code>--peer</code>): an active hub and a standby that copies its state; the standby promotes itself after 6 s of silence and agents follow. Measured: about 6.7 s from <code>kill -9</code> to a task finishing on the survivor. <b>Not consensus</b>: under a partition two hubs can be active until they see each other, then the lower epoch steps down and loses its divergent state. Details: <code>docs/HA.md</code>.</li></ul>
 <h2>Run it</h2>
 <pre><code>{E(RUN_FLEET)}</code></pre>
@@ -138,15 +138,15 @@ shasum -a 256 -c SHA256SUMS</code></pre>
 <h2>Limits</h2>
 <p>Heuristic recommendations; placement that does not move running work; failover without a replicated log (see <a href="operations.html">Operations</a>); everything validated on one machine. Full description: <code>docs/INFRASTRUCTURE.md</code>.</p>''',
         [("Measured: 12 tasks, 1 agent versus 3", '<span class="d">1 agent     7.2 s\n3 agents    4.3 s  (x1.66)\nresults identical to the reference: 12 / 12\nplacement: 6, 4, 2 tasks\n(one 2-core machine: speed-up is bounded)</span>'),
-         ("spatial fleet status", f'<span class="d">{E(FLEET_STATUS)}</span>')])
+         ("sparse fleet status", f'<span class="d">{E(FLEET_STATUS)}</span>')])
 
     doc("compute", "Compute Engine", "Detects the hardware, measures its usage, compares execution strategies and picks the best one.",
         '''<h2>Detect and monitor</h2>
-<p><code>spatial audit</code> reads the real hardware (model, cores, SIMD instruction set, GPU, RAM, swap, storage) and the current state: memory pressure, macOS compressor ratio, idle resources, then lists the limits that follow.</p>
+<p><code>sparse audit</code> reads the real hardware (model, cores, SIMD instruction set, GPU, RAM, swap, storage) and the current state: memory pressure, macOS compressor ratio, idle resources, then lists the limits that follow.</p>
 <h2>Compare strategies</h2>
 <p>The <code>ComputeScheduler</code> runs each strategy on a reference computation, measures duration, CPU time and peak memory, and <b>rejects any result that differs from the reference</b>. Strategies for the demo workload: pure Python, NumPy, Numba JIT, Numba multi-thread, cold and warm process pool, remote worker, local + worker distributed.</p>
-<pre><code>from spatial.compute import detect_node
-from spatial.compute.scheduler import ComputeScheduler
+<pre><code>from sparse_computing.compute import detect_node
+from sparse_computing.compute.scheduler import ComputeScheduler
 
 sched = ComputeScheduler(detect_node())
 rows = sched.compare("exp", {"n": 4000, "iters": 300}, sched.mandel_strategies())
@@ -154,13 +154,13 @@ best = sched.choose(rows, objective="time")   # "time" | "cpu" | "energy"</code>
 <h2>Offload to a worker</h2>
 <p>The worker only runs named workloads from an allow-list: no code is transmitted. It listens on 127.0.0.1 and requires a token (HMAC).</p>
 <pre><code>python3 -c "import os;open('token','wb').write(os.urandom(32))" &amp;&amp; chmod 600 token
-spatial serve compute --token-file token</code></pre>
+sparse serve compute --token-file token</code></pre>
 <div class="callout warn"><b>Note</b>A worker started on the same machine measures protocol cost, not the benefit of a second machine. That benefit has not been measured yet.</div>
 <h2>Costs</h2>
 <p><code>CostModel</code> estimates local cost (electricity, amortization) and cloud cost (billed hour, minimum billing, egress). Every cloud line is labelled <code>estimated=True</code>: prices are unverified list values and cloud speed is assumed.</p>
 <div class="callout"><b>Energy</b>The Mac's battery gauge stayed frozen at 32.5 W between idle and full load: per-run energy cannot be measured with it. It needs <code>powermetrics</code> (administrator) or a power meter.</div>''',
         [("Measured result (n = 700)", '<span class="d">Pure Python          3.91 s\nNumPy                1.13 s\nNumba JIT            0.124 s   ×31.6\nNumba 2 cores        0.061 s   ×64.5\nCold process pool    1.11 s\nWarm process pool    0.067 s</span>'),
-         ("Audit", f'<span class="k">$ spatial audit</span>\n<span class="d">{out_block("audit", 8)}</span>')])
+         ("Audit", f'<span class="k">$ sparse audit</span>\n<span class="d">{out_block("audit", 8)}</span>')])
 
     doc("memory", "Tiered memory", "Address more data than the local RAM budget, trading RAM for CPU and latency.",
         '''<div class="callout warn"><b>This is not RAM</b>The compressed tier costs CPU. The far tier costs latency. The <code>far_memory</code> type is distinct from <code>ram</code> throughout the code, and a test enforces it.</div>
@@ -170,7 +170,7 @@ spatial serve compute --token-file token</code></pre>
 <tr><td>Compressed</td><td>Compressed (LZ4 or zlib-1) and deduplicated pages in RAM</td><td>Compression CPU</td></tr>
 <tr><td>Far</td><td>File on SSD or a remote page server</td><td>Access latency</td></tr></tbody></table>
 <h2>Usage</h2>
-<pre><code>from spatial.memory import TieredStore, FileBackend
+<pre><code>from sparse_computing.memory import TieredStore, FileBackend
 
 st = TieredStore(hot_bytes=16 &lt;&lt; 20, compressed_bytes=16 &lt;&lt; 20,
                  far=FileBackend("/tmp/far.bin"),
@@ -189,15 +189,15 @@ print(st.stats())</code></pre>
 
     doc("runtime", "Runtime Engine", "Inspects a binary, lists the possible execution routes with the reason for every refusal, and runs the first feasible one.",
         '''<h2>Inspect and plan</h2>
-<p><code>spatial plan</code> identifies the format (Mach-O, ELF, PE, WASM, script), the target system and architecture from the headers, then lists the routes. A route is marked feasible only if its prerequisites were detected on the machine.</p>
+<p><code>sparse plan</code> identifies the format (Mach-O, ELF, PE, WASM, script), the target system and architecture from the headers, then lists the routes. A route is marked feasible only if its prerequisites were detected on the machine.</p>
 <h2>Run</h2>
-<p><code>spatial run</code> takes the first feasible route (or the one given with <code>--route</code>) and returns the program's output.</p>
+<p><code>sparse run</code> takes the first feasible route (or the one given with <code>--route</code>) and returns the program's output.</p>
 <table><thead><tr><th>Route</th><th>Use</th><th>Isolation</th></tr></thead><tbody>
 <tr><td><code>native</code></td><td>Same system and same CPU</td><td>None</td></tr>
 <tr><td><code>microvm-hvf</code></td><td>Linux x86_64 ELF on an x86_64 host</td><td>Hardware VM, no network, no disk</td></tr>
 <tr><td><code>microvm-tcg</code></td><td>Other CPU, software emulation</td><td>Emulated VM</td></tr>
 <tr><td><code>container</code></td><td>Static Linux ELF in Docker or Podman, same architecture as the host, or a foreign one (ARM64) through QEMU emulation if registered</td><td>Read-only root, no network, no capabilities, non-root, 256 MiB; network and a shared folder only if asked</td></tr>
-<tr><td><code>desktop</code></td><td><code>spatial desktop xterm</code> (or xclock, mousepad): a graphical Linux app in a container, used from your browser through noVNC</td><td>Loopback only, one-time password, no capabilities, read-only root, 512 MiB</td></tr>
+<tr><td><code>desktop</code></td><td><code>sparse desktop xterm</code> (or xclock, mousepad): a graphical Linux app in a container, used from your browser through noVNC</td><td>Loopback only, one-time password, no capabilities, read-only root, 512 MiB</td></tr>
 <tr><td><code>wasm-node-wasi</code></td><td>WASM modules</td><td>WASI sandbox</td></tr>
 <tr><td><code>wine</code></td><td>Windows binaries (console program tested)</td><td>Host process (weak)</td></tr></tbody></table>
 <div class="callout warn"><b>Windows</b>With Wine present, a Windows console binary runs and returns the reference checksum. Without Wine the engine says so instead of pretending. Wine is never installed automatically (third-party build, user consent required). A graphical window of Wine's Notepad was seen on screen; no other graphical application was tried.</div>
@@ -209,32 +209,32 @@ print(st.stats())</code></pre>
 <tr><td>micro-VM TCG (emulation)</td><td>23.8×</td><td>3.4 s</td></tr>
 <tr><td>Windows .exe under Wine</td><td>1.35 to 1.59×</td><td>about 4.5 s</td></tr></tbody></table>
 <p>The container route is tested with Docker through Colima (each isolation property has a test); the same tests also pass on Podman. Comparison with Docker Desktop, UTM, Parallels or CrossOver: not done.</p>''',
-        [("Windows binary", f'<span class="k">$ spatial plan bench-windows.exe</span>\n<span class="d">{out_block("plan_exe")}</span>'),
-         ("Linux ELF", f'<span class="k">$ spatial plan bench-linux.elf</span>\n<span class="d">{out_block("plan_elf")}</span>\n\n<span class="k">$ spatial run bench-linux.elf 300 200</span>\n<span class="g">{out_block("run_elf")}</span>')])
+        [("Windows binary", f'<span class="k">$ sparse plan bench-windows.exe</span>\n<span class="d">{out_block("plan_exe")}</span>'),
+         ("Linux ELF", f'<span class="k">$ sparse plan bench-linux.elf</span>\n<span class="d">{out_block("plan_elf")}</span>\n\n<span class="k">$ sparse run bench-linux.elf 300 200</span>\n<span class="g">{out_block("run_elf")}</span>')])
 
-    doc("cli", "Commands", "Every command of the <code>spatial</code> command line.",
+    doc("cli", "Commands", "Every command of the <code>sparse</code> command line.",
         '''<table><thead><tr><th>Command</th><th>Role</th></tr></thead><tbody>
-<tr><td><code>spatial audit [--json]</code></td><td>Hardware, current usage, limits of this machine</td></tr>
-<tr><td><code>spatial status</code></td><td>Real status of every engine and what is not done</td></tr>
-<tr><td><code>spatial plan &lt;file&gt;</code></td><td>Detected format and execution routes, with reasons</td></tr>
-<tr><td><code>spatial run &lt;file&gt; [args] [--route R] [--timeout S]</code></td><td>Runs via the first feasible route; exit code 1 if impossible</td></tr>
-<tr><td><code>spatial bench cpu|memory|gpu|runtime|all</code></td><td>Redo the measurements and regenerate the results table</td></tr>
-<tr><td><code>spatial serve compute|memory|runtime --token-file F | --master-key-file F</code></td><td>Start a worker, a page server or a sandboxed binary runner, on loopback; with a master key, tenants get scoped credentials</td></tr>
-<tr><td><code>spatial optimize compute|binary|dataset|kv [--objective cost|time --deadline S --max-ram-gib G --isolated --execute]</code></td><td>The one objective: price every option for a job, pick the cheapest, optionally run it and compare with the estimate</td></tr>
-<tr><td><code>spatial devices</code></td><td>Compute devices the planner can use on this machine</td></tr>
-<tr><td><code>spatial agent --hub H:P --token-file F [--usd-per-hour X]</code></td><td>Run a fleet agent: measure this machine, report to a hub, run allow-listed tasks</td></tr>
-<tr><td><code>spatial fleet status|advise|submit|result --hub H:P --token-file F</code></td><td>See the fleet, get recommendations with their evidence, submit and read tasks</td></tr>
-<tr><td><code>spatial serve hub --master-key-file F [--state-file S] [--peer H:P --name N]</code></td><td>Start the fleet hub; with a state file it survives restarts; with a peer it joins an active/standby pair</td></tr>
-<tr><td><code>spatial dashboard --hub H:P --token-file F</code></td><td>Read-only fleet dashboard on 127.0.0.1, behind a random key</td></tr>
-<tr><td><code>spatial watch --hub H:P --token-file F [--webhook URL]</code></td><td>Print alerts as they fire and clear</td></tr>
-<tr><td><code>spatial token init|issue --master-key-file F [--name N --scopes S --ttl T --max-ops N --max-bytes B]</code></td><td>Create a master key; issue a scoped, expiring, quota-limited credential</td></tr>
-<tr><td><code>spatial market [--gpu G | --vertical render|cloud_gaming] [--min-reliability R --neocloud-usd-per-hour X --record F --history F]</code></td><td>Live GPU prices from Vast.ai's public marketplace: read-only, no account, no money spent; <code>--record</code> appends a snapshot, <code>--history</code> summarises recorded ones</td></tr>
-<tr><td><code>spatial verify [--family F --n N --devices cpu,metal --tolerance T --exact]</code></td><td>Run one kernel on several devices and compare the results, bit for bit or within a tolerance</td></tr>
-<tr><td><code>spatial screen [--devices D --repeats N --simulate-fault I]</code></td><td>Same known-answer job on every executor, majority vote, names the odd one out and any unstable or slow one</td></tr>
-<tr><td><code>spatial attest init|run|verify|chain [--key K --pubkey P --out O --history H]</code></td><td>Signed (Ed25519) screening reports kept in a hash-chained history: integrity, not identity</td></tr>
-<tr><td><code>spatial automotive --file F</code></td><td>Place a task graph on in-vehicle chips you declare (JSON); nothing is measured on a real chip</td></tr></tbody></table>
-<p>An error prints a single <code>spatial: Type: message</code> line and exits with code 1.</p>''',
-        [("Clean error", f'<span class="k">$ spatial run /nonexistent</span>\n<span class="d">{out_block("unknown")}</span>')])
+<tr><td><code>sparse audit [--json]</code></td><td>Hardware, current usage, limits of this machine</td></tr>
+<tr><td><code>sparse status</code></td><td>Real status of every engine and what is not done</td></tr>
+<tr><td><code>sparse plan &lt;file&gt;</code></td><td>Detected format and execution routes, with reasons</td></tr>
+<tr><td><code>sparse run &lt;file&gt; [args] [--route R] [--timeout S]</code></td><td>Runs via the first feasible route; exit code 1 if impossible</td></tr>
+<tr><td><code>sparse bench cpu|memory|gpu|runtime|all</code></td><td>Redo the measurements and regenerate the results table</td></tr>
+<tr><td><code>sparse serve compute|memory|runtime --token-file F | --master-key-file F</code></td><td>Start a worker, a page server or a sandboxed binary runner, on loopback; with a master key, tenants get scoped credentials</td></tr>
+<tr><td><code>sparse optimize compute|binary|dataset|kv [--objective cost|time --deadline S --max-ram-gib G --isolated --execute]</code></td><td>The one objective: price every option for a job, pick the cheapest, optionally run it and compare with the estimate</td></tr>
+<tr><td><code>sparse devices</code></td><td>Compute devices the planner can use on this machine</td></tr>
+<tr><td><code>sparse agent --hub H:P --token-file F [--usd-per-hour X]</code></td><td>Run a fleet agent: measure this machine, report to a hub, run allow-listed tasks</td></tr>
+<tr><td><code>sparse fleet status|advise|submit|result --hub H:P --token-file F</code></td><td>See the fleet, get recommendations with their evidence, submit and read tasks</td></tr>
+<tr><td><code>sparse serve hub --master-key-file F [--state-file S] [--peer H:P --name N]</code></td><td>Start the fleet hub; with a state file it survives restarts; with a peer it joins an active/standby pair</td></tr>
+<tr><td><code>sparse dashboard --hub H:P --token-file F</code></td><td>Read-only fleet dashboard on 127.0.0.1, behind a random key</td></tr>
+<tr><td><code>sparse watch --hub H:P --token-file F [--webhook URL]</code></td><td>Print alerts as they fire and clear</td></tr>
+<tr><td><code>sparse token init|issue --master-key-file F [--name N --scopes S --ttl T --max-ops N --max-bytes B]</code></td><td>Create a master key; issue a scoped, expiring, quota-limited credential</td></tr>
+<tr><td><code>sparse market [--gpu G | --vertical render|cloud_gaming] [--min-reliability R --neocloud-usd-per-hour X --record F --history F]</code></td><td>Live GPU prices from Vast.ai's public marketplace: read-only, no account, no money spent; <code>--record</code> appends a snapshot, <code>--history</code> summarises recorded ones</td></tr>
+<tr><td><code>sparse verify [--family F --n N --devices cpu,metal --tolerance T --exact]</code></td><td>Run one kernel on several devices and compare the results, bit for bit or within a tolerance</td></tr>
+<tr><td><code>sparse screen [--devices D --repeats N --simulate-fault I]</code></td><td>Same known-answer job on every executor, majority vote, names the odd one out and any unstable or slow one</td></tr>
+<tr><td><code>sparse attest init|run|verify|chain [--key K --pubkey P --out O --history H]</code></td><td>Signed (Ed25519) screening reports kept in a hash-chained history: integrity, not identity</td></tr>
+<tr><td><code>sparse automotive --file F</code></td><td>Place a task graph on in-vehicle chips you declare (JSON); nothing is measured on a real chip</td></tr></tbody></table>
+<p>An error prints a single <code>sparse: Type: message</code> line and exits with code 1.</p>''',
+        [("Clean error", f'<span class="k">$ sparse run /nonexistent</span>\n<span class="d">{out_block("unknown")}</span>')])
 
     doc("security", "Security", "What the prototype protects, and what it does not protect yet.",
         '''<h2>In place</h2>
@@ -268,9 +268,9 @@ print(st.stats())</code></pre>
 <tr><td>Integer matrix product, CPU against Metal GPU (6 Dec 2026)</td><td>int8 into int32, 64 × 64 outputs, K = 512: bit-identical in every accumulation order. The float32 twin: equal outputs on 6.8 to 8.2 % (28.0 to 30.3 % with an offset). See <a href="trust.html">Trust and verification</a></td></tr>
 <tr><td>Language model replayed, CPU only (6 Dec 2026)</td><td>Qwen2.5-0.5B, greedy decoding, 16 prompts: identical completions on 16 of 16 after a change of threads, batch or flash attention; 2 of 16 with an 8-bit quantised KV cache</td></tr></tbody></table>
 <h2>Reproduce</h2>
-<pre><code>spatial bench all</code></pre>
+<pre><code>sparse bench all</code></pre>
 <p>The full table, with the cost assumptions, is generated in <code>docs/RESULTATS.fr.md</code> (French). Costs are estimates: no cloud resource was rented and energy could not be measured.</p>''',
-        [("Reproduce", '<span class="k">$ spatial bench cpu</span>\n<span class="k">$ spatial bench memory</span>\n<span class="k">$ spatial bench runtime</span>\n<span class="d"># writes benchmarks/results/*.json\n# then docs/RESULTATS.fr.md</span>')])
+        [("Reproduce", '<span class="k">$ sparse bench cpu</span>\n<span class="k">$ sparse bench memory</span>\n<span class="k">$ sparse bench runtime</span>\n<span class="d"># writes benchmarks/results/*.json\n# then docs/RESULTATS.fr.md</span>')])
 
     doc("limits", "Limitations", "What is missing, said plainly.",
         '''<table><thead><tr><th>Limit</th><th>Consequence</th></tr></thead><tbody>
@@ -284,7 +284,7 @@ print(st.stats())</code></pre>
 <tr><td>Protocol not independently reviewed; no certificates</td><td>Do not expose to an untrusted network</td></tr>
 <tr><td>AI, intelligence domains</td><td>First components only (toy model, least-squares predictor)</td></tr></tbody></table>
 <p>The detailed, current list is in <code>docs/LIMITATIONS.md</code>; every test not yet done, with how to run it, is in <code>docs/TESTS_NOT_DONE.md</code>; open work is in <code>ROADMAP.md</code>.</p>''',
-        [("Engine status", '<span class="k">$ spatial status</span>\n<span class="d">compute / memory / runtime\n  operational-prototype\nAI / intelligence\n  first-components</span>')])
+        [("Engine status", '<span class="k">$ sparse status</span>\n<span class="d">compute / memory / runtime\n  operational-prototype\nAI / intelligence\n  first-components</span>')])
 
     pages_new.en()
     pages_console.render("en")

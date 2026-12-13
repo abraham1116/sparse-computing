@@ -14,9 +14,9 @@ from contextlib import contextmanager
 
 import pytest
 
-from spatial.platform.billing import PaymentError, Stripe
-from spatial.platform.oidc import Oidc
-from spatial.runtime.planner import find_oci
+from sparse_computing.platform.billing import PaymentError, Stripe
+from sparse_computing.platform.oidc import Oidc
+from sparse_computing.runtime.planner import find_oci
 from test_platform import PW, make
 
 _oci = find_oci()
@@ -74,11 +74,11 @@ def test_real_smtp_server_with_starttls_and_login_receives_the_mail_and_a_wrong_
     d = _cert(tmp_path)
     with container("axllent/mailpit", [1025, 8025], ["--smtp-tls-cert", "/c/cert.pem", "--smtp-tls-key", "/c/key.pem", "--smtp-auth-file", "/c/auth"], {str(d): "/c"}) as p:
         wait_http(f"http://127.0.0.1:{p[8025]}/api/v1/messages")
-        smtp = {"host": "127.0.0.1", "port": p[1025], "user": "ops", "password": "s3cret-pass", "from": "no-reply@spatial.test", "starttls": True, "ca_file": str(d / "cert.pem")}
+        smtp = {"host": "127.0.0.1", "port": p[1025], "user": "ops", "password": "s3cret-pass", "from": "no-reply@sparse_computing.test", "starttls": True, "ca_file": str(d / "cert.pem")}
         pf, _, _ = make(tmp_path, smtp=smtp)
         pf.signup("ada@example.com", PW, "Ada", "1.1.1.1")                                    # signup queues the verification e-mail
         msgs = json.load(urllib.request.urlopen(f"http://127.0.0.1:{p[8025]}/api/v1/messages", timeout=10))["messages"]
-        assert len(msgs) == 1 and msgs[0]["To"][0]["Address"] == "ada@example.com" and msgs[0]["From"]["Address"] == "no-reply@spatial.test"
+        assert len(msgs) == 1 and msgs[0]["To"][0]["Address"] == "ada@example.com" and msgs[0]["From"]["Address"] == "no-reply@sparse_computing.test"
         assert pf.db.one("SELECT sent FROM outbox")["sent"] is not None
 
         # same server, but we do not trust its certificate: nothing is sent, the message stays queued with the reason
@@ -150,7 +150,7 @@ storage: {{type: memory}}
 web: {{http: 0.0.0.0:{port}}}
 oauth2: {{skipApprovalScreen: true}}
 staticClients:
-  - {{id: spatial-test, secret: dex-secret, name: test, redirectURIs: ['{redirect}']}}
+  - {{id: sparse-test, secret: dex-secret, name: test, redirectURIs: ['{redirect}']}}
 connectors:
   - {{type: mockCallback, id: mock, name: Example}}
 """)
@@ -163,7 +163,7 @@ connectors:
         wait_http(f"http://127.0.0.1:{port}/dex/.well-known/openid-configuration")
         pf, _, _ = make(tmp_path)
         pf.clock = time.time                                                                # the provider signs tokens with real times
-        pf.oidc = Oidc(f"http://127.0.0.1:{port}/dex", "spatial-test", "dex-secret", redirect, "Dex")
+        pf.oidc = Oidc(f"http://127.0.0.1:{port}/dex", "sparse-test", "dex-secret", redirect, "Dex")
         back = _browse(pf.sso_start("1.1.1.1"), redirect)                                    # authorization request, provider's redirects, back to us
         q = urllib.parse.parse_qs(urllib.parse.urlparse(back).query)
         tok, csrf, usr = pf.sso_callback(q["code"][0], q["state"][0], "1.1.1.1")             # token exchange + RS256 check against Dex's real keys

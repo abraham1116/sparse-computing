@@ -7,10 +7,10 @@ import time
 
 import pytest
 
-from spatial.compute.worker import serve as serve_worker
-from spatial.core import auth
-from spatial.core.ledger import Ledger
-from spatial.core.protocol import RpcClient, RpcServer
+from sparse_computing.compute.worker import serve as serve_worker
+from sparse_computing.core import auth
+from sparse_computing.core.ledger import Ledger
+from sparse_computing.core.protocol import RpcClient, RpcServer
 
 TOKEN = b"n" * 32
 

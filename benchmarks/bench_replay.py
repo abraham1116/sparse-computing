@@ -11,7 +11,7 @@ import subprocess
 import time
 
 from common import save
-from spatial.ai.llm import LlamaServer
+from sparse_computing.ai.llm import LlamaServer
 
 IMAGE = "ghcr.io/ggml-org/llama.cpp:server"
 PROMPTS = [

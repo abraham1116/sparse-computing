@@ -10,9 +10,9 @@ import statistics
 import sys
 
 from common import save
-from spatial.ai.llm import LlamaServer
+from sparse_computing.ai.llm import LlamaServer
 
-DOC = ("Spatial Computing is a control layer for compute infrastructure. It measures machines, prices every way to run a job, "
+DOC = ("Sparse Computing is a control layer for compute infrastructure. It measures machines, prices every way to run a job, "
        "chooses the cheapest option that stays correct, and records the estimate beside what really happened. " * 24)
 QUESTIONS = ["Question: what does it measure? Answer:", "Question: what does it choose? Answer:", "Question: what does it record? Answer:",
              "Question: what does it price? Answer:", "Question: what stays correct? Answer:"]

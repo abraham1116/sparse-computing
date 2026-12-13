@@ -6,8 +6,8 @@ import stat
 import numpy as np
 import pytest
 
-from spatial import attest
-from spatial.verify import screen
+from sparse_computing import attest
+from sparse_computing.verify import screen
 
 
 def good():
@@ -119,7 +119,7 @@ def test_chain_rejects_a_foreign_signer_in_the_middle(key, tmp_path):
 
 
 def test_cli_end_to_end_init_run_verify_chain(tmp_path, capsys):
-    from spatial.cli import main
+    from sparse_computing.cli import main
     k, out, hist = str(tmp_path / "k"), str(tmp_path / "r.json"), str(tmp_path / "h.jsonl")
     seen = []
 

@@ -20,7 +20,7 @@ collatz.run("metal", 1536, limit=2000)   # 94 ms
 collatz.run("cpu",   1536, limit=2000)   # 597 ms
 print(collatz.to_cuda_c())               # and CUDA C / HIP source'''
 
-ALLREDUCE = '''from spatial.interconnect import launch, allreduce
+ALLREDUCE = '''from sparse_computing.interconnect import launch, allreduce
 
 def work(comm):
     grad = local_gradient(comm.rank)
@@ -30,9 +30,9 @@ def work(comm):
 
 launch(8, work)    # 8 workers, encrypted links'''
 
-HA = '''$ spatial serve hub --name a --peer B:7700 --state-file a.json
-$ spatial serve hub --name b --peer A:7700 --state-file b.json
-$ spatial agent --hub A:7700,B:7700 --token-file node.tok
+HA = '''$ sparse serve hub --name a --peer B:7700 --state-file a.json
+$ sparse serve hub --name b --peer A:7700 --state-file b.json
+$ sparse agent --hub A:7700,B:7700 --token-file node.tok
 
 kill -9 on the active hub
 -> a new active hub in 5.6 s
@@ -40,14 +40,14 @@ kill -9 on the active hub
 
 T = {
  "en": dict(
-  title="Spatial Computing — Run every job where it costs least",
+  title="Sparse Computing — Run every job where it costs least",
   desc="The control layer for your compute infrastructure: it prices every way to run a job, runs the cheapest correct one, and proves the result.",
   eyebrow="Compute infrastructure · v{v} · open source",
   h1a="Run every job where it", h1b="costs least.",
-  sub="Spatial Computing is the control layer for your compute infrastructure. It measures your machines, prices every way to run a job — CPU, GPU, a fleet, memory tiers — runs the cheapest one that stays correct, and records the estimate next to what really happened.",
+  sub="Sparse Computing is the control layer for your compute infrastructure. It measures your machines, prices every way to run a job — CPU, GPU, a fleet, memory tiers — runs the cheapest one that stays correct, and records the estimate next to what really happened.",
   start="Get started", docs="Read the docs", frame="Fleet dashboard · live view of a 4-node fleet",
   eyeproof="Measured", proof_h="Numbers from the repository, not slides.",
-  proof_lead="Each figure comes from a test or benchmark you can run yourself with <code>pytest</code> and <code>spatial bench all</code>.",
+  proof_lead="Each figure comes from a test or benchmark you can run yourself with <code>pytest</code> and <code>sparse bench all</code>.",
   stats=[("12 / 12","unseen cases where the planner picked the truly fastest option, each one run for real"),
          ("×31.6","faster than pure Python on the same job, identical result"),
          ("24 GiB","worked through a 512 MiB memory budget, 0 corrupt pages"),
@@ -93,14 +93,14 @@ T = {
   oc_eye="Open core", oc_h="The core is open.", oc_p="The CLI, planner, fleet, runtime and tiered-memory library are published under Apache-2.0. Advanced placement and cost policies are developed in a private package.",
   gh="GitHub", more_link="Learn more", lim="Limitations", measured="Measured on 14–15 November 2026 · 2017 MacBook Pro (i7-7660U, 2 cores, 16 GB)"),
  "fr": dict(
-  title="Spatial Computing — Chaque travail là où il coûte le moins",
+  title="Sparse Computing — Chaque travail là où il coûte le moins",
   desc="La couche de contrôle de votre infrastructure de calcul : elle chiffre chaque façon d'exécuter un travail, exécute la moins chère qui reste correcte, et prouve le résultat.",
   eyebrow="Infrastructure de calcul · v{v} · open source",
   h1a="Chaque travail là où il", h1b="coûte le moins.",
-  sub="Spatial Computing est la couche de contrôle de votre infrastructure de calcul. Il mesure vos machines, chiffre chaque façon d'exécuter un travail — CPU, GPU, une flotte, des étages de mémoire — exécute la moins chère qui reste correcte, et enregistre l'estimation à côté de ce qui s'est vraiment passé.",
+  sub="Sparse Computing est la couche de contrôle de votre infrastructure de calcul. Il mesure vos machines, chiffre chaque façon d'exécuter un travail — CPU, GPU, une flotte, des étages de mémoire — exécute la moins chère qui reste correcte, et enregistre l'estimation à côté de ce qui s'est vraiment passé.",
   start="Commencer", docs="Lire la documentation", frame="Tableau de bord · vue en direct d'une flotte de 4 nœuds",
   eyeproof="Mesuré", proof_h="Des chiffres du dépôt, pas des diapositives.",
-  proof_lead="Chaque chiffre vient d'un test ou d'un benchmark que vous pouvez lancer vous-même avec <code>pytest</code> et <code>spatial bench all</code>.",
+  proof_lead="Chaque chiffre vient d'un test ou d'un benchmark que vous pouvez lancer vous-même avec <code>pytest</code> et <code>sparse bench all</code>.",
   stats=[("12 / 12","cas inédits où le planificateur a choisi l'option vraiment la plus rapide, chacune exécutée pour de vrai"),
          ("×31,6","plus rapide que Python pur sur le même travail, résultat identique"),
          ("24 Gio","traités avec un budget mémoire de 512 Mio, 0 page corrompue"),
@@ -172,7 +172,7 @@ def render(lang: str, ctx: dict, version: str) -> str:
 <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="{start_href}">{t["start"]}</a><a class="btn ghost" href="docs/index.html">{t["docs"]}</a></div>
 </div>
 <div class="frame"><div class="bar"><i></i><i></i><i></i><span style="margin-left:8px">{t["frame"]}</span></div>
-<div class="shot"><img src="{pre}assets/dashboard-hero.png" alt="Spatial Fleet dashboard: nodes, alerts, recommendations, tenants and queue" width="1280" height="860"></div></div>
+<div class="shot"><img src="{pre}assets/dashboard-hero.png" alt="Sparse Fleet dashboard: nodes, alerts, recommendations, tenants and queue" width="1280" height="860"></div></div>
 </div></div>''')
     cells = "".join(f"<div><b>{E(n)}</b><span>{E(c)}</span></div>" for n, c in t["stats"])
     p.append(f'''<section id="proof"><div class="wrap">
@@ -198,7 +198,7 @@ def render(lang: str, ctx: dict, version: str) -> str:
     p.append(f'''<section><div class="wrap split"><div><p class="eyebrow">{t["oc_eye"]}</p><h2>{t["oc_h"]}</h2><p class="lead">{t["oc_p"]}</p>
 <a class="btn" href="docs/index.html">{t["docs"]}</a> <a class="btn ghost" href="{REPO}" rel="noopener">{t["gh"]}</a></div><div></div></div></section>''')
     p.append(f'''</main>
-<footer><div class="wrap"><span>Spatial Computing · v{version} · Apache-2.0 · <a href="docs/limits.html">{t["lim"]}</a></span><span>{t["measured"]}</span></div></footer>
+<footer><div class="wrap"><span>Sparse Computing · v{version} · Apache-2.0 · <a href="docs/limits.html">{t["lim"]}</a></span><span>{t["measured"]}</span></div></footer>
 <script src="{pre}assets/app.js"></script></body></html>''')
     CFG["out"].mkdir(parents=True, exist_ok=True)
     (CFG["out"] / "index.html").write_text("".join(p))

@@ -12,12 +12,12 @@ import time
 import numpy as np
 
 from common import save
-from spatial.compute import detect_node, limitations
-from spatial.compute.cost import CostModel
-from spatial.compute.scheduler import ComputeScheduler
-from spatial.compute.worker import LocalWorkerProcess
-from spatial.core import energy
-from spatial.core.ledger import Ledger
+from sparse_computing.compute import detect_node, limitations
+from sparse_computing.compute.cost import CostModel
+from sparse_computing.compute.scheduler import ComputeScheduler
+from sparse_computing.compute.worker import LocalWorkerProcess
+from sparse_computing.core import energy
+from sparse_computing.core.ledger import Ledger
 
 
 def main():

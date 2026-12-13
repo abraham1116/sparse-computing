@@ -2,9 +2,9 @@
 import numpy as np
 import pytest
 
-from spatial.fabric import metal
-from spatial.kernel.library import collatz
-from spatial.verify import VerificationError, screen, screen_kernel
+from sparse_computing.fabric import metal
+from sparse_computing.kernel.library import collatz
+from sparse_computing.verify import VerificationError, screen, screen_kernel
 
 needs_metal = pytest.mark.skipif(not metal.available(), reason="no Metal")
 
@@ -137,13 +137,13 @@ def test_real_kernel_cpu_cpu_metal_is_healthy_because_the_integer_kernel_is_bit_
 
 
 def test_cli_screen_healthy(capsys):
-    from spatial.cli import main
+    from sparse_computing.cli import main
     assert main(["screen", "--devices", "cpu,cpu,cpu", "--n", "16", "--params", '{"limit":100}']) == 0
     assert "HEALTHY: all 3 executors agree" in capsys.readouterr().out
 
 
 def test_cli_screen_with_a_simulated_fault_names_the_executor_and_exits_nonzero(capsys):
-    from spatial.cli import main
+    from sparse_computing.cli import main
     assert main(["screen", "--devices", "cpu,cpu,cpu", "--n", "16", "--params", '{"limit":100}', "--simulate-fault", "1"]) == 1
     out = capsys.readouterr().out
     assert "SIMULATED fault" in out and "outlier" in out and "UNHEALTHY" in out and "cpu#1" in out
@@ -190,5 +190,5 @@ def test_timing_is_the_median_of_the_repeats():
 
 
 def test_cli_screen_repeats_flag_runs(capsys):
-    from spatial.cli import main
+    from sparse_computing.cli import main
     assert main(["screen", "--devices", "cpu,cpu,cpu", "--n", "16", "--params", '{"limit":100}', "--repeats", "3"]) == 0

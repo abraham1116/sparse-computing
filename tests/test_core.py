@@ -2,10 +2,10 @@ import socket
 
 import pytest
 
-from spatial.core.ledger import Ledger
-from spatial.core.model import Measurement
-from spatial.core.protocol import RpcClient, RpcServer
-from spatial.core.registry import ENGINES, Status
+from sparse_computing.core.ledger import Ledger
+from sparse_computing.core.model import Measurement
+from sparse_computing.core.protocol import RpcClient, RpcServer
+from sparse_computing.core.registry import ENGINES, Status
 
 
 def _echo(h, b):

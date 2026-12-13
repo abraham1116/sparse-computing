@@ -9,14 +9,14 @@ from pathlib import Path
 
 import pytest
 
-from spatial.platform import totp
-from spatial.platform import security as sec
-from spatial.platform.billing import DEFAULT_PRICING, Pricing
-from spatial.platform.db import DB
-from spatial.platform.service import ApiError, Platform, TwoFactorRequired, period_of
+from sparse_computing.platform import totp
+from sparse_computing.platform import security as sec
+from sparse_computing.platform.billing import DEFAULT_PRICING, Pricing
+from sparse_computing.platform.db import DB
+from sparse_computing.platform.service import ApiError, Platform, TwoFactorRequired, period_of
 
 from test_platform import PW, Clock, Http, make, user, write_usage
-from spatial.platform.server import serve
+from sparse_computing.platform.server import serve
 
 
 def mails(pf):
@@ -419,7 +419,7 @@ def test_http_pagination_and_per_token_rate_limit_and_pdf_download(web2):
     assert page["total"] == 5 and [a["name"] for a in page["apps"]] == ["a1", "a2"] and page["limit"] == 2 and page["offset"] == 1
     assert len(c.req("GET", "/api/apps?limit=9999")[1]["apps"]) == 5                          # capped, not an error
     tok = c.req("POST", "/api/tokens", {"name": "t", "scope": "read"})[1]["token"]["token"]
-    from spatial.platform.security import RateLimiter
+    from sparse_computing.platform.security import RateLimiter
     pf.token_limit = RateLimiter(3, 60)
     bare = Http(c.port)
     codes = [bare.req("GET", "/api/apps", headers={"Authorization": "Bearer " + tok})[0] for _ in range(5)]
@@ -457,7 +457,7 @@ def test_an_old_database_is_migrated_with_personal_organisations_and_nothing_is_
 
 # ------------------------------------------------------------------------------------------------ VAT numbers, VIES, credit notes
 def test_vat_numbers_format_and_check_digits_for_known_numbers():
-    from spatial.platform import vat
+    from sparse_computing.platform import vat
     good = ["FR40303265045", "DE136695976", "IT00743110157", "BE0403019261", "DK13585628", "PL5260001246", "PT501964843", "ATU13585627"]
     assert all(vat.check(g)["ok"] and vat.check(g)["checksum"] == "ok" for g in good)
     for g in good:                                                                      # change the last digit: the check digit catches it
@@ -538,7 +538,7 @@ def test_credit_notes_reduce_unpaid_invoices_are_numbered_and_bounded(tmp_path):
 
 def test_credit_note_on_a_paid_invoice_refunds_through_stripe_or_stays_due(tmp_path):
     from http.server import BaseHTTPRequestHandler, HTTPServer
-    from spatial.platform.billing import Stripe
+    from sparse_computing.platform.billing import Stripe
     calls = []
 
     class H(BaseHTTPRequestHandler):
@@ -588,7 +588,7 @@ def test_operator_warnings_name_what_is_missing_before_invoicing(tmp_path):
 
 # ------------------------------------------------------------------------------------------------ custom roles
 def test_custom_roles_grant_exactly_their_permissions_and_nobody_can_escalate(tmp_path):
-    from spatial.platform.service import PERMS
+    from sparse_computing.platform.service import PERMS
     pf, _, clk = make(tmp_path)
     owner, org = org_with(pf)
     co = pf._c(owner, org["id"])
@@ -755,7 +755,7 @@ def test_invoice_carries_due_date_payment_details_and_french_mentions(tmp_path):
 
 
 def test_reverse_charge_text_follows_the_sellers_language():
-    from spatial.platform import invoice_rules as r
+    from sparse_computing.platform import invoice_rules as r
     assert "Autoliquidation" in r.reverse_charge_text("fr") and "Steuerschuldnerschaft" in r.reverse_charge_text("DE") and "Reverse charge" in r.reverse_charge_text("US")
     assert "city" in r.required({"country": "FR", "name": "x", "address": "y"}, True)
     assert r.required({"country": "DE", "name": "x", "address": "y", "city": "z", "postal_code": "1"}, False) == ["vat_id or tax_no"]
@@ -798,10 +798,10 @@ def test_http_ubl_endpoint_returns_xml_to_the_owner_only(web2):
 # ------------------------------------------------------------------------------------------------ embedded hub (one process)
 def test_embedded_hub_runs_in_the_same_process_and_serves_keys_issued_by_the_console(tmp_path):
     import subprocess, sys, re, os
-    from spatial.core.protocol import RpcClient
+    from sparse_computing.core.protocol import RpcClient
     mk = tmp_path / "master.key"; mk.write_bytes(b"hub-master-key-0123456789abcdef"); mk.chmod(0o600)
     env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])}
-    proc = subprocess.Popen([sys.executable, "-m", "spatial.platform.server", "--db", str(tmp_path / "p.db"), "--master-key-file", str(mk), "--embedded-hub",
+    proc = subprocess.Popen([sys.executable, "-m", "sparse_computing.platform.server", "--db", str(tmp_path / "p.db"), "--master-key-file", str(mk), "--embedded-hub",
                              "--hub-listen", "127.0.0.1:0", "--port", "0"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
     try:
         line = ""
@@ -827,5 +827,5 @@ def test_embedded_hub_runs_in_the_same_process_and_serves_keys_issued_by_the_con
 def test_embedded_hub_refuses_to_start_without_a_master_key(tmp_path):
     import subprocess, sys, os
     env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])}
-    r = subprocess.run([sys.executable, "-m", "spatial.platform.server", "--db", str(tmp_path / "p.db"), "--embedded-hub"], capture_output=True, text=True, env=env, timeout=30)
+    r = subprocess.run([sys.executable, "-m", "sparse_computing.platform.server", "--db", str(tmp_path / "p.db"), "--embedded-hub"], capture_output=True, text=True, env=env, timeout=30)
     assert r.returncode != 0 and "master-key-file" in r.stderr

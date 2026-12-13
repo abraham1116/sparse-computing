@@ -35,14 +35,14 @@ Every engine used to answer its own question: Compute asked "which strategy is f
 ## Use
 
 ```bash
-spatial optimize compute --family pk_batch_score --params '{"n":512,"signals":16}' --execute
-spatial optimize dataset --gib 24 --accesses 200000 --max-ram-gib 2
-spatial optimize kv --prefix-tokens 2000 --reuse 0.8 --execute
-spatial optimize binary --file app.elf --isolated 64 50
+sparse optimize compute --family pk_batch_score --params '{"n":512,"signals":16}' --execute
+sparse optimize dataset --gib 24 --accesses 200000 --max-ram-gib 2
+sparse optimize kv --prefix-tokens 2000 --reuse 0.8 --execute
+sparse optimize binary --file app.elf --isolated 64 50
 ```
 
 ```python
-from spatial.unified import Planner, Job, Objective, Prices
+from sparse_computing.unified import Planner, Job, Objective, Prices
 pl = Planner(prices=Prices(local_usd_per_hour=0.134))
 plan, run = pl.run(Job.compute("mandel", n=800, iters=300), Objective(deadline_s=5))
 print(plan.explain(), run.time_error_pct)

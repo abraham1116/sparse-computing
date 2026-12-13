@@ -15,8 +15,8 @@ import numpy as np
 import psutil
 
 from common import save
-from spatial.core.protocol import RpcClient
-from spatial.fleet.dashboard import Dashboard
+from sparse_computing.core.protocol import RpcClient
+from sparse_computing.fleet.dashboard import Dashboard
 
 PY = sys.executable
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,11 +33,11 @@ def main(minutes: float = 15.0):
     tokf = tmp / "tok"; tokf.write_bytes(b"soak-secret")
     env = {**os.environ, "PYTHONPATH": str(ROOT)}
     port = 7893
-    procs = {"hub": subprocess.Popen([PY, "-m", "spatial.fleet.hub", "--token-file", str(tokf), "--port", str(port), "--state-file", str(tmp / "s.json"), "--max-finished", os.environ.get("SOAK_MAX_FINISHED", "5000"),
+    procs = {"hub": subprocess.Popen([PY, "-m", "sparse_computing.fleet.hub", "--token-file", str(tokf), "--port", str(port), "--state-file", str(tmp / "s.json"), "--max-finished", os.environ.get("SOAK_MAX_FINISHED", "5000"),
                                       "--decision-log", str(tmp / "d.jsonl")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)}
     time.sleep(2)
     for i in range(3):
-        procs[f"agent{i}"] = subprocess.Popen([PY, "-m", "spatial.cli", "agent", "--hub", f"127.0.0.1:{port}", "--token-file", str(tokf), "--name", f"a{i}", "--interval", "1"],
+        procs[f"agent{i}"] = subprocess.Popen([PY, "-m", "sparse_computing.cli", "agent", "--hub", f"127.0.0.1:{port}", "--token-file", str(tokf), "--name", f"a{i}", "--interval", "1"],
                                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
     dash = Dashboard(f"127.0.0.1:{port}", tokf.read_bytes(), interval_s=2.0).start()
     stop = threading.Event()

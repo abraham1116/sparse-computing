@@ -18,8 +18,8 @@ Each device runs its **own native implementation** of the same job. The planner 
 | Remote node | Fleet hub | tested on loopback |
 
 ```bash
-spatial devices
-spatial optimize compute --family mandel_f32 --params '{"n":2048,"iters":200}' --execute
+sparse devices
+sparse optimize compute --family mandel_f32 --params '{"n":2048,"iters":200}' --execute
 ```
 
 ## Measured (benchmarks/bench_unified.py with FABRIC=1, one 2017 MacBook Pro)

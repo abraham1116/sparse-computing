@@ -4,11 +4,11 @@ import time
 
 import pytest
 
-from spatial.compute import workloads
-from spatial.core import auth
-from spatial.core.ledger import Ledger
-from spatial.core.protocol import RpcClient
-from spatial.fleet import Agent, Hub, serve_hub
+from sparse_computing.compute import workloads
+from sparse_computing.core import auth
+from sparse_computing.core.ledger import Ledger
+from sparse_computing.core.protocol import RpcClient
+from sparse_computing.fleet import Agent, Hub, serve_hub
 
 GB = 2 ** 30
 
@@ -290,10 +290,10 @@ def test_finished_tasks_are_forgotten_beyond_the_cap_so_memory_stays_bounded():
     assert pending not in hub.queue and hub.snapshot()["tasks"].__len__() <= 52
 
 
-def test_spatial_serve_hub_forwards_the_hub_flags(tmp_path):
+def test_sparse_serve_hub_forwards_the_hub_flags(tmp_path):
     import subprocess, sys
     key = tmp_path / "k"; key.write_bytes(b"x" * 32)
-    p = subprocess.Popen([sys.executable, "-m", "spatial.cli", "serve", "hub", "--master-key-file", str(key), "--port", "0",
+    p = subprocess.Popen([sys.executable, "-m", "sparse_computing.cli", "serve", "hub", "--master-key-file", str(key), "--port", "0",
                           "--usage-file", str(tmp_path / "u.jsonl"), "--revoked-file", str(tmp_path / "r.txt"), "--state-file", str(tmp_path / "s.json"),
                           "--decision-log", str(tmp_path / "d.jsonl"), "--audit-log", str(tmp_path / "a.jsonl")], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:
@@ -307,5 +307,5 @@ def test_spatial_serve_hub_forwards_the_hub_flags(tmp_path):
         assert any(l.startswith("PORT") for l in lines), (lines, p.stderr.read() if p.poll() is not None else "")
     finally:
         p.terminate(); p.wait(10)
-    bad = subprocess.run([sys.executable, "-m", "spatial.cli", "status", "--nonsense"], capture_output=True, text=True)
+    bad = subprocess.run([sys.executable, "-m", "sparse_computing.cli", "status", "--nonsense"], capture_output=True, text=True)
     assert bad.returncode != 0 and "unrecognized" in bad.stderr

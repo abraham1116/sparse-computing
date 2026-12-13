@@ -14,8 +14,8 @@ import tempfile
 import time
 
 from common import save
-from spatial.core.ledger import Ledger
-from spatial.unified import Job, Objective, Planner
+from sparse_computing.core.ledger import Ledger
+from sparse_computing.unified import Job, Objective, Planner
 
 LAYERED = """
 quantum layered(n, depth) {

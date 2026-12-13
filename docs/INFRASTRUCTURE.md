@@ -1,15 +1,15 @@
 # The infrastructure
 
-What Spatial Computing is made of, how the parts talk, and what each one does and does not do. Status: v0.9.0, validated on one machine (see [TESTS_NOT_DONE.md](TESTS_NOT_DONE.md)).
+What Sparse Computing is made of, how the parts talk, and what each one does and does not do. Status: v0.9.0, validated on one machine (see [TESTS_NOT_DONE.md](TESTS_NOT_DONE.md)).
 
 ## One objective
 
-Every decision in this infrastructure answers the same question: **get the job done correctly at the lowest cost in dollars, within stated constraints, and prove it.** The planner (`spatial.unified`, `spatial optimize`) asks each engine for priced options and ranks them with one formula; the fleet hub's placement and recommendations use the same prices. See [OBJECTIVE.md](OBJECTIVE.md).
+Every decision in this infrastructure answers the same question: **get the job done correctly at the lowest cost in dollars, within stated constraints, and prove it.** The planner (`sparse_computing.unified`, `sparse optimize`) asks each engine for priced options and ranks them with one formula; the fleet hub's placement and recommendations use the same prices. See [OBJECTIVE.md](OBJECTIVE.md).
 
 ## One picture
 
 ```
-                       operators (CLI: spatial fleet ...)
+                       operators (CLI: sparse fleet ...)
                                    |  fleet:read / fleet:submit
                                    v
    machine 1            +--------------------------+            machine N
@@ -30,11 +30,11 @@ Every decision in this infrastructure answers the same question: **get the job d
 
 | Component | Role | Where |
 |---|---|---|
-| **Agent** | Runs on every machine. Measures CPU, RAM, swap, memory pressure and NVIDIA GPUs every few seconds, reports to the hub, asks the hub for work and runs it. Outbound connections only: it never listens. Keeps measurements in a ring buffer while the hub is down and delivers them, with their own timestamps, on reconnection. | `spatial.fleet.agent`, `spatial agent` |
-| **Hub** | Stores the fleet's measurements, queues and places tasks, computes utilization and recommendations, logs every placement. Never changes a machine by itself. | `spatial.fleet.hub`, `spatial serve hub` |
-| **Fleet CLI** | `spatial fleet status / advise / submit / result`: the operator's view. | `spatial.cli` |
-| **Engines** | What runs on a machine: strategy comparison and cost (compute), tiers (memory), isolation (runtime), hybrid programs (SPATIAL Q), and the AI, scientific, simulation, intelligence and holographic components. | `spatial/*` |
-| **Core** | Shared data model, the SWP/2 protocol, scoped credentials with quotas and revocation, hash-chained ledgers, engine status registry. | `spatial.core` |
+| **Agent** | Runs on every machine. Measures CPU, RAM, swap, memory pressure and NVIDIA GPUs every few seconds, reports to the hub, asks the hub for work and runs it. Outbound connections only: it never listens. Keeps measurements in a ring buffer while the hub is down and delivers them, with their own timestamps, on reconnection. | `sparse_computing.fleet.agent`, `sparse agent` |
+| **Hub** | Stores the fleet's measurements, queues and places tasks, computes utilization and recommendations, logs every placement. Never changes a machine by itself. | `sparse_computing.fleet.hub`, `sparse serve hub` |
+| **Fleet CLI** | `sparse fleet status / advise / submit / result`: the operator's view. | `sparse_computing.cli` |
+| **Engines** | What runs on a machine: strategy comparison and cost (compute), tiers (memory), isolation (runtime), hybrid programs (SPATIAL Q), and the AI, scientific, simulation, intelligence and holographic components. | `sparse_computing/*` |
+| **Core** | Shared data model, the SWP/2 protocol, scoped credentials with quotas and revocation, hash-chained ledgers, engine status registry. | `sparse_computing.core` |
 
 ## How a decision is made
 
@@ -42,7 +42,7 @@ Every decision in this infrastructure answers the same question: **get the job d
 2. The hub keeps a window of samples per node.
 3. **Placement** is pull-based work stealing with rules: a node asks for work; it receives the best queued task it is *eligible* for (needs: GPU, minimum free RAM, label, pinned node); a node at 90 % CPU or more receives nothing. Order: the tenant with the lowest weighted usage first (fair share; a tenant is the credential name with scoped credentials), then priority, then arrival. A task with `needs: {affinity: key}` waits `affinity_wait_s` (default 5 s) for the node that last ran that key (a cache-affinity rule in the spirit of KV-aware routing), then anyone may take it. `submit_gang` queues a group that starts only when enough ready nodes exist for every member: the first start holds the other nodes for `gang_hold_s` (default 30 s). Tested with injected clocks and metrics; not stress-tested. Fair share uses one resource (compute-seconds), not DRF over several. Nothing running is ever preempted: agents execute tasks synchronously. Every placement is written to the decision log with its reason.
 4. **Recommendations** come from the window: node down, memory pressure, underused GPUs, rebalance (a busy node next to an idle one), consolidation (the fleet's busy cores would fit on fewer nodes at a 60 % target, with RAM checked). Each recommendation shows its evidence and its assumptions. Cost estimates appear only if the operator gave prices.
-5. **Proof**: a recommendation is an estimate. It becomes a result only when it is applied by the operator and the fleet is measured again (`spatial fleet status` before and after).
+5. **Proof**: a recommendation is an estimate. It becomes a result only when it is applied by the operator and the fleet is measured again (`sparse fleet status` before and after).
 
 ## Scale and restart (v0.12.1, one 2017 MacBook Pro, `benchmarks/bench_scale.py`)
 Simulated agents are threads of one process, so they compete with the hub for two cores: latencies are upper bounds.
@@ -54,7 +54,7 @@ Simulated agents are threads of one process, so they compete with the hub for tw
 | 1,000 | 477 (500) | 0.8 / 15 ms | 36 / 35 ms | 109 MiB |
 
 At 1,000 simultaneous connection attempts, 31 were reset (a real agent retries). The first run of this test refused up to 65 of 100 simultaneous agents: the server's listen backlog was the socketserver default of 5. It is now 1,024 (macOS caps it at 128 by default).
-`spatial serve hub --state-file hub.json` saves tasks, queue, tenant usage and weights every 5 s (atomic write) and reloads them at start. A task that was running is requeued (workloads are pure, so a second execution is safe); if its old agent still reports a result, it is accepted. Not saved: node measurements, which agents rebuild within a report interval. No high availability.
+`sparse serve hub --state-file hub.json` saves tasks, queue, tenant usage and weights every 5 s (atomic write) and reloads them at start. A task that was running is requeued (workloads are pure, so a second execution is safe); if its old agent still reports a result, it is accepted. Not saved: node measurements, which agents rebuild within a report interval. No high availability.
 
 ## Security model
 

@@ -2,9 +2,9 @@
 import numpy as np
 import pytest
 
-from spatial.fabric import metal
-from spatial.kernel import KernelError, kernel
-from spatial.kernel.library import LIBRARY, batch_score, collatz, mandelbrot, waves
+from sparse_computing.fabric import metal
+from sparse_computing.kernel import KernelError, kernel
+from sparse_computing.kernel.library import LIBRARY, batch_score, collatz, mandelbrot, waves
 
 needs_metal = pytest.mark.skipif(not metal.available(), reason="no Metal")
 
@@ -115,7 +115,7 @@ def test_batch_score_is_a_plausible_probability_and_matches_cpu_metal():
 
 
 def test_planner_offers_portable_kernel_families():
-    from spatial.unified import Job, Objective, Planner
+    from sparse_computing.unified import Job, Objective, Planner
     pl = Planner()
     plan = pl.plan(Job.compute("pk_collatz", n=64, limit=100), Objective())
     names = {o.name for o in plan.options}
@@ -129,8 +129,8 @@ def test_vertical_families_are_the_same_kernel_as_batch_score_under_a_market_nam
     """rtb/credit/claims/alerts/moderation/telecom are presentation names for ONE kernel (batch_score):
     same math, same code, no per-vertical model. A result that differs would mean someone duplicated and
     drifted the logic instead of reusing it."""
-    from spatial.compute import workloads as w
-    from spatial.unified import Job, Objective, Planner
+    from sparse_computing.compute import workloads as w
+    from sparse_computing.unified import Job, Objective, Planner
     direct = getattr(w, f"pk_{vertical}_cpu")(64, 16)
     assert direct == batch_score.run("cpu", 64, signals=16).astype("uint64").sum()
     pl = Planner()

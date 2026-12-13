@@ -11,14 +11,14 @@ import pytest
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
-from spatial.platform import totp
-from spatial.platform.oidc import Oidc, OidcError, b64e, pkce_pair
-from spatial.platform.service import ApiError, TwoFactorRequired
+from sparse_computing.platform import totp
+from sparse_computing.platform.oidc import Oidc, OidcError, b64e, pkce_pair
+from sparse_computing.platform.service import ApiError, TwoFactorRequired
 
 from test_platform import Http, make, user
 
 SECRET = "idp-client-secret"
-CLIENT = "spatial-console"
+CLIENT = "sparse-console"
 
 
 class FakeIdp:
@@ -97,7 +97,7 @@ def test_full_sign_in_creates_a_verified_account_with_a_personal_workspace(sso):
     u = pf.session(tok)[0]
     assert u["email"] == "sso@example.com" and u["email_verified"] == 1 and u["is_admin"] == 1 and pf.list_orgs(u)[0]["personal"]
     assert pf.db.one("SELECT COUNT(*) c FROM users")["c"] == 1
-    from spatial.platform import security as sec
+    from sparse_computing.platform import security as sec
     assert not sec.verify_password("", u["pw_hash"])                                   # no usable password
     # a second sign-in finds the same account
     code, state = idp.authorize(pf.sso_start("1.1.1.1"))
@@ -195,7 +195,7 @@ def test_http_redirects_set_the_cookie_and_report_errors_in_the_url_not_a_page(t
     pf, _, _ = make(tmp_path)
     pf.clock = time.time
     pf.oidc = Oidc(idp.issuer, CLIENT, SECRET, "http://127.0.0.1/api/sso/callback", "Acme SSO")
-    from spatial.platform.server import serve
+    from sparse_computing.platform.server import serve
     srv = serve(pf, port=0); threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
         import http.client

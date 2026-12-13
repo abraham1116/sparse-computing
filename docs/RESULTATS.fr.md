@@ -155,7 +155,7 @@ Lecture :
 
 ## Test 6 — Coûts
 
-**Aucun coût n'a été mesuré directement.** L'énergie n'a pas pu l'être (jauge de batterie figée, voir Limitations) et aucune ressource cloud n'a été louée. Le tableau applique le modèle de `spatial/compute/cost.py` aux durées mesurées, avec des hypothèses explicites.
+**Aucun coût n'a été mesuré directement.** L'énergie n'a pas pu l'être (jauge de batterie figée, voir Limitations) et aucune ressource cloud n'a été louée. Le tableau applique le modèle de `sparse_computing/compute/cost.py` aux durées mesurées, avec des hypothèses explicites.
 
 Hypothèses : électricité 0,17 $/kWh ; puissance de la machine entière 32,5 W (seule lecture de jauge obtenue, sur batterie) ; prix à la demande AWS de mémoire, **non revérifiés** (c7i.large 0,0893 $/h, c7i.4xlarge 0,714 $/h) ; facturation minimale de 60 s ; rapports de vitesse cloud/local supposés (1,5× pour 2 vCPU récents, 12× pour 16 vCPU) ; portable à 1500 $ amorti sur 4 ans à 8 h/jour (hypothèse).
 
@@ -192,8 +192,8 @@ Lecture :
 
 | Engine | Status | Evidence | Not done |
 |---|---|---|---|
-| Spatial Compute Engine | operational-prototype | tests/test_compute.py, benchmarks/bench_cpu.py, bench_gpu.py | no real second machine tested (offload validated over loopback only); no GPU scheduling |
-| Spatial Resource Engine (memory tiering) | operational-prototype | tests/test_memory.py, benchmarks/bench_memory.py | user-space object store only; not kernel paging; no RDMA/CXL hardware |
-| Spatial Runtime Engine | operational-prototype | tests/test_runtime.py, benchmarks/bench_runtime.py | Windows apps not demonstrated (no Wine / Windows image); no GUI streaming |
-| Spatial AI Engine | first-components | tests/test_domains.py (placement planner) | no model inference executed; planner only |
-| Spatial Intelligence Engine | first-components | tests/test_domains.py (runtime predictor) | least-squares runtime model only |
+| Sparse Compute Engine | operational-prototype | tests/test_compute.py, benchmarks/bench_cpu.py, bench_gpu.py | no real second machine tested (offload validated over loopback only); no GPU scheduling |
+| Sparse Resource Engine (memory tiering) | operational-prototype | tests/test_memory.py, benchmarks/bench_memory.py | user-space object store only; not kernel paging; no RDMA/CXL hardware |
+| Sparse Runtime Engine | operational-prototype | tests/test_runtime.py, benchmarks/bench_runtime.py | Windows apps not demonstrated (no Wine / Windows image); no GUI streaming |
+| Sparse AI Engine | first-components | tests/test_domains.py (placement planner) | no model inference executed; planner only |
+| Sparse Intelligence Engine | first-components | tests/test_domains.py (runtime predictor) | least-squares runtime model only |

@@ -42,5 +42,5 @@
 
 ## Environnement
 
-- Le dossier du projet se termine par une espace (`SPATIAL COMPUTING `) : à renommer avant publication.
+- Le dossier du projet se termine par une espace (`SPARSE COMPUTING `) : à renommer avant publication.
 - La protection d'intégrité du système (SIP) était déjà en configuration personnalisée avant la session.

@@ -1,16 +1,16 @@
 # 07 — Les sept domaines : état réel
 
-Trois niveaux, repris de `spatial/core/registry.py` :
+Trois niveaux, repris de `sparse_computing/core/registry.py` :
 - **prototype opérationnel** : s'exécute, testé et mesuré sur ce Mac ;
 - **premiers composants** : un peu de code réel et testé, pas un produit ;
 - **interface seule** : modèle de données, aucune fonction.
 
 | Domaine | Moteur | Niveau | Preuve | Explicitement non fait |
 |---|---|---|---|---|
-| 1 | Spatial Compute Engine (+ Resource Engine pour la mémoire) | Prototype opérationnel | `tests/test_compute.py`, `tests/test_memory.py`, `benchmarks/bench_cpu.py`, `bench_memory.py`, `bench_gpu.py` | Aucune seconde machine ; pas d'ordonnancement GPU ; pas de pagination noyau ; pas de CXL/RDMA |
-| 2 | Spatial Runtime Engine | Prototype opérationnel | `tests/test_runtime.py`, `benchmarks/bench_runtime.py` | Applications Windows non exécutées ; pas d'interface graphique distante ; pas de conteneurs OCI |
+| 1 | Sparse Compute Engine (+ Resource Engine pour la mémoire) | Prototype opérationnel | `tests/test_compute.py`, `tests/test_memory.py`, `benchmarks/bench_cpu.py`, `bench_memory.py`, `bench_gpu.py` | Aucune seconde machine ; pas d'ordonnancement GPU ; pas de pagination noyau ; pas de CXL/RDMA |
+| 2 | Sparse Runtime Engine | Prototype opérationnel | `tests/test_runtime.py`, `benchmarks/bench_runtime.py` | Applications Windows non exécutées ; pas d'interface graphique distante ; pas de conteneurs OCI |
 | 3 | SPATIAL Q | Prototype opérationnel | `tests/test_q.py`, `benchmarks/bench_q.py` | Aucun QPU ; pas de QIR ; partie classique interprétée |
-| 4 | Spatial AI Engine | Interface seule (public) | `spatial/ai/__init__.py` | Aucune inférence ; le planificateur est dans un paquet privé |
+| 4 | Sparse AI Engine | Interface seule (public) | `sparse_computing/ai/__init__.py` | Aucune inférence ; le planificateur est dans un paquet privé |
 | 5 | Scientific & Industrial Engine | Premiers composants | `tests/test_domains.py` | Un seul job de référence |
 | 6 | Holographic Engine | Interface seule | `tests/test_domains.py` | Aucun affichage, aucune synthèse d'hologramme |
 | 7 | Simulation Engine / Intelligence Engine | Premiers composants | `tests/test_domains.py` | Un solveur jouet ; un prédicteur par moindres carrés |
@@ -55,7 +55,7 @@ Exemple du brief (logiciel Windows sur Mac) : le moteur **identifie** le binaire
 
 ## Domaine 3 — SPATIAL Q
 
-Voir `06_SPATIAL_Q_SPEC.md`. Les six couches du brief :
+Voir `06_SPARSE_Q_SPEC.md`. Les six couches du brief :
 
 | Couche | État |
 |---|---|
@@ -68,11 +68,11 @@ Voir `06_SPATIAL_Q_SPEC.md`. Les six couches du brief :
 
 ## Domaine 4 — Advanced AI Computing Infrastructure
 
-Dans ce dépôt public : interface seule. Le planificateur analytique de placement d'un modèle sur des nœuds hétérogènes est développé dans un paquet privé (`spatial_pro`) ; `spatial.ai` le ré-exporte s'il est installé. Aucune inférence de modèle n'est exécutée ici. À construire : routage de modèles, étagement du cache KV, intégration vLLM/llm-d, mesures sur GPU réels.
+Dans ce dépôt public : interface seule. Le planificateur analytique de placement d'un modèle sur des nœuds hétérogènes est développé dans un paquet privé (`sparse_pro`) ; `sparse_computing.ai` le ré-exporte s'il est installé. Aucune inférence de modèle n'est exécutée ici. À construire : routage de modèles, étagement du cache KV, intégration vLLM/llm-d, mesures sur GPU réels.
 
 ## Domaine 5 — Scientific & Industrial Computing
 
-Composant existant : `spatial/scientific/jobs.py`. Un `JobSpec` associe un calcul à une valeur de référence indépendante ; le moteur l'exécute, le mesure et **échoue** si le résultat s'écarte de plus de quelques écarts-types. Job fourni : prix d'une option européenne par Monte-Carlo, validé par la formule de Black-Scholes.
+Composant existant : `sparse_computing/scientific/jobs.py`. Un `JobSpec` associe un calcul à une valeur de référence indépendante ; le moteur l'exécute, le mesure et **échoue** si le résultat s'écarte de plus de quelques écarts-types. Job fourni : prix d'une option européenne par Monte-Carlo, validé par la formule de Black-Scholes.
 
 Besoins sectoriels (connaissance générale, non issue d'entretiens clients) :
 
@@ -92,7 +92,7 @@ Rappel de terminologie : un écran à champ lumineux ou volumétrique n'est pas 
 
 ## Domaine 7 — Computing Intelligence & Simulation
 
-- **Simulation** (`spatial/simulation/heat.py`) : diffusion de chaleur 2D explicite, variantes NumPy et Numba donnant le même champ, condition de stabilité vérifiée, conservation de la chaleur testée.
-- **Intelligence** (`spatial/intelligence/predictor.py`) : loi de puissance durée ≈ a·travailᵇ ajustée par stratégie à partir du registre de mesures ; permet d'estimer une durée avant d'exécuter.
+- **Simulation** (`sparse_computing/simulation/heat.py`) : diffusion de chaleur 2D explicite, variantes NumPy et Numba donnant le même champ, condition de stabilité vérifiée, conservation de la chaleur testée.
+- **Intelligence** (`sparse_computing/intelligence/predictor.py`) : loi de puissance durée ≈ a·travailᵇ ajustée par stratégie à partir du registre de mesures ; permet d'estimer une durée avant d'exécuter.
 
 À construire : multiphysique, simulation robotique, modèles du monde. Ces sujets relèvent de la recherche et de moyens de calcul sans rapport avec ce prototype.

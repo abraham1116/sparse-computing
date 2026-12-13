@@ -1,4 +1,4 @@
-"""Live GPU market prices (spatial.market): parsing tested against a frozen real sample, no
+"""Live GPU market prices (sparse_computing.market): parsing tested against a frozen real sample, no
 network; one test makes a REAL call to Vast.ai's public marketplace and skips gracefully if it
 cannot be reached (CI network policy, outage, or the endpoint changing shape)."""
 import json
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from spatial.market import VERTICALS, MarketError, cheapest, cheapest_among, cheapest_for, fetch_offers, parse_offers, spread_among, spread_for, spread_vs
+from sparse_computing.market import VERTICALS, MarketError, cheapest, cheapest_among, cheapest_for, fetch_offers, parse_offers, spread_among, spread_for, spread_vs
 
 FIXTURE = json.loads((Path(__file__).parent / "data" / "vast_bundles_sample.json").read_text())
 
@@ -116,10 +116,10 @@ def test_vertical_finds_a_real_live_offer(vertical):
         assert c.usd_per_hour_per_gpu > 0 and c.reliability >= 0.5
 
 
-# ---- price history (spatial.market.history): frozen fixture, no network ----
+# ---- price history (sparse_computing.market.history): frozen fixture, no network ----
 
 def test_snapshot_records_cheapest_reliable_price_per_tracked_gpu_and_vertical():
-    from spatial.market import history
+    from sparse_computing.market import history
     offers = parse_offers(FIXTURE)
     s = history.snapshot(offers, now=1_700_000_000.0)
     assert s["n_offers"] == len(offers) and s["iso"] == "2023-11-14T22:13:20Z"
@@ -129,7 +129,7 @@ def test_snapshot_records_cheapest_reliable_price_per_tracked_gpu_and_vertical()
 
 
 def test_record_appends_and_read_returns_in_order(tmp_path):
-    from spatial.market import history
+    from sparse_computing.market import history
     f = tmp_path / "sub" / "h.jsonl"
     offers = parse_offers(FIXTURE)
     history.record(f, offers, now=100.0)
@@ -139,7 +139,7 @@ def test_record_appends_and_read_returns_in_order(tmp_path):
 
 
 def test_read_skips_a_torn_last_line_and_a_missing_file_is_empty(tmp_path):
-    from spatial.market import history
+    from sparse_computing.market import history
     f = tmp_path / "h.jsonl"
     history.record(f, parse_offers(FIXTURE), now=1.0)
     with f.open("a") as fh:
@@ -149,7 +149,7 @@ def test_read_skips_a_torn_last_line_and_a_missing_file_is_empty(tmp_path):
 
 
 def test_summarize_min_max_latest():
-    from spatial.market import history
+    from sparse_computing.market import history
     snaps = [{"ts": 1, "gpus": {"H100": {"usd_h_per_gpu": 2.5}}}, {"ts": 2, "gpus": {"H100": None}},
              {"ts": 3, "gpus": {"H100": {"usd_h_per_gpu": 2.0}}}]
     s = history.summarize(snaps, "H100")
@@ -158,8 +158,8 @@ def test_summarize_min_max_latest():
 
 
 def test_cli_market_record_then_history(tmp_path, capsys, monkeypatch):
-    import spatial.market as m
-    from spatial.cli import main
+    import sparse_computing.market as m
+    from sparse_computing.cli import main
     monkeypatch.setattr(m, "fetch_offers", lambda *a, **k: parse_offers(FIXTURE))
     f = str(tmp_path / "h.jsonl")
     assert main(["market", "--gpu", "H100", "--record", f]) == 0

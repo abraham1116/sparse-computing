@@ -2,7 +2,7 @@
 that exist; they are not evidence that the domains are operational products."""
 import pytest
 
-from spatial.intelligence import PowerLawPredictor
+from sparse_computing.intelligence import PowerLawPredictor
 
 
 def test_intelligence_predictor_recovers_power_law():

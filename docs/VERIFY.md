@@ -1,28 +1,28 @@
 # Redundant-execution verification
 
-`spatial.verify` turns the comparison this project already made ad hoc (CPU vs Metal kernel
+`sparse_computing.verify` turns the comparison this project already made ad hoc (CPU vs Metal kernel
 output, `tests/test_kernel.py`) into a reusable primitive: run the same job twice,
 independently, and trust the result only if both runs agree.
 
 ```python
-from spatial.verify import consensus, verify_kernel
-from spatial.kernel.library import collatz
+from sparse_computing.verify import consensus, verify_kernel
+from sparse_computing.kernel.library import collatz
 
 verify_kernel(collatz, ("cpu", "metal"), 64, exact=True, limit=300)   # Consensus(agreed=True, ...)
 
 consensus([result_a, result_b], tolerance=0.01)   # compare two results you already have
 ```
 ```bash
-spatial verify --family collatz --n 64 --devices cpu,metal --exact --params '{"limit":300}'
+sparse verify --family collatz --n 64 --devices cpu,metal --exact --params '{"limit":300}'
 ```
 
 ## Why this, and why now
 
 Three of this project's own markets/plans ride on trusting a result that came from somewhere
-cheap and not fully controlled: `spatial.market`'s GPU-arbitrage spread (buy time on the
+cheap and not fully controlled: `sparse_computing.market`'s GPU-arbitrage spread (buy time on the
 cheapest live offer), the automotive placement module's "run on a declared, not measured,
 chip", and the broader idea of ever running a job on rented, untrusted hardware. Reading a
-price (`spatial.market`) is free and risk-free; actually trusting a result computed somewhere
+price (`sparse_computing.market`) is free and risk-free; actually trusting a result computed somewhere
 you don't control is a different problem. `docs/MARKET.md` says this plainly: "it does not
 prove we can capture that spread" — this module is the first piece of the answer to that,
 not the whole answer.
@@ -52,11 +52,11 @@ kernels, same numbers already measured in `docs/KERNELS.md`).
   honest, measured, but not a test against a real rented, untrusted machine. Renting two
   independent listings (e.g. two different Vast.ai offers) and running a job on each is a
   separate, later, money-spending step that needs explicit go-ahead each time, same boundary
-  `spatial.market` already draws between reading a price and renting hardware.
+  `sparse_computing.market` already draws between reading a price and renting hardware.
 - **No availability or SLA guarantee.** A disagreement is detected after both runs finish; this
   does not make a flaky or slow provider fast or reliable.
 
-## Fleet screening (`spatial screen`, since 0.30.0)
+## Fleet screening (`sparse screen`, since 0.30.0)
 
 The same idea applied to a fleet: run one known-answer job on every executor, take the majority, flag
 the odd one out and any executor much slower than its peers. This is the mechanism large GPU fleets use
@@ -65,11 +65,11 @@ and against stragglers; an executor is any callable returning an array (a local 
 a rented GPU).
 
 ```bash
-spatial screen                                   # collatz on cpu, cpu, metal (or cpu x3 without Metal)
-spatial screen --simulate-fault 2                # demo: flips one bit in executor 2, which is then named
+sparse screen                                   # collatz on cpu, cpu, metal (or cpu x3 without Metal)
+sparse screen --simulate-fault 2                # demo: flips one bit in executor 2, which is then named
 ```
 ```python
-from spatial.verify import screen, screen_kernel
+from sparse_computing.verify import screen, screen_kernel
 report = screen({"gpu0": run0, "gpu1": run1, "gpu2": run2})   # callables returning arrays
 report.healthy, report.outliers, report.stragglers, report.reason
 ```
@@ -97,20 +97,20 @@ faulty chip agree with each other.
 - **Replay beats known-answer.** ByteDance's OSDI 2026 paper studied 23 silent-data-corruption-defective GPUs from a production
   cluster: corruption is data- and unit-specific, the ECC and thermal protections do not see it, and synthetic micro-benchmarks
   miss over 60 % of the defective devices; their tool replays the exact workload and input data that triggered the failure.
-  `spatial screen` therefore treats the known-answer kernel as a first filter. `screen()` accepts any callable that returns an
+  `sparse screen` therefore treats the known-answer kernel as a first filter. `screen()` accepts any callable that returns an
   array: give it your real job on each executor.
 - **`--repeats N`** runs each executor N times. One whose own runs disagree is reported `unstable` and left out of the vote
   (an intermittent fault is invisible to a single run).
-- **`spatial attest`** signs a screening result (Ed25519) and chains reports in an append-only file, each report carrying
+- **`sparse attest`** signs a screening result (Ed25519) and chains reports in an append-only file, each report carrying
   the hash of the previous one: editing or removing an old report breaks the chain. A signature proves integrity, **not
   identity**: the public key travels with the report, so a verifier must pin the expected key (`--pubkey`) obtained another
   way. The report states the scope that was run and its own limits, and leaves out host name and user.
 
 ```bash
-spatial attest init                                  # private key in ~/.spatial/attest.key (mode 600); prints the public key only
-spatial attest run --out report.json --history h.jsonl --repeats 3
-spatial attest verify report.json --pubkey <hex>
-spatial attest chain h.jsonl --pubkey <hex>
+sparse attest init                                  # private key in ~/.sparse/attest.key (mode 600); prints the public key only
+sparse attest run --out report.json --history h.jsonl --repeats 3
+sparse attest verify report.json --pubkey <hex>
+sparse attest chain h.jsonl --pubkey <hex>
 ```
 
 ## Measured: how far two devices agree (6 December 2026)
@@ -125,7 +125,7 @@ Two experiments, both re-runnable (`benchmarks/bench_gemm_exactness.py`, `benchm
 | CPU against GPU, share of equal outputs | 100 % | 6.8 to 8.2 % | 28.0 to 30.3 % |
 | same device, only the accumulation order changed | 100 % | CPU 5.2 to 6.0 %, GPU **100 %** | CPU 11.0 to 12.2 %, GPU 10.9 to 13.2 % |
 
-Integer addition is associative, so order, tiling and splitting over devices cannot change an integer sum (as long as it cannot wrap: for int8 products K must stay at or below 131,071). The GPU was order-invariant on the plain float twin only because, we infer, the compiler rewrote `(a*s1)*(b*s2)` as `(a*b)*s1*s2`, making the sum an exact integer one; the offset twin defeats that rewrite and the GPU becomes order-sensitive like the CPU. The rewrite is inferred from behaviour, not read in the generated code, and a first version of this experiment hid the effect behind too coarse an output resolution. `spatial screen` on (cpu, cpu, metal) calls the integer kernel healthy and flags the GPU on both float kernels: **a false alarm, nothing is faulty**, which is why exact mode is for integers and floats need a stated tolerance.
+Integer addition is associative, so order, tiling and splitting over devices cannot change an integer sum (as long as it cannot wrap: for int8 products K must stay at or below 131,071). The GPU was order-invariant on the plain float twin only because, we infer, the compiler rewrote `(a*s1)*(b*s2)` as `(a*b)*s1*s2`, making the sum an exact integer one; the offset twin defeats that rewrite and the GPU becomes order-sensitive like the CPU. The rewrite is inferred from behaviour, not read in the generated code, and a first version of this experiment hid the effect behind too coarse an output resolution. `sparse screen` on (cpu, cpu, metal) calls the integer kernel healthy and flags the GPU on both float kernels: **a false alarm, nothing is faulty**, which is why exact mode is for integers and floats need a stated tolerance.
 
 **A real language model replayed under greedy decoding** (Qwen2.5-0.5B Q4_K_M in llama.cpp, CPU only, 2 vCPUs in a VM, 16 prompts, 48 tokens, temperature 0, fixed seed; model file sha256 `74a4da8c...`; baseline: 1 thread):
 
@@ -145,7 +145,7 @@ We expected floating-point inference to diverge as the thread count changed; on 
   meant for non-deterministic workloads (e.g. anything using an unseeded random number or
   depending on wall-clock timing in its output).
 - Only pairwise/all-vs-first comparison, no majority vote among 3+ results, no weighting by a
-  provider's past reliability (that is `spatial.market`'s `reliability` field, a separate,
+  provider's past reliability (that is `sparse_computing.market`'s `reliability` field, a separate,
   unrelated number from Vast.ai's own host score).
 - No cost model: running a job twice (or N times) costs roughly N times as much; this module
   does not decide whether that trade-off is worth it for a given job, it only answers "did they

@@ -22,10 +22,10 @@ import time
 import numpy as np
 
 from common import save
-from spatial.compute.monitor import snapshot
-from spatial.memory import FileBackend, RemoteBackend, TieredStore
-from spatial.memory.pageserver import LocalPageServer
-from spatial.memory.tiered import codec
+from sparse_computing.compute.monitor import snapshot
+from sparse_computing.memory import FileBackend, RemoteBackend, TieredStore
+from sparse_computing.memory.pageserver import LocalPageServer
+from sparse_computing.memory.tiered import codec
 
 PAGE = 65536
 
@@ -72,7 +72,7 @@ def run_config(cfg: dict) -> dict:
     far = None
     tmp = None
     if cfg["far"] == "ssd-file":
-        tmp = tempfile.mkdtemp(prefix="spatial-far-")
+        tmp = tempfile.mkdtemp(prefix="sparse-far-")
         far = FileBackend(os.path.join(tmp, "far.bin"))
     elif cfg["far"] in ("loopback-ram", "lan-emulated", "wan-emulated"):
         delay, mbps = {"loopback-ram": (0, 0), "lan-emulated": (0.2, 1000), "wan-emulated": (20, 100)}[cfg["far"]]

@@ -11,8 +11,8 @@ SECTIONS = {
 <ol><li><b>Create an account</b> (e-mail and password). A free monthly allowance is included.</li>
 <li><b>Create an app</b> from the Overview. An app is a project: its own tenant id on the fleet, its own keys, usage and optional monthly budget.</li>
 <li><b>Create an API key</b>: a <i>client</i> key sends work and reads results; a <i>node</i> key lets a machine join the fleet. The key is shown once.</li>
-<li><b>Connect a machine</b>: <code>spatial agent --hub HUB --token-file node.tok</code>. It appears in Fleet within seconds.</li>
-<li><b>Run a job</b> from Jobs (or <code>spatial fleet submit</code> with a client key). Usage is metered per finished task and billed monthly.</li></ol>
+<li><b>Connect a machine</b>: <code>sparse agent --hub HUB --token-file node.tok</code>. It appears in Fleet within seconds.</li>
+<li><b>Run a job</b> from Jobs (or <code>sparse fleet submit</code> with a client key). Usage is metered per finished task and billed monthly.</li></ol>
 <p>The Overview shows these steps as a checklist and ticks them from what really exists on the hub.</p>
 <h2>The console, page by page</h2>
 <table><thead><tr><th>Page</th><th>What it is for</th></tr></thead><tbody>
@@ -36,7 +36,7 @@ SECTIONS = {
 ''' + IMG("console-overview.png", "Console overview with the get-started checklist") + IMG("console-jobs.png", "Jobs page: submit a job and follow recent jobs") + IMG("console-fleet.png", "Fleet page: nodes that joined with node keys, queue counts, recent jobs") + IMG("console-team.png", "Team page: members, roles, invitations") + IMG("console-admin.png", "Admin page: prices and tax, company details, e-mail") + IMG("console-roles.png", "Team page: built-in and custom roles with their permissions") + '''
 <h2>API keys and account tokens: two different things</h2>
 <table><thead><tr><th></th><th>API key</th><th>Account token</th></tr></thead><tbody>
-<tr><td>Used with</td><td>The <b>hub</b> (SWP/2): <code>spatial agent</code>, <code>spatial fleet</code>, any client</td><td>The <b>console REST API</b> (<a href="api.html">reference</a>): scripts that create apps, keys, read usage</td></tr>
+<tr><td>Used with</td><td>The <b>hub</b> (SWP/2): <code>sparse agent</code>, <code>sparse fleet</code>, any client</td><td>The <b>console REST API</b> (<a href="api.html">reference</a>): scripts that create apps, keys, read usage</td></tr>
 <tr><td>Looks like</td><td><code>spc1.…~…</code> (a scoped hub credential named <code>app7:k3</code>)</td><td><code>spt_…</code></td></tr>
 <tr><td>Scopes</td><td>client: <code>fleet:submit</code>, <code>fleet:read</code>. node: <code>fleet:report</code>, <code>fleet:work</code></td><td>read (GET only) or write</td></tr>
 <tr><td>Shown</td><td>Once, at creation; only the last 4 characters are kept</td><td>Once; only a hash is kept</td></tr>
@@ -63,9 +63,9 @@ SECTIONS = {
 <h2>E-mail</h2>
 <p>Messages (verification, invitations, password reset) go through a queue: delivered over SMTP (<code>--smtp-host</code>, STARTTLS or implicit TLS) and retried with growing delays when the server is down; without SMTP they stay visible in Admin. Admin has a test-message button.</p>
 <h2>Run and deploy</h2>
-<p>Locally: <code>spatial platform serve</code> (see the panel). On a server: <code>docker compose --env-file deploy/.env up -d --build</code> starts the hub, the console and automatic HTTPS (<code>docs/DEPLOY.md</code>).</p>
+<p>Locally: <code>sparse platform serve</code> (see the panel). On a server: <code>docker compose --env-file deploy/.env up -d --build</code> starts the hub, the console and automatic HTTPS (<code>docs/DEPLOY.md</code>).</p>
 <div class="callout warn"><b>Limits</b>One service process with SQLite. The tax handling is a rate table, a simplified reverse-charge switch, VAT-number checks, credit notes, a required-fields checklist for FR, DE, ES, IT, NL, BE and GB, and UBL 2.1 XML export (valid against the official schemas, not checked against the Peppol business rules, not sent through any network): it is not a tax-compliance engine, have an accountant check it before you invoice. No SAML (use an OpenID Connect broker). Two-factor setup draws a QR code with a small encoder checked module for module against an independent library; scan it or type the key. Custom roles combine a fixed list of permissions; a member or invitation can be limited to some apps. Credit notes cover partial or full amounts, not other corrections. E-mail is tested against Mailpit (STARTTLS and login), payments against stripe-mock, sign-in against Dex: real servers, but never a live provider or real money.</div>''',
-  panels=[("Run it locally", '<span class="k">$ spatial token init --master-key-file hub.key\n$ spatial serve hub \\\n    --master-key-file hub.key \\\n    --usage-file usage.jsonl \\\n    --revoked-file revoked.txt\n$ spatial platform serve \\\n    --master-key-file hub.key \\\n    --hub 127.0.0.1:PORT \\\n    --usage-file usage.jsonl \\\n    --revoked-file revoked.txt</span>\n<span class="d">console on http://127.0.0.1:8090/</span>'),
+  panels=[("Run it locally", '<span class="k">$ sparse token init --master-key-file hub.key\n$ sparse serve hub \\\n    --master-key-file hub.key \\\n    --usage-file usage.jsonl \\\n    --revoked-file revoked.txt\n$ sparse platform serve \\\n    --master-key-file hub.key \\\n    --hub 127.0.0.1:PORT \\\n    --usage-file usage.jsonl \\\n    --revoked-file revoked.txt</span>\n<span class="d">console on http://127.0.0.1:8090/</span>'),
           ("Production", '<span class="k">$ docker compose \\\n    --env-file deploy/.env \\\n    up -d --build</span>\n<span class="d">hub + console + HTTPS</span>')]),
  "fr": dict(
   title="Console et comptes", lead="Créer un compte, des apps liées à l'infrastructure, des clés d'API, envoyer des jobs, suivre l'usage, payer ce qu'on consomme.",
@@ -73,8 +73,8 @@ SECTIONS = {
 <ol><li><b>Créer un compte</b> (e-mail et mot de passe). Une allocation gratuite mensuelle est incluse.</li>
 <li><b>Créer une app</b> depuis la Vue d'ensemble (Overview). Une app est un projet : son propre identifiant de locataire sur la flotte, ses clés, son usage et un budget mensuel facultatif.</li>
 <li><b>Créer une clé d'API</b> : une clé <i>client</i> envoie du travail et lit les résultats ; une clé <i>nœud</i> permet à une machine de rejoindre la flotte. La clé n'est affichée qu'une fois.</li>
-<li><b>Connecter une machine</b> : <code>spatial agent --hub HUB --token-file node.tok</code>. Elle apparaît dans Fleet en quelques secondes.</li>
-<li><b>Lancer un job</b> depuis Jobs (ou <code>spatial fleet submit</code> avec une clé client). L'usage est mesuré par tâche terminée et facturé chaque mois.</li></ol>
+<li><b>Connecter une machine</b> : <code>sparse agent --hub HUB --token-file node.tok</code>. Elle apparaît dans Fleet en quelques secondes.</li>
+<li><b>Lancer un job</b> depuis Jobs (ou <code>sparse fleet submit</code> avec une clé client). L'usage est mesuré par tâche terminée et facturé chaque mois.</li></ol>
 <p>L'Overview affiche ces étapes comme une liste de contrôle et les coche d'après ce qui existe réellement sur le hub.</p>
 <h2>La console, page par page</h2>
 <table><thead><tr><th>Page</th><th>À quoi elle sert</th></tr></thead><tbody>
@@ -98,7 +98,7 @@ SECTIONS = {
 ''' + IMG("console-overview.png", "Vue d'ensemble de la console avec la liste de démarrage") + IMG("console-jobs.png", "Page Jobs : soumettre un job et suivre les jobs récents") + IMG("console-fleet.png", "Page Fleet : nœuds ayant rejoint avec des clés nœud, compteurs de la file, jobs récents") + IMG("console-team.png", "Page Team : membres, rôles, invitations") + IMG("console-admin.png", "Page Admin : prix et taxe, coordonnées de la société, e-mail") + IMG("console-roles.png", "Page Team : rôles intégrés et personnalisés avec leurs permissions") + '''
 <h2>Clés d'API et jetons de compte : deux choses différentes</h2>
 <table><thead><tr><th></th><th>Clé d'API</th><th>Jeton de compte</th></tr></thead><tbody>
-<tr><td>Sert avec</td><td>Le <b>hub</b> (SWP/2) : <code>spatial agent</code>, <code>spatial fleet</code>, tout client</td><td>L'<b>API REST de la console</b> (<a href="api.html">référence</a>) : scripts qui créent apps et clés, lisent l'usage</td></tr>
+<tr><td>Sert avec</td><td>Le <b>hub</b> (SWP/2) : <code>sparse agent</code>, <code>sparse fleet</code>, tout client</td><td>L'<b>API REST de la console</b> (<a href="api.html">référence</a>) : scripts qui créent apps et clés, lisent l'usage</td></tr>
 <tr><td>Ressemble à</td><td><code>spc1.…~…</code> (un identifiant de hub à portée limitée nommé <code>app7:k3</code>)</td><td><code>spt_…</code></td></tr>
 <tr><td>Portées</td><td>client : <code>fleet:submit</code>, <code>fleet:read</code>. nœud : <code>fleet:report</code>, <code>fleet:work</code></td><td>read (GET seulement) ou write</td></tr>
 <tr><td>Affichage</td><td>Une fois, à la création ; seuls les 4 derniers caractères sont gardés</td><td>Une fois ; seul un hachage est gardé</td></tr>
@@ -125,9 +125,9 @@ SECTIONS = {
 <h2>E-mail</h2>
 <p>Les messages (vérification, invitations, réinitialisation) passent par une file : remis par SMTP (<code>--smtp-host</code>, STARTTLS ou TLS implicite) et réessayés avec des délais croissants quand le serveur est en panne ; sans SMTP ils restent visibles dans Admin. Admin a un bouton de message de test.</p>
 <h2>Lancer et déployer</h2>
-<p>En local : <code>spatial platform serve</code> (voir le panneau). Sur un serveur : <code>docker compose --env-file deploy/.env up -d --build</code> démarre le hub, la console et HTTPS automatique (<code>docs/DEPLOY.md</code>).</p>
+<p>En local : <code>sparse platform serve</code> (voir le panneau). Sur un serveur : <code>docker compose --env-file deploy/.env up -d --build</code> démarre le hub, la console et HTTPS automatique (<code>docs/DEPLOY.md</code>).</p>
 <div class="callout warn"><b>Limites</b>Un seul processus avec SQLite. La taxe est une table de taux, un interrupteur d'autoliquidation simplifiée, des vérifications de numéro de TVA, des avoirs, une liste de champs obligatoires pour FR, DE, ES, IT, NL, BE et GB, et un export XML UBL 2.1 (valide contre les schémas officiels, non vérifié contre les règles métier Peppol, envoyé nulle part) : ce n'est pas un moteur de conformité fiscale, faites relire par un comptable avant de facturer. Pas de SAML (utilisez un courtier OpenID Connect). La double authentification dessine un QR code avec un petit encodeur vérifié module par module contre une bibliothèque indépendante ; scannez-le ou saisissez la clé. Les rôles personnalisés combinent une liste fixe de permissions ; un membre ou une invitation peut être limité à certaines apps. Les avoirs couvrent un montant partiel ou total, pas d'autres corrections. L'e-mail est testé contre Mailpit (STARTTLS et identification), les paiements contre stripe-mock, la connexion contre Dex : de vrais serveurs, mais jamais un fournisseur réel ni de l'argent réel.</div>''',
-  panels=[("Lancer en local", '<span class="k">$ spatial token init --master-key-file hub.key\n$ spatial serve hub \\\n    --master-key-file hub.key \\\n    --usage-file usage.jsonl \\\n    --revoked-file revoked.txt\n$ spatial platform serve \\\n    --master-key-file hub.key \\\n    --hub 127.0.0.1:PORT \\\n    --usage-file usage.jsonl \\\n    --revoked-file revoked.txt</span>\n<span class="d">console sur http://127.0.0.1:8090/</span>'),
+  panels=[("Lancer en local", '<span class="k">$ sparse token init --master-key-file hub.key\n$ sparse serve hub \\\n    --master-key-file hub.key \\\n    --usage-file usage.jsonl \\\n    --revoked-file revoked.txt\n$ sparse platform serve \\\n    --master-key-file hub.key \\\n    --hub 127.0.0.1:PORT \\\n    --usage-file usage.jsonl \\\n    --revoked-file revoked.txt</span>\n<span class="d">console sur http://127.0.0.1:8090/</span>'),
           ("Production", '<span class="k">$ docker compose \\\n    --env-file deploy/.env \\\n    up -d --build</span>\n<span class="d">hub + console + HTTPS</span>')]),
 }
 
@@ -176,7 +176,7 @@ curl -X POST -H "Authorization: Bearer $WRITE_TOKEN" -H "Content-Type: applicati
 <pre><code># with a write token
 APP=$(curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{"name":"demo"}' $BASE/api/apps | jq .app.id)
 curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{"name":"n","kind":"node"}' $BASE/api/apps/$APP/keys | jq -r .key.token &gt; node.tok
-spatial agent --hub HUB:7700 --token-file node.tok &amp;
+sparse agent --hub HUB:7700 --token-file node.tok &amp;
 curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" \\
      -d '{"workload":"montecarlo_pi","params":{"samples":1000000}}' $BASE/api/apps/$APP/jobs</code></pre>
 <div class="callout warn"><b>Limits</b>No pagination and no webhooks to you (usage is polled), no per-token rate limit, one unversioned API surface that may change. Tested through HTTP in <code>tests/test_platform.py</code>.</div>'''
@@ -225,7 +225,7 @@ curl -X POST -H "Authorization: Bearer $WRITE_TOKEN" -H "Content-Type: applicati
 <pre><code># avec un jeton write
 APP=$(curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{"name":"demo"}' $BASE/api/apps | jq .app.id)
 curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{"name":"n","kind":"node"}' $BASE/api/apps/$APP/keys | jq -r .key.token &gt; node.tok
-spatial agent --hub HUB:7700 --token-file node.tok &amp;
+sparse agent --hub HUB:7700 --token-file node.tok &amp;
 curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" \\
      -d '{"workload":"montecarlo_pi","params":{"samples":1000000}}' $BASE/api/apps/$APP/jobs</code></pre>
 <div class="callout warn"><b>Limites</b>Pas de pagination ni de webhooks vers vous (l'usage s'interroge), pas de limite de débit par jeton, une surface d'API non versionnée susceptible de changer. Testée via HTTP dans <code>tests/test_platform.py</code>.</div>'''

@@ -12,14 +12,14 @@ import time
 import psutil
 
 from common import save
-from spatial.core.protocol import RpcClient
+from sparse_computing.core.protocol import RpcClient
 
 TOKEN = b"s" * 32
 GB = 2 ** 30
 
 
 def hub_proc(q, stop):
-    from spatial.fleet.hub import serve_hub
+    from sparse_computing.fleet.hub import serve_hub
     srv, hub = serve_hub(TOKEN, max_connections=4096)
     srv.start()
     q.put((srv.port, __import__("os").getpid()))

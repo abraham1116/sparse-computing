@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from spatial.core.protocol import RpcClient, RpcServer, _mac
+from sparse_computing.core.protocol import RpcClient, RpcServer, _mac
 
 TOKEN = b"k" * 32
 
@@ -54,7 +54,7 @@ def test_replayed_handshake_is_rejected(srv):
     a = socket.create_connection(("127.0.0.1", srv.port))
     hello = a.recv(48, socket.MSG_WAITALL)
     from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
-    from spatial.core.protocol import _RAW
+    from sparse_computing.core.protocol import _RAW
     eph = X25519PrivateKey.generate()
     pub_c, nonce_c = eph.public_key().public_bytes(**_RAW), os.urandom(16)
     blob = struct.pack(">H", 0) + pub_c + nonce_c + _mac(TOKEN, hello[:16], hello[16:], pub_c, nonce_c, b"")
@@ -109,8 +109,8 @@ def test_oversized_declared_frame_is_refused_without_allocating_it(srv):
 
 
 def test_hub_survives_random_requests_from_an_authenticated_client():
-    from spatial.fleet import Hub
-    from spatial.fleet.hub import make_handler
+    from sparse_computing.fleet import Hub
+    from sparse_computing.fleet.hub import make_handler
     rng = random.Random(9)
     hub = Hub()
     h = make_handler(hub)

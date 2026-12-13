@@ -5,13 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from spatial.compute import workloads
-from spatial.runtime import execute, inspect, plan
-from spatial.runtime import microvm
-from spatial.runtime.arch import host_arch
-from spatial.runtime.envs import IsolatedEnv, detect_interpreters
-from spatial.runtime.inspect import Artifact
-from spatial.runtime.planner import find_oci, find_wine, host_caps
+from sparse_computing.compute import workloads
+from sparse_computing.runtime import execute, inspect, plan
+from sparse_computing.runtime import microvm
+from sparse_computing.runtime.arch import host_arch
+from sparse_computing.runtime.envs import IsolatedEnv, detect_interpreters
+from sparse_computing.runtime.inspect import Artifact
+from sparse_computing.runtime.planner import find_oci, find_wine, host_caps
 
 BUILD = Path(__file__).resolve().parents[1] / "benchmarks" / "build"
 needs_build = pytest.mark.skipif(not (BUILD / "bench.wasm").exists(),
@@ -73,7 +73,7 @@ def test_environment_detection_and_isolated_env(tmp_path):
 
 
 # ---- OCI container route (needs a reachable Docker or Podman daemon; skipped otherwise)
-from spatial.runtime.planner import find_oci
+from sparse_computing.runtime.planner import find_oci
 
 _oci = find_oci()
 needs_oci = pytest.mark.skipif(_oci is None or not (Path(__file__).resolve().parents[1] / "vendor" / "busybox-x86_64").exists(),
@@ -130,7 +130,7 @@ def test_container_can_be_given_a_shared_folder_copied_in_and_back_and_network_o
 @pytest.mark.skipif(_oci is None, reason="no reachable container daemon")
 def test_remote_desktop_serves_a_vnc_session_on_loopback_only_and_refuses_unknown_apps():
     import base64, os, socket, subprocess
-    from spatial.runtime.desktop import DesktopError, start
+    from sparse_computing.runtime.desktop import DesktopError, start
     with pytest.raises(DesktopError):
         start("rm -rf /")                                                              # an allow-list, never a free command
     d = start("xterm", wait_s=120)
@@ -227,7 +227,7 @@ class _Rfb:
 @pytest.mark.skipif(_oci is None, reason="no reachable container daemon")
 def test_remote_desktop_view_only_password_and_clipboard_policy_are_enforced():
     import subprocess, time
-    from spatial.runtime.desktop import start
+    from sparse_computing.runtime.desktop import start
     d = start("xterm", wait_s=120, clipboard=False, view_only_link=True)
     try:
         assert d.view_url and "view_only=1" in d.view_url and d.view_password != d.password
@@ -261,7 +261,7 @@ def test_remote_desktop_view_only_password_and_clipboard_policy_are_enforced():
 
 @pytest.mark.skipif(find_oci() is None, reason="no container daemon")
 def test_remote_desktop_moves_single_files_both_ways_with_a_size_limit_and_safe_names(tmp_path):
-    from spatial.runtime.desktop import Desktop, DesktopError, start
+    from sparse_computing.runtime.desktop import Desktop, DesktopError, start
     src = tmp_path / "hello.txt"; src.write_bytes(b"data\x00\xff" * 100)
     d = start("xcalc", wait_s=90)
     try:
@@ -336,7 +336,7 @@ def test_cross_arch_route_against_the_real_daemon_is_emulated_or_names_the_missi
 
 @needs_docker
 def test_cross_arch_container_run_passes_the_same_lockdown_flags_as_the_native_route():
-    from spatial.runtime import planner as _p
+    from sparse_computing.runtime import planner as _p
     art = Artifact(path="x", format="elf", os="linux", arch=[_foreign_arch()])
     r = next(x for x in plan(art) if x.name == "container")
     if not r.feasible:
@@ -359,7 +359,7 @@ def test_cross_arch_container_run_passes_the_same_lockdown_flags_as_the_native_r
 
 # ------------------------------------------------------------------------------------------------ fleet node architecture (runner.py no longer hardcodes x86_64)
 def test_runner_refuses_an_elf_of_a_foreign_architecture_and_names_its_own():
-    from spatial.runtime.runner import _handler
+    from sparse_computing.runtime.runner import _handler
     foreign = _foreign_arch()
     with pytest.raises(ValueError) as e:
         _handler({"op": "run_elf"}, _fake_elf(_ELF_MACHINE_CODE[foreign]))
@@ -368,7 +368,7 @@ def test_runner_refuses_an_elf_of_a_foreign_architecture_and_names_its_own():
 
 
 def test_runner_passes_the_arch_gate_for_its_own_architecture(monkeypatch):
-    from spatial.runtime import runner as _r
+    from sparse_computing.runtime import runner as _r
     # stop short of actually booting a micro-VM: the gate under test is the arch check, not execution
     def stub(*a, **k):
         raise RuntimeError("stub: arch gate passed")
@@ -380,7 +380,7 @@ def test_runner_passes_the_arch_gate_for_its_own_architecture(monkeypatch):
 def test_microvm_is_correctly_unavailable_on_a_non_x86_64_host(monkeypatch):
     """This micro-VM only ever vendored x86_64 (busybox, kernel, qemu-system-x86_64): on any other host
     architecture it must say so, not silently look for an x86_64 emulator it cannot use as a same-arch VM."""
-    from spatial.runtime import microvm as _m
+    from sparse_computing.runtime import microvm as _m
     monkeypatch.setattr(_m, "host_arch", lambda: "aarch64")
     avail = _m.available()
     assert not avail["qemu"] and not avail["kernel"] and not avail["busybox"]
