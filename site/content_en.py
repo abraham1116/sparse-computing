@@ -227,7 +227,12 @@ print(st.stats())</code></pre>
 <tr><td><code>spatial serve hub --master-key-file F [--state-file S] [--peer H:P --name N]</code></td><td>Start the fleet hub; with a state file it survives restarts; with a peer it joins an active/standby pair</td></tr>
 <tr><td><code>spatial dashboard --hub H:P --token-file F</code></td><td>Read-only fleet dashboard on 127.0.0.1, behind a random key</td></tr>
 <tr><td><code>spatial watch --hub H:P --token-file F [--webhook URL]</code></td><td>Print alerts as they fire and clear</td></tr>
-<tr><td><code>spatial token init|issue --master-key-file F [--name N --scopes S --ttl T --max-ops N --max-bytes B]</code></td><td>Create a master key; issue a scoped, expiring, quota-limited credential</td></tr></tbody></table>
+<tr><td><code>spatial token init|issue --master-key-file F [--name N --scopes S --ttl T --max-ops N --max-bytes B]</code></td><td>Create a master key; issue a scoped, expiring, quota-limited credential</td></tr>
+<tr><td><code>spatial market [--gpu G | --vertical render|cloud_gaming] [--min-reliability R --neocloud-usd-per-hour X --record F --history F]</code></td><td>Live GPU prices from Vast.ai's public marketplace: read-only, no account, no money spent; <code>--record</code> appends a snapshot, <code>--history</code> summarises recorded ones</td></tr>
+<tr><td><code>spatial verify [--family F --n N --devices cpu,metal --tolerance T --exact]</code></td><td>Run one kernel on several devices and compare the results, bit for bit or within a tolerance</td></tr>
+<tr><td><code>spatial screen [--devices D --repeats N --simulate-fault I]</code></td><td>Same known-answer job on every executor, majority vote, names the odd one out and any unstable or slow one</td></tr>
+<tr><td><code>spatial attest init|run|verify|chain [--key K --pubkey P --out O --history H]</code></td><td>Signed (Ed25519) screening reports kept in a hash-chained history: integrity, not identity</td></tr>
+<tr><td><code>spatial automotive --file F</code></td><td>Place a task graph on in-vehicle chips you declare (JSON); nothing is measured on a real chip</td></tr></tbody></table>
 <p>An error prints a single <code>spatial: Type: message</code> line and exits with code 1.</p>''',
         [("Clean error", f'<span class="k">$ spatial run /nonexistent</span>\n<span class="d">{out_block("unknown")}</span>')])
 
@@ -250,7 +255,7 @@ print(st.stats())</code></pre>
 <p>To report a vulnerability, use GitHub's private vulnerability reporting on the repository.</p>''',
         [("Refusal of a public address", '<span class="d">RpcServer(handler, token, host="0.0.0.0")\n→ PermissionError: refusing to bind a\n  non-loopback address without\n  allow_remote=True (explicit user\n  consent required to expose this machine)</span>')])
 
-    doc("results", "Results", "Figures measured on 14 November 2026 on a 2017 MacBook Pro (Intel i7-7660U, 2 cores, 16 GB, macOS 13.7.8), on AC power.",
+    doc("results", "Results", "Figures measured on 14 November 2026 on a 2017 MacBook Pro (Intel i7-7660U, 2 cores, 16 GB, macOS 13.7.8), on AC power; the last two rows are dated 6 December 2026 (same machine).",
         '''<div class="callout warn"><b>Conditions</b>A single machine, 1 to 5 repetitions, no confidence interval. On a low battery the same tests were about three times slower: the processor is throttled.</div>
 <table><thead><tr><th>Test</th><th>Result</th></tr></thead><tbody>
 <tr><td>CPU, n = 700</td><td>Pure Python 3.91 s · Numba 0.124 s (×31.6) · Numba 2 cores 0.061 s (×64.5)</td></tr>
@@ -259,7 +264,9 @@ print(st.stats())</code></pre>
 <tr><td>System memory</td><td>macOS holds 7.3 GiB of pages in 2.1 GiB (ratio 3.4)</td></tr>
 <tr><td>Tiers + SSD</td><td>33.5 MB of local RAM for 134 MB; 80.5 µs/access against 0.76 µs</td></tr>
 <tr><td>Dataset larger than RAM</td><td>24 GiB through a 512 MiB budget on a 16 GiB Mac: 0 corrupt pages in 2,648 verified, process RSS peak 578 MiB, about 5 ms per random access (disk-backed, one run)</td></tr>
-<tr><td>Linux micro-VM (HVF)</td><td>0.88 s startup; compute at 1.04× native</td></tr></tbody></table>
+<tr><td>Linux micro-VM (HVF)</td><td>0.88 s startup; compute at 1.04× native</td></tr>
+<tr><td>Integer matrix product, CPU against Metal GPU (6 Dec 2026)</td><td>int8 into int32, 64 × 64 outputs, K = 512: bit-identical in every accumulation order. The float32 twin: equal outputs on 6.8 to 8.2 % (28.0 to 30.3 % with an offset). See <a href="trust.html">Trust and verification</a></td></tr>
+<tr><td>Language model replayed, CPU only (6 Dec 2026)</td><td>Qwen2.5-0.5B, greedy decoding, 16 prompts: identical completions on 16 of 16 after a change of threads, batch or flash attention; 2 of 16 with an 8-bit quantised KV cache</td></tr></tbody></table>
 <h2>Reproduce</h2>
 <pre><code>spatial bench all</code></pre>
 <p>The full table, with the cost assumptions, is generated in <code>docs/RESULTATS.fr.md</code> (French). Costs are estimates: no cloud resource was rented and energy could not be measured.</p>''',
@@ -268,7 +275,9 @@ print(st.stats())</code></pre>
     doc("limits", "Limitations", "What is missing, said plainly.",
         '''<table><thead><tr><th>Limit</th><th>Consequence</th></tr></thead><tbody>
 <tr><td>A single machine</td><td>Offload and remote memory validated over loopback or an emulated link; no capacity gain demonstrated</td></tr>
-<tr><td>2 cores, integrated GPU without float64</td><td>Parallelism bounded near 2×; no model inference</td></tr>
+<tr><td>2 cores, integrated GPU without float64</td><td>Parallelism bounded near 2×; no model inference on the GPU (one small language model was replayed on the CPU only)</td></tr>
+<tr><td>No real hardware fault, no NVIDIA or AMD run</td><td>Verification and screening are tested with injected faults; CUDA, HIP and Triton code is generated, never run</td></tr>
+<tr><td>No customer, no hosted service</td><td>The scoring presets use synthetic data; the console runs on your own machine</td></tr>
 <tr><td>No CXL, RDMA, NPU</td><td>Studied on paper only</td></tr>
 <tr><td>Energy not measurable</td><td>Energy costs are estimated</td></tr>
 <tr><td>Windows</td><td>One console program run under Wine; graphical apps untested</td></tr>

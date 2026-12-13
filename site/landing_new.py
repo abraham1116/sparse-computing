@@ -57,7 +57,7 @@ T = {
   gains_eye="What you get", gains_h="One objective. Every engine.",
   gains=[("Lower cost per job","One formula across every engine: the cheapest correct option within your deadline, memory and isolation limits, priced with the numbers you set."),
          ("More from the hardware you have","JIT and multi-core, a GPU when it pays, memory tiers that keep more data than RAM holds. The device is chosen by measurement, not by habit."),
-         ("Infrastructure you can trust","Every decision is written to a tamper-evident ledger, every link is encrypted, and every estimate is compared with what happened and corrected.")],
+         ("Infrastructure you can trust","Every decision is written to a tamper-evident ledger, every link is encrypted, every estimate is compared with what happened and corrected, and the same job can be run on several devices and compared before you trust the result.")],
   tour_eye="The product", tour_h="Everything you need to run compute at scale.",
   tour=[
    ("Planner","Ask once. See every option, priced.",
@@ -110,7 +110,7 @@ T = {
   gains_eye="Ce que vous obtenez", gains_h="Un objectif. Tous les moteurs.",
   gains=[("Un coût par travail plus bas","Une seule formule pour tous les moteurs : l'option correcte la moins chère dans vos limites de délai, de mémoire et d'isolation, avec les prix que vous fixez."),
          ("Plus du matériel que vous avez","JIT et multicœur, un GPU quand il rapporte, des étages de mémoire qui gardent plus de données que la RAM. Le périphérique est choisi par la mesure, pas par habitude."),
-         ("Une infrastructure de confiance","Chaque décision est écrite dans un registre infalsifiable, chaque lien est chiffré, et chaque estimation est comparée à la réalité puis corrigée.")],
+         ("Une infrastructure de confiance","Chaque décision est écrite dans un registre infalsifiable, chaque lien est chiffré, chaque estimation est comparée à la réalité puis corrigée, et le même travail peut être lancé sur plusieurs appareils et comparé avant de se fier au résultat.")],
   tour_eye="Le produit", tour_h="Tout pour exploiter du calcul à grande échelle.",
   tour=[
    ("Planificateur","Demandez une fois. Voyez chaque option, chiffrée.",

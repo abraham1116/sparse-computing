@@ -230,7 +230,12 @@ print(st.stats())</code></pre>
 <tr><td><code>spatial serve hub --master-key-file F [--state-file S] [--peer H:P --name N]</code></td><td>Lance le hub de la flotte ; avec un fichier d'état il survit aux redémarrages ; avec un pair il rejoint une paire actif/secours</td></tr>
 <tr><td><code>spatial dashboard --hub H:P --token-file F</code></td><td>Tableau de bord en lecture seule sur 127.0.0.1, derrière une clé aléatoire</td></tr>
 <tr><td><code>spatial watch --hub H:P --token-file F [--webhook URL]</code></td><td>Affiche les alertes quand elles apparaissent et disparaissent</td></tr>
-<tr><td><code>spatial token init|issue --master-key-file F [--name N --scopes S --ttl T --max-ops N --max-bytes B]</code></td><td>Crée une clé maître ; délivre un identifiant à portée, durée et quotas limités</td></tr></tbody></table>
+<tr><td><code>spatial token init|issue --master-key-file F [--name N --scopes S --ttl T --max-ops N --max-bytes B]</code></td><td>Crée une clé maître ; délivre un identifiant à portée, durée et quotas limités</td></tr>
+<tr><td><code>spatial market [--gpu G | --vertical render|cloud_gaming] [--min-reliability R --neocloud-usd-per-hour X --record F --history F]</code></td><td>Prix GPU en direct sur la place de marché publique de Vast.ai : lecture seule, sans compte, sans dépense ; <code>--record</code> ajoute un instantané, <code>--history</code> résume ceux déjà enregistrés</td></tr>
+<tr><td><code>spatial verify [--family F --n N --devices cpu,metal --tolerance T --exact]</code></td><td>Lance un noyau sur plusieurs appareils et compare les résultats, au bit près ou dans une tolérance</td></tr>
+<tr><td><code>spatial screen [--devices D --repeats N --simulate-fault I]</code></td><td>Même travail à réponse connue sur chaque exécuteur, vote à la majorité, nomme l'isolé ainsi que tout exécuteur instable ou lent</td></tr>
+<tr><td><code>spatial attest init|run|verify|chain [--key K --pubkey P --out O --history H]</code></td><td>Rapports de dépistage signés (Ed25519), gardés dans un historique chaîné par hachage : intégrité, pas identité</td></tr>
+<tr><td><code>spatial automotive --file F</code></td><td>Place un graphe de tâches sur des puces embarquées que vous déclarez (JSON) ; rien n'est mesuré sur une vraie puce</td></tr></tbody></table>
 <p>Une erreur affiche une seule ligne <code>spatial: Type: message</code> et renvoie le code 1.</p>''',
         [("Erreur propre", f'<span class="k">$ spatial run /nonexistent</span>\n<span class="d">{out_block("unknown")}</span>')])
 
@@ -252,7 +257,7 @@ print(st.stats())</code></pre>
 <div class="callout warn"><b>Ne pas exposer</b>N'utilise pas <code>--allow-remote</code> sur un réseau que tu ne contrôles pas : le protocole n'a pas fait l'objet d'une revue indépendante.</div>''',
         [("Refus d'une adresse publique", '<span class="d">RpcServer(handler, token, host="0.0.0.0")\n→ PermissionError: refusing to bind a\n  non-loopback address without\n  allow_remote=True (explicit user\n  consent required to expose this machine)</span>')])
 
-    doc("results", "Résultats", "Chiffres mesurés le 14 novembre 2026 sur un MacBook Pro 2017 (Intel i7-7660U, 2 cœurs, 16 Go, macOS 13.7.8), sur secteur.",
+    doc("results", "Résultats", "Chiffres mesurés le 14 novembre 2026 sur un MacBook Pro 2017 (Intel i7-7660U, 2 cœurs, 16 Go, macOS 13.7.8), sur secteur ; les deux dernières lignes datent du 6 décembre 2026 (même machine).",
         '''<div class="callout warn"><b>Conditions</b>Une seule machine, 1 à 5 répétitions, pas d'intervalle de confiance. Sur batterie faible, les mêmes tests étaient environ trois fois plus lents : le processeur est bridé.</div>
 <table><thead><tr><th>Test</th><th>Résultat</th></tr></thead><tbody>
 <tr><td>CPU, n = 700</td><td>Python pur 3,91 s · Numba 0,124 s (×31,6) · Numba 2 cœurs 0,061 s (×64,5)</td></tr>
@@ -261,7 +266,9 @@ print(st.stats())</code></pre>
 <tr><td>Mémoire du système</td><td>macOS tient 7,3 Gio de pages dans 2,1 Gio (taux 3,4)</td></tr>
 <tr><td>Étages + SSD</td><td>33,5 Mo de RAM locale pour 134 Mo ; 80,5 µs/accès contre 0,76 µs</td></tr>
 <tr><td>Jeu de données plus grand que la RAM</td><td>24 Gio avec un budget de 512 Mio sur un Mac de 16 Gio : 0 page corrompue sur 2 648 vérifiées, pic de RAM du processus 578 Mio, environ 5 ms par accès aléatoire (sur disque, une seule exécution)</td></tr>
-<tr><td>Micro-VM Linux (HVF)</td><td>Démarrage 0,88 s ; calcul à 1,04× le natif</td></tr></tbody></table>
+<tr><td>Micro-VM Linux (HVF)</td><td>Démarrage 0,88 s ; calcul à 1,04× le natif</td></tr>
+<tr><td>Produit de matrices entier, CPU contre GPU Metal (6 déc. 2026)</td><td>int8 vers int32, 64 × 64 sorties, K = 512 : identique au bit près dans tous les ordres d'accumulation. Son jumeau float32 : sorties égales sur 6,8 à 8,2 % (28,0 à 30,3 % avec un décalage). Voir <a href="trust.html">Confiance et vérification</a></td></tr>
+<tr><td>Modèle de langage rejoué, CPU seulement (6 déc. 2026)</td><td>Qwen2.5-0.5B, décodage glouton, 16 requêtes : complétions identiques sur 16 sur 16 après un changement de fils, de lot ou d'attention flash ; 2 sur 16 avec un cache KV quantifié sur 8 bits</td></tr></tbody></table>
 <h2>Reproduire</h2>
 <pre><code>spatial bench all</code></pre>
 <p>Le tableau complet, avec les hypothèses de coût, est généré dans <code>docs/RESULTATS.md</code>. Les coûts sont des estimations : aucune ressource cloud n'a été louée et l'énergie n'a pas pu être mesurée.</p>''',
@@ -270,7 +277,9 @@ print(st.stats())</code></pre>
     doc("limits", "Limitations", "Ce qui manque, dit sans détour.",
         '''<table><thead><tr><th>Limite</th><th>Conséquence</th></tr></thead><tbody>
 <tr><td>Une seule machine</td><td>Déport et mémoire distante validés en boucle locale ou lien émulé ; aucun gain de capacité démontré</td></tr>
-<tr><td>2 cœurs, GPU intégré sans float64</td><td>Parallélisme borné à ~2× ; pas d'inférence de modèle</td></tr>
+<tr><td>2 cœurs, GPU intégré sans float64</td><td>Parallélisme borné à ~2× ; pas d'inférence de modèle sur le GPU (un petit modèle de langage n'a été rejoué que sur le CPU)</td></tr>
+<tr><td>Aucune panne matérielle réelle, aucune exécution NVIDIA ou AMD</td><td>La vérification et le dépistage sont testés avec des fautes injectées ; le code CUDA, HIP et Triton est généré, jamais exécuté</td></tr>
+<tr><td>Aucun client, aucun service hébergé</td><td>Les préréglages de scoring utilisent des données synthétiques ; la console tourne sur votre propre machine</td></tr>
 <tr><td>Pas de CXL, RDMA, NPU</td><td>Étudiés sur documents seulement</td></tr>
 <tr><td>Énergie non mesurable</td><td>Coûts énergétiques estimés</td></tr>
 <tr><td>Windows</td><td>Un programme console exécuté sous Wine ; applications graphiques non testées</td></tr>
