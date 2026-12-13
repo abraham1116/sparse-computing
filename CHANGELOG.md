@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 0.31.1
+- Site (text only): the Commands page lists `market`, `verify`, `screen`, `attest` and `automotive`; the Trust page and Results carry the two 6 December measurements; Limitations says plainly that no real hardware fault was seen, nothing ran on NVIDIA or AMD, and there is no customer and no hosted service. No code change.
 - Two re-runnable experiments and their results (`benchmarks/bench_gemm_exactness.py`, `benchmarks/bench_replay.py`; see `docs/VERIFY.md`, section "Measured: how far two devices agree"): an int8 matrix product is bit-identical on numpy, the Numba CPU and the Metal GPU in every accumulation order, while its float twin is not (CPU against GPU equal on 7 to 30 % of outputs, depending on whether the compiler can rewrite it); a real 0.5B language model replays identically across thread count, batch size and flash attention (16/16) but not with an 8-bit KV cache (2/16). One machine, one GPU, one small model, CPU inference only.
 
 ## 0.31.0
