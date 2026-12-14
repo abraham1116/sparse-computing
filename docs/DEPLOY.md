@@ -36,5 +36,17 @@ Cost (from Render's pricing page, to confirm on their side): a persistent disk i
 What this does not give you:
 - No outgoing e-mail until you configure SMTP (`--smtp-host`, password in `SMTP_PASSWORD`): password reset and e-mail verification need it, and without it sign-ups are not verified.
 - No payments until Stripe is configured (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`).
-- No fleet hub: Render does not expose raw TCP, so remote agents cannot reach this console. Fleet features need another host (`deploy/fly.toml`, `docker-compose.yml`).
+- No fleet hub: Render does not expose raw TCP, so remote agents cannot reach this console. Fleet features need another host (`fly.toml`, `docker-compose.yml`).
 - No independent security review of the console or of the wire protocol (see Limitations): it is an early prototype, so do not store anything sensitive in it.
+
+## Console and hub on Fly.io
+
+`fly.toml` (repository root) runs the console and the fleet hub in one machine, with a 1 GB volume. Checked: the start command runs locally (health answers, hub port opens). Not checked: an actual Fly deploy, and `fly config validate` (it needs a logged-in account).
+
+1. Install `flyctl` and log in: `fly auth signup` or `fly auth login`.
+2. Pick an app name (global on Fly). Put it in `fly.toml` (`app`, `--public-url`, `--hub-public`), then `fly launch --no-deploy --copy-config`.
+3. `fly volumes create sparse_data --region cdg --size 1`
+4. `fly secrets set HUB_MASTER_KEY="$(openssl rand -hex 32)"`
+5. `fly deploy`, then open `https://<app>.fly.dev/#/signup`. The first account becomes admin: create yours first.
+
+Cost: Fly bills a running machine and the volume by usage, and may ask for a card at sign-up. See fly.io/docs/about/pricing for current prices; I have not confirmed them. Port 7700 is raw TCP without TLS; do not send anything sensitive through it.
