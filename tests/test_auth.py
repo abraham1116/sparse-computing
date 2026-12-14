@@ -74,6 +74,36 @@ def test_two_sessions_never_share_keys():
     srv.stop()
 
 
+def test_revoking_or_expiring_a_credential_cuts_a_session_that_is_already_open(tmp_path):
+    """Found on a hosted hub: a revoked node kept working because the check ran only at the handshake."""
+    rev = tmp_path / "revoked.txt"
+    rev.write_text("")
+    az = auth.Authorizer(b"m" * 32, Ledger(tmp_path / "audit.jsonl"), revoked_file=str(rev))
+    srv = RpcServer(_echo, None, authorizer=az).start()
+    try:
+        by_file = RpcClient("127.0.0.1", srv.port, az.issue("filed", ["*"], ttl_s=60).encode(), timeout=5)
+        by_call = RpcClient("127.0.0.1", srv.port, az.issue("called", ["*"], ttl_s=60).encode(), timeout=5)
+        shortlived = RpcClient("127.0.0.1", srv.port, az.issue("shorty", ["*"], ttl_s=1.0).encode(), timeout=5)
+        bystander = RpcClient("127.0.0.1", srv.port, az.issue("other", ["*"], ttl_s=60).encode(), timeout=5)
+        for c in (by_file, by_call, shortlived, bystander):
+            assert c.call({"op": "ping", "v": 1})[0]["ok"]
+        rev.write_text("filed\n")                                       # what the account service does when a key is revoked
+        az.revoke("called")
+        time.sleep(1.2)                                                  # shortlived expires
+        for c in (by_file, by_call, shortlived):
+            with pytest.raises((RuntimeError, ConnectionError, OSError)):
+                c.call({"op": "ping", "v": 2})
+        assert bystander.call({"op": "ping", "v": 2})[0]["ok"]           # others on the same server are untouched
+        for c in (by_file, by_call, shortlived, bystander):
+            c.close()
+    finally:
+        srv.stop()
+    rows = [r for r in Ledger(tmp_path / "audit.jsonl").rows("decision") if r["engine"] == "auth"]
+    assert any(r["decision"] == "filed:ping" and r["reason"] == "denied: credential revoked" for r in rows)
+    assert any(r["decision"] == "called:ping" and r["reason"] == "denied: credential revoked" for r in rows)
+    assert any(r["decision"] == "shorty:ping" and r["reason"] == "denied: credential expired" for r in rows)
+
+
 def test_scoped_credentials_enforce_scopes_quotas_expiry_revocation_and_audit(tmp_path):
     az = auth.Authorizer(b"m" * 32, Ledger(tmp_path / "audit.jsonl"))
     srv = serve_worker(None, authorizer=az).start()

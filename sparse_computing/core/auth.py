@@ -143,6 +143,13 @@ class Authorizer:
             self._seen[cred] = Principal(body["n"], tuple(body["s"]), body["e"], body.get("o"), body.get("b"), cred)
         return self._seen[cred]
 
+    def check(self, p: Principal) -> None:
+        """Re-check an open session before each request: a credential revoked or expired after the handshake stops at once."""
+        if p.expires < time.time():
+            raise AuthError("credential expired")
+        if p.name in self._revoked or self._file_revoked(p.name):
+            raise AuthError("credential revoked")
+
     def charge(self, p: Principal, nbytes: int) -> None:
         with p.lock:
             if p.max_ops is not None and p.ops + 1 > p.max_ops:

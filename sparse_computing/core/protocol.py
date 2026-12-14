@@ -162,6 +162,16 @@ class RpcServer:
                     except (ConnectionError, OSError, ValueError, struct.error):
                         return
                     op = str(header.get("op"))
+                    if principal is not None:
+                        try:
+                            authorizer.check(principal)                # revoked or expired since the handshake: refuse and close
+                        except auth.AuthError as e:
+                            authorizer.log(principal, op, False, str(e), len(blob))
+                            try:
+                                ch.send({"ok": False, "error": f"AuthError: {e}"}, b"")
+                            except (ConnectionError, OSError):
+                                pass
+                            return
                     try:
                         if principal is not None:
                             authorizer.charge(principal, len(blob))
