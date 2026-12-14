@@ -20,3 +20,21 @@ Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in `deploy/.env`; in the Str
 ## Checked here / not checked here
 - Checked: the console, hub and agent run together on one machine (see PLATFORM.md); the image builds and the compose services start under Docker (Colima) on this Mac, see the result in the changelog.
 - Not checked: a public server, TLS issuance by Caddy, real Stripe, real SMTP, load, upgrades with data in the volume. The compose file is a starting point, not a hardened reference: add monitoring, off-site backups and a firewall.
+
+## Console on Render (sign-up, sign-in, dashboard)
+
+`render.yaml` at the repository root describes one web service for the console. The start command was run locally with the same flags and a real sign-up worked; it has **never been deployed on Render**.
+
+1. Create a Render account and connect your GitHub account to it (Render needs read access to the repository).
+2. New, Blueprint, choose `abraham1116/sparse-computing`. Render reads `render.yaml`.
+3. When Render asks for `HUB_MASTER_KEY`, paste the output of `openssl rand -hex 32`. Keep a copy: it signs the API keys the console issues.
+4. Wait for the first deploy, then open the service URL (`https://<name>.onrender.com`). **Create your own account first**: on a fresh database the first account becomes the administrator.
+5. Give the URL to the site build: `CONSOLE_URL=https://<name>.onrender.com python3 site/build.py`, then deploy the site (the landing's buttons then lead to the sign-up page).
+
+Cost (from Render's pricing page, to confirm on their side): a persistent disk is not available on the free plan, so the Starter plan applies (about 7 USD a month) plus about 0.25 USD per GB of disk and per month.
+
+What this does not give you:
+- No outgoing e-mail until you configure SMTP (`--smtp-host`, password in `SMTP_PASSWORD`): password reset and e-mail verification need it, and without it sign-ups are not verified.
+- No payments until Stripe is configured (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`).
+- No fleet hub: Render does not expose raw TCP, so remote agents cannot reach this console. Fleet features need another host (`deploy/fly.toml`, `docker-compose.yml`).
+- No independent security review of the console or of the wire protocol (see Limitations): it is an early prototype, so do not store anything sensitive in it.
