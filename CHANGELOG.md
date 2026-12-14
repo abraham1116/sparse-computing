@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.32.1
 - The hub (`RpcServer`) and the console accept host `::` (IPv6 and IPv4 on one port); `--hub-listen :::7700` for the embedded hub. Needed on Fly.io, whose private network (used by `fly proxy`) is IPv6. Test: `test_rpc_dual_stack_listens_on_ipv4_and_ipv6`.
 - **Revocation now cuts sessions that are already open.** The hub checked a credential only at the handshake, so an agent connected before its key was revoked (or before it expired) kept working. It is now checked before every request: the peer gets `AuthError: credential revoked` (or `expired`) and the connection closes; the audit log records the denial. Found on a hosted hub (a job submitted 8 s after revoking the node key still ran). Test: `test_revoking_or_expiring_a_credential_cuts_a_session_that_is_already_open`.
 
