@@ -1,13 +1,13 @@
 # Console + fleet hub on one Fly machine (--embedded-hub), with a volume for the database.
 # Prepared and checked with `fly config validate`; not yet deployed by anyone: see docs/DEPLOY.md before relying on it.
 #   fly launch --no-deploy --copy-config --name <your-app-name>
-#   fly volumes create sparse_data --region cdg --size 1
+#   fly volumes create sparse_data --region fra --size 1
 #   fly secrets set HUB_MASTER_KEY="$(openssl rand -hex 32)"
 #   fly deploy
 # Replace sparse-console below by your app name (Fly app names are global: if taken, pick another).
 # The hub port (7700) carries only authenticated, scoped calls, but it is a public raw-TCP port with no TLS.
 app = "sparse-console"
-primary_region = "cdg"
+primary_region = "fra"
 
 [build]
   dockerfile = "Dockerfile"
