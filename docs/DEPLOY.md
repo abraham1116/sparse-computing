@@ -49,4 +49,4 @@ What this does not give you:
 4. `fly secrets set HUB_MASTER_KEY="$(openssl rand -hex 32)"`
 5. `fly deploy --ha=false`, then `fly ips allocate-v6` and `fly ips allocate-v4 --shared` (both free). Without an IP the app is not reachable. Then open `https://<app>.fly.dev/#/signup`. The first account becomes admin: create yours first.
 
-Cost: Fly bills a running machine and the volume by usage, and may ask for a card at sign-up. See fly.io/docs/about/pricing for current prices; I have not confirmed them. Port 7700 is raw TCP without TLS and, on a free shared IPv4, reachable only over IPv6; a dedicated IPv4 (`fly ips allocate-v4`) costs about $2/month per Fly's own message. Do not send anything sensitive through it.; do not send anything sensitive through it.
+Cost: Fly bills a running machine and the volume by usage, and may ask for a card at sign-up. See fly.io/docs/about/pricing for current prices; I have not confirmed them. Port 7700 is raw TCP without TLS and, on a free shared IPv4, reachable only over IPv6; a dedicated IPv4 (`fly ips allocate-v4`) costs about $2/month per Fly's own message. Do not send anything sensitive through it.
