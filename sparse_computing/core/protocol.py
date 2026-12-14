@@ -182,6 +182,12 @@ class RpcServer:
             allow_reuse_address = True
             daemon_threads = True
             request_queue_size = 1024              # the default backlog of 5 refused simultaneous reconnects (found by the scale test)
+            address_family = socket.AF_INET6 if ":" in host else socket.AF_INET     # host "::" listens on IPv6 and IPv4 (Fly's private network is IPv6)
+
+            def server_bind(self):
+                if self.address_family == socket.AF_INET6:
+                    self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+                super().server_bind()
 
         self.handler = handler
         self._srv = _S((host, port), _H)

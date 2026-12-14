@@ -29,6 +29,20 @@ def test_rpc_roundtrip_and_error_reporting():
         srv.stop()
 
 
+@pytest.mark.skipif(not socket.has_ipv6, reason="no IPv6 on this machine")
+def test_rpc_dual_stack_listens_on_ipv4_and_ipv6():
+    """Host "::" accepts IPv4 and IPv6 clients on one port (Fly's private network, which `fly proxy` uses, is IPv6)."""
+    srv = RpcServer(_echo, b"secret", host="::", allow_remote=True).start()
+    try:
+        for host in ("127.0.0.1", "::1"):
+            c = RpcClient(host, srv.port, b"secret")
+            rh, rb = c.call({"op": "x"}, b"ab")
+            assert rh["ok"] and rb == b"ba", host
+            c.close()
+    finally:
+        srv.stop()
+
+
 def test_rpc_rejects_bad_token():
     srv = RpcServer(_echo, b"secret").start()
     try:

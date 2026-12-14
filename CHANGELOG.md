@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- The hub (`RpcServer`) and the console accept host `::` (IPv6 and IPv4 on one port); `--hub-listen :::7700` for the embedded hub. Needed on Fly.io, whose private network (used by `fly proxy`) is IPv6. Test: `test_rpc_dual_stack_listens_on_ipv4_and_ipv6`.
+- Found while testing a hosted console as a client (14 Dec 2026): a revoked key is refused on a new connection, but an agent already connected keeps working until it reconnects (a job submitted 8 s after the revocation still ran). Not fixed.
+
 ## 0.32.0
 - **Renamed: Spatial Computing is now Sparse Computing.** PyPI package `sparse-computing` (the old `spatial-computing` stays online at its last version, 0.31.1, and is no longer updated), Python import `sparse_computing` (not `sparse`, which is the PyData sparse-array package), command `sparse`, repository `sparse-computing`, site `sparse-computing.vercel.app`. Environment variables `SPATIAL_*` are now `SPARSE_*`; the Docker image is `sparse-desktop`; the attestation schema is `sparse-attestation/1` with a `sparse_version` field (reports signed under the old schema do not verify under the new one); the HTTP server banner, temporary-file prefixes, the Metal cache (`~/.cache/sparse`) and the Wine directory (`~/.local/share/sparse`) follow.
 - The per-user data directory moves from `~/.spatial` to `~/.sparse` (keys, local console data, audit log): move it yourself with `mv ~/.spatial ~/.sparse`; nothing reads the old location. Left unchanged on purpose: older entries of this changelog and the historical French notes in `docs/`, which describe the project under its former name (including the removed engine "SPATIAL Q"). No other change of behaviour.

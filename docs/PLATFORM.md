@@ -41,7 +41,7 @@ sparse fleet submit --hub 127.0.0.1:7700 --token-file client.tok --workload mont
 The hub, the platform and the files must share the master key, the usage file and the revoked file (same host or a shared volume). Production layout: [DEPLOY.md](DEPLOY.md).
 
 ## Verified (tests/test_platform.py and test_platform2.py, 33 tests, plus a driven browser session)
-- A key issued by the console is accepted by a real hub; a node key runs work; a client key submits; a client cannot impersonate a node; the hub meters the work to the right app; another user sees no usage; revoking a key stops it on the running hub through the revoked file.
+- A key issued by the console is accepted by a real hub (revocation applies to new connections; an agent already connected keeps working until it reconnects); a node key runs work; a client key submits; a client cannot impersonate a node; the hub meters the work to the right app; another user sees no usage; revoking a key stops it on the running hub through the revoked file.
 - Wrong passwords: same message for known and unknown accounts, lock after 5, lock lifts after 15 minutes; reset reveals nothing about accounts; a reset link works once; changing a password signs out other sessions.
 - HTTP: cookie flags, CSRF token and same-origin check, 401 without a session, 404 (not 403) for another user's app, body limit, strict CSP, no path traversal.
 - Billing: free allowance shared by the account, invoices created once per month, tiny amounts waived, payment refused without a provider, webhook signature checked, forged and late webhooks rejected, a paid webhook applied once.

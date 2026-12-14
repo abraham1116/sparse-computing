@@ -14,7 +14,7 @@ primary_region = "fra"
 
 # The image entrypoint runs `sparse <args>` as an unprivileged user after giving it the volume.
 [processes]
-  app = "platform serve --db /data/platform.db --host 0.0.0.0 --port 8090 --allow-remote --secure-cookies --embedded-hub --hub-listen 0.0.0.0:7700 --public-url https://sparse-console.fly.dev --hub-public sparse-console.fly.dev:7700"
+  app = "platform serve --db /data/platform.db --host :: --port 8090 --allow-remote --secure-cookies --embedded-hub --hub-listen :::7700 --public-url https://sparse-console.fly.dev --hub-public sparse-console.fly.dev:7700"
 
 [mounts]
   source = "sparse_data"

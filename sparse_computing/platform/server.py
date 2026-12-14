@@ -13,6 +13,7 @@ import mimetypes
 import os
 import re
 import secrets
+import socket
 import sys
 import threading
 import time
@@ -529,6 +530,12 @@ def serve(pf: Platform, host: str = "127.0.0.1", port: int = 8090, allow_remote:
     class S(http.server.ThreadingHTTPServer):
         daemon_threads = True
         request_queue_size = 256
+        address_family = socket.AF_INET6 if ":" in host else socket.AF_INET         # host "::" listens on IPv6 and IPv4
+
+        def server_bind(self):
+            if self.address_family == socket.AF_INET6:
+                self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+            super().server_bind()
     srv = S((host, port), make_handler(pf, secure_cookies))
     return srv
 
@@ -580,6 +587,7 @@ def main(argv=None):
             raise SystemExit("--embedded-hub and --hub are exclusive")
         from ..fleet.hub import serve_hub
         hh, _, hp = a.hub_listen.rpartition(":")
+        hh = hh.strip("[]")                                                    # "[::]:7700" and ":::7700" both mean every interface, IPv6 and IPv4
         a.usage_file = a.usage_file or str(Path(a.db).with_name("hub-usage.jsonl"))
         a.revoked_file = a.revoked_file or str(Path(a.db).with_name("hub-revoked.txt"))
         hub_auth = authorizer_from_file(a.master_key_file, revoked_file=a.revoked_file)
