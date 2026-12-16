@@ -163,25 +163,25 @@ over `sparse_computing.ai.llm.LlamaServer` (a llama.cpp server); another serving
 | L-3 | **Replay agreement under greedy decoding** (measured once on a small public model, 6 Dec 2026: 16/16 identical across thread count, batch size and flash attention, 2/16 with an 8-bit KV cache: see VERIFY.md; your own models are still to run) | for each prompt, temperature 0 and a fixed seed on two executors (two devices or two machines): share of token-identical outputs and the position of the first divergence | A reported rate. Do not assume 100 %: floating-point kernels depend on batch size and hardware |
 | L-4 | Self-consistency | the same prompt twice on the same device (`sparse screen --repeats`) | Identical, or the unit is flagged unstable |
 | L-5 | KV-cache restore versus recompute policy calibrated from L-1 and L-2 | policy choice against what was cheaper in reality | Picks the cheaper option on at least 90 % of prompts and cuts end-to-end cost per token by at least 20 % against a tuned baseline (the go/no-go figure of the business plan); otherwise say so |
-| L-6 | The same suite on the SCU once it can run work (section S) | as above | as above |
+| L-6 | The same suite on the new accelerator once it can run work (section S) | as above | as above |
 
 Record for every run: model name and version, quantization, parameter count, serving software and version, hardware, prompt set,
 repository commit; chain the results with `sparse attest`. One model, one prompt length or one machine says nothing about the others.
 
-## S. SCU (new accelerator architecture), planned
+## S. New accelerator architecture, planned
 
-Contract and checklist: [SCU.md](SCU.md). Nothing exists yet.
+Contract and checklist: [NEW_ACCELERATOR.md](NEW_ACCELERATOR.md). Nothing exists yet.
 
 | Id | Test | State |
 |---|---|---|
-| S-1 | The owner defines the SCU (what it is, workload, formats, memory, access path, state) | name chosen (16 Dec 2026); the rest is not published |
+| S-1 | The owner defines the accelerator (what it is, workload, formats, memory, access path, state) | not published |
 | S-2 | Discovery and a `run()` branch that tells the truth about whether it can execute | design |
 | S-3 | Known-answer, bit-exact against the CPU (`collatz`) | design, needs S-2 |
-| S-4 | `sparse screen` with the SCU as an executor, repeats, and the real workload replayed | design, needs S-2 |
-| S-5 | Planner decision quality with an SCU variant on unseen sizes | design, needs S-2 |
+| S-4 | `sparse screen` with the new accelerator as an executor, repeats, and the real workload replayed | design, needs S-2 |
+| S-5 | Planner decision quality with a new-accelerator variant on unseen sizes | design, needs S-2 |
 | S-6 | Measured power and price, labelled as measured | design, needs hardware or a simulator with a power model |
-| S-7 | Language-model suite (L-1 to L-5) on the SCU | design |
-| S-8 | Trademark search for "Sparse Computing Unit" / "SCU" in TSDR, EUIPO, INPI (only a quick web search was done) | external |
+| S-7 | Language-model suite (L-1 to L-5) on the new accelerator | design |
+| S-8 | Name and trademark check before the accelerator is named publicly | external |
 
 ## What each missing item would change
 
