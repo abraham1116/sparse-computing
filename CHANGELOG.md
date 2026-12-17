@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.34.0 (2026-12-18)
+- **`sparse accept`**: acceptance test against limits written down in advance (`duration_s`, `gpu_count`, `serials`, `max_temp_c`, `max_power_w`, `max_uncorrected_ecc`). Known-answer calculations run for that long while each NVIDIA GPU's own readings are sampled; the signed report embeds the spec and its hash. `accept check` refuses a report made against another spec or whose verdict does not follow from its evidence. Fails closed: an unmeasurable limit gives `incomplete`. Exit 0/1/2.
+- **`sparse waste`**: idle hours and their cost from GPU (or CPU) utilisation readings or any JSON-lines export; only observed time is counted.
+- **`sparse budget`**: `forecast` (typical and bad-case cost from how wrong past planner estimates were, needs 5 past jobs) and `reconcile` (invoice CSV against jobs: unexplained charges, jobs never billed).
+- **`sparse energy run`**: electricity used while a command ran (NVIDIA power, Intel RAPL); `not measured` when the machine has neither.
+- **`sparse replay verify`** and `sparse_computing.replay`: signed bundle of AI decisions (hashes of inputs and outputs, optional inputs, model fingerprint) re-run through a function you supply.
+- New reading module `sparse_computing.telemetry` (NVIDIA `nvidia-smi`; never run on a real NVIDIA GPU).
+- Positioning: the README, site hero, command help and CONTRIBUTING now lead with independent, signed proof (rent, buy or sell, pay a bill, replay an AI decision), then waste, then speed. Writing rules added to CONTRIBUTING.
+
 ## 0.33.0 (2026-12-17)
 - **`sparse algos` and `sparse_computing.algos`**: a registry where each algorithm has a plain reference, faster variants and a check that every variant returns the reference's exact result (`bench`, `choose`, `run(..., check=True)`). 15 integer and byte algorithms (prefix sum, popcount, CRC-32, SHA-256, edit distance, prime sieve, integer matmul, histogram, run-length encoding, Collatz, gcd, knapsack, Floyd-Warshall, life, sort); all variants identical to their reference. Speed-ups are against plain Python; against numpy or the standard library Numba won on popcount, histogram and gcd and lost on Floyd-Warshall and CRC-32; run-to-run spread on a loaded laptop is reported (`benchmarks/results/algos.json`). `run` picks the variant per input size. Variants are written by hand per algorithm.
 - **`sparse passport`: one signed record of a machine** (`run`, `verify`, `chain`): GPU inventory, exact known-answer probes, timing baseline (`--save-baseline`, `--baseline`), other tools' result files (`--attach`), optional public price (`--price`), verdict `pass`/`fail`/`degraded`/`incomplete`. A detected GPU that ran no probe makes it `incomplete`.

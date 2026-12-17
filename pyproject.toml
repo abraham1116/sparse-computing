@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sparse-computing"
-version = "0.33.0"
-description = "Sparse Computing: open-source infrastructure efficiency toolkit. Measure, decide, prove (compute, tiered memory, runtime routing, fleet)"
+version = "0.34.0"
+description = "Sparse Computing: independent, signed proof about computers and GPUs (acceptance tests, replayable AI records), waste and cost reports, and faster ways that keep the exact same answer"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

@@ -1,16 +1,20 @@
 # Sparse Computing
 
-**Mesurer. Décider. Prouver.**
+**Prouver. Trouver le gaspillage. Aller plus vite.**
 
-Logiciel libre et gratuit qui fait trois choses pour ceux qui font tourner des ordinateurs, des GPU ou des serveurs :
+Logiciel libre et gratuit qui apporte une **preuve indépendante et signée** sur les ordinateurs et les GPU, pour ceux qui les louent, les achètent, les vendent, prêtent contre eux ou les font tourner. « Indépendant » veut dire : nous ne vendons ni GPU, ni cloud, ni matériel, donc aucun résultat ne nous rapporte ni ne nous coûte.
 
-1. **Il mesure** ce que vos machines font vraiment et quelle part de leur puissance reste inutilisée.
-2. **Il choisit la façon la plus rapide d'exécuter un travail qui donne exactement le même résultat**, et refuse tout raccourci qui change la réponse.
-3. **Il vous remet un enregistrement signé** que vous pouvez montrer à quelqu'un d'autre, par exemple pour vérifier qu'un GPU loué calcule correctement.
+| Si vous... | Sparse vous donne | Commande |
+|---|---|---|
+| **louez un GPU** | un test contre des limites convenues à l'avance avec le loueur, et un résultat signé sur lequel un script (ou un séquestre) peut agir | `sparse accept` |
+| **achetez ou vendez des GPU d'occasion** | le même test, avec le numéro de série, la température et la puissance de chaque unité pendant un essai prolongé | `sparse accept`, `sparse passport` |
+| **payez une facture d'IA ou de GPU** | les heures payées et non utilisées, une fourchette de coût avant de lancer un travail, une facture comparée aux travaux que vous avez lancés | `sparse waste`, `sparse budget` |
+| **devez montrer comment un résultat d'IA a été produit** | un enregistrement que n'importe qui peut rejouer pour obtenir la même sortie, chiffre pour chiffre | `sparse replay` |
+| **voulez qu'un travail finisse plus tôt** | la façon la plus rapide qui donne exactement la même réponse | `sparse accelerate`, `sparse algos` |
 
-Il n'ajoute ni RAM, ni cœurs, ni GPU : il tire plus de ceux que vous avez, et il dit clairement ce qu'il n'a pas pu tester.
+Il n'ajoute ni RAM, ni cœurs, ni GPU, et il dit clairement ce qu'il n'a pas pu tester.
 
-> **Statut : boîte à outils open source à un stade précoce** (dernière version et changements : [CHANGELOG](CHANGELOG.md)). Tout a été construit et mesuré sur un seul MacBook Pro 2017 (Intel i7-7660U, 2 cœurs, 16 Go). Rien n'est prouvé sur une seconde machine ou un GPU de centre de données. Voir [Limitations](docs/LIMITATIONS.md).
+> **Statut : boîte à outils open source à un stade précoce, aucun client pour l'instant** (dernière version et changements : [CHANGELOG](CHANGELOG.md)). Tout a été construit et mesuré sur un seul MacBook Pro 2017 (Intel i7-7660U, 2 cœurs, 16 Go). Rien n'a tourné sur une deuxième machine ni sur un GPU de centre de données : les lectures NVIDIA de `accept`, `waste` et `energy` ont été écrites d'après la documentation de NVIDIA et n'ont jamais rencontré un vrai GPU NVIDIA. Voir [Limites](docs/LIMITATIONS.md), [ce qui n'est pas testé](docs/TESTS_NOT_DONE.md) et le [site](https://sparse-computing.vercel.app).
 
 [English](README.md)
 
@@ -18,9 +22,49 @@ Il n'ajoute ni RAM, ni cœurs, ni GPU : il tire plus de ceux que vous avez, et i
 
 | | Question | Commandes |
 |---|---|---|
-| **Mesurer** | Qu'y a-t-il dans cette machine, et que fait-elle ? | `audit`, `devices`, `agent` / `fleet` |
-| **Décider** | Où exécuter ce travail, et à quel prix ? | `plan`, `optimize`, `market`, `accelerate` |
-| **Prouver** | Puis-je montrer à un tiers ce qui a tourné et si c'était juste ? | `passport`, `verify`, `screen`, `attest` |
+| **Prouver** | Puis-je montrer à un tiers ce qui a tourné, sur quelle machine, et que la réponse était juste ? | `accept`, `passport`, `replay`, `verify`, `screen`, `attest` |
+| **Trouver le gaspillage** | Que payé-je sans l'utiliser ? Combien ça va coûter ? | `waste`, `budget`, `energy`, `audit`, `agent` / `fleet`, `market` |
+| **Aller plus vite** | Où exécuter ce travail, et comment obtenir la même réponse plus tôt ? | `plan`, `optimize`, `accelerate`, `algos` |
+
+## Prouver avant de payer : `sparse accept`
+
+Vous et le fournisseur (ou l'acheteur, ou le prêteur) écrivez d'abord les limites dans un petit fichier JSON. Le test charge la machine pendant cette durée avec des calculs dont la réponse est connue exactement, lit la température, la puissance, le compteur d'erreurs mémoire, le numéro de série et le nombre de chaque GPU, compare chaque lecture au fichier, et signe le résultat avec l'empreinte du fichier. N'importe qui peut vérifier le résultat avec le même fichier.
+
+```bash
+cat > convenu.json <<'EOF2'
+{"name": "location 8x H100", "duration_s": 3600, "gpu_count": 8, "serials": ["1650000000001"],
+ "max_temp_c": 85, "max_power_w": 700, "max_uncorrected_ecc": 0}
+EOF2
+sparse attest init                                          # une fois : votre clé de signature
+sparse accept run --spec convenu.json --out resultat.json   # code 0 réussi, 1 échec, 2 incomplet
+sparse accept check resultat.json --spec convenu.json --pubkey <hex>
+```
+
+Il échoue prudemment : une limite qu'on n'a pas pu mesurer (pas de numéro de série, pas de compteur ECC, un GPU qui n'a fait aucun calcul) rend le résultat `incomplete`, jamais `pass`. Un `check` échoue aussi si le résultat a été fait contre un autre fichier que le vôtre.
+
+Non testé : tout GPU NVIDIA. Ici il a tourné sur un Mac sans capteur de température, où il a répondu `incomplete`, comme il le doit. Un résultat réussi n'est pas un certificat de bonne santé : une unité peut réussir tous les calculs à réponse connue et pourtant corrompre d'autres données ([docs/VERIFY.md](docs/VERIFY.md)).
+
+## Trouver le gaspillage : `sparse waste`, `sparse budget`, `sparse energy`
+
+```bash
+sparse waste sample releves.jsonl --duration 3600           # utilisation de chaque GPU NVIDIA (le CPU s'il n'y en a pas)
+sparse waste report releves.jsonl --usd-per-hour 2.5        # heures observées, heures inactives, ce qu'elles ont coûté
+sparse budget forecast --estimate 12 --ceiling 20           # coût typique et pire cas, d'après les erreurs passées des estimations
+sparse budget reconcile --invoice facture.csv --jobs travaux.jsonl   # frais qu'aucun travail n'explique, travaux jamais facturés
+sparse energy run --usd-per-kwh 0.2 -- python train.py      # électricité utilisée pendant la commande
+```
+
+Seul ce qui a été observé est compté : pas d'extrapolation à un mois, et pas de montant sans prix donné. `forecast` demande au moins 5 travaux passés dans le journal du planificateur et répond « non mesuré » sinon. `energy` lit la puissance NVIDIA et les compteurs Intel RAPL, et répond « non mesuré » quand la machine n'a ni l'un ni l'autre, comme ce Mac ; il ne remplace jamais une mesure par une puissance nominale. L'utilisation dit à quel point un appareil était occupé, pas si le travail était utile. Les trois n'ont été testés qu'avec des données simulées ou faites à la main.
+
+## Rejouer une décision d'IA : `sparse replay`
+
+Un journal dit ce qu'un système prétend avoir fait. Un paquet de rejeu permet à une deuxième personne de passer la même entrée dans le même modèle et de comparer la sortie. Cela ne marche que si l'arithmétique du modèle est exactement reproductible (des entiers, pas d'arrondi qui dépend de la machine) ; sinon le rejeu ne peut qu'échouer, et il le dit.
+
+```bash
+sparse replay verify paquet.json --replay mon_modele.py:replay --pubkey <hex>
+```
+
+Le paquet (`sparse_computing.replay`) garde une empreinte de chaque entrée et de chaque sortie, l'empreinte du modèle, et éventuellement les entrées elles-mêmes, le tout signé. Laissez les entrées de côté pour garder les données personnelles hors du dossier : le vérificateur les fournit alors et elles sont comparées à l'empreinte gardée. Sparse ne fait pas tourner votre modèle : vous lui donnez une fonction qui renvoie l'empreinte de la sortie. Une correspondance montre que le modèle reproduit cette sortie sur cette entrée, pas que le modèle est juste ou équitable. Testé sur un petit modèle entièrement en entiers ; pas testé à la taille d'un modèle de production.
 
 ## Utiliser toute la machine
 
@@ -121,6 +165,8 @@ sparse automotive --file vehicule.json   # placement de tâches sur puces décla
 - **Même résultat, chiffre pour chiffre** : pas « proche », exactement les mêmes nombres. C'est ce que nous vérifions avant de garder une façon plus rapide.
 - **Passeport** : l'enregistrement signé d'une machine (ses GPU, les tests réussis, sa vitesse). Il prouve que le fichier n'a pas été modifié ; il ne prouve pas qui l'a fait.
 - **Indépendant** : nous ne vendons ni GPU, ni cloud, ni matériel ; aucun résultat ne nous rapporte ni ne nous coûte.
+- **Rejeu** : repasser la même entrée dans le même modèle pour voir si la sortie est identique.
+- **Cahier des charges (spec)** : les limites que les deux parties acceptent avant un test, dans un petit fichier JSON dont l'empreinte entre dans le résultat signé.
 
 ## Ce que Sparse ne fait pas
 

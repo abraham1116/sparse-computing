@@ -204,6 +204,19 @@ Contract and checklist: [NEW_ACCELERATOR.md](NEW_ACCELERATOR.md). Nothing exists
 | U-4 | Identical `sin`/`exp`/`log` on CPU and GPU (one shared implementation instead of each device's library) | design |
 | U-5 | A real user's calculation written as a kernel, and the gain on it | external |
 
+## V. Proof and cost tools (accept, waste, budget, energy, replay)
+
+| Id | Test | State |
+|---|---|---|
+| V-1 | `sparse accept run` on a real NVIDIA GPU: the `nvidia-smi` query (serial, ECC, power, temperature) against real output, including drivers that refuse a field | needs hardware |
+| V-2 | The same with a spec of 8 GPUs and a 1-hour run: does the sustained known-answer load heat the GPU the way a real job does? | needs hardware |
+| V-3 | `sparse energy run` on a Linux machine with readable RAPL, and on a GPU host: compare with a wall-socket meter | needs hardware, an external meter |
+| V-4 | `sparse waste` on a multi-GPU host over a day, against the cloud provider's own utilisation metrics | needs hardware |
+| V-5 | `sparse budget reconcile` against a real provider invoice (column names, bundled lines, credits, time zones) | needs a real invoice |
+| V-6 | `sparse budget forecast` with a real planner ledger of 50+ jobs: how often does the bad-case figure hold? | needs real use |
+| V-7 | `sparse replay` on a model of production size, and on two different CPUs and a GPU | needs hardware |
+| V-8 | A real buyer, seller, renter or lender: would they put an acceptance report in a contract or an escrow condition, and what is missing from it? | external |
+
 ## What each missing item would change
 
 - **A2 (GPU)** decides whether the commercial thesis holds. Nothing else matters as much.

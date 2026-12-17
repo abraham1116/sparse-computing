@@ -57,6 +57,15 @@ Everything that needs hardware or people is tracked, with how to run it, in [`do
 
 **Removed in v0.23.0** (with the scientific/simulation/holographic engines): the market this project targets — ad-tech, credit, insurance, security, content moderation, telecom, gaming, automotive, robotics compute placement — has no use for a quantum language, and the engine added surface area without serving that direction. See CHANGELOG.
 
+## Proof and cost tools
+- [x] `sparse accept`: acceptance test against limits agreed in advance, signed with the spec's hash, fail-closed (v0.34.0; never run on a real NVIDIA GPU)
+- [x] `sparse waste`, `sparse budget`, `sparse energy`: idle hours and their cost, cost range and invoice reconciliation, measured electricity (v0.34.0; simulated and hand-made data only)
+- [x] `sparse replay`: signed bundle of AI decisions, re-run and compared (v0.34.0; small all-integer model only)
+- [ ] First run on a real NVIDIA GPU, a Linux machine with RAPL, a real invoice (see V-1 to V-5 in `docs/TESTS_NOT_DONE.md`)
+- [ ] Interviews with renters, buyers and sellers of GPUs, and lenders: who would use an acceptance report, and what would they need in it (V-8)
+- [ ] A durable, shared format for an acceptance spec (so a marketplace or escrow can publish one), after the first real use
+- [ ] Escrow hook: release a payment only on a `pass` for a given spec hash (needs a real counterparty)
+
 ## Other engines
 - [x] AI: toy transformer with a real KV cache, restore-versus-recompute measured through the tiered store (v0.4)
 - [ ] AI: real LLM inference, KV-cache routing, vLLM / llm-d integration (needs hardware)

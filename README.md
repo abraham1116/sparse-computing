@@ -1,16 +1,20 @@
 # Sparse Computing
 
-**Measure. Decide. Prove.**
+**Prove. Find waste. Run faster.**
 
-Free, open-source software that does three things for people who run computers, GPUs or servers:
+Free, open-source software that gives **independent, signed proof** about computers and GPUs, for people who rent, buy, sell, lend against or run them. "Independent" means we sell no GPU, no cloud and no hardware, so no result helps or hurts our income.
 
-1. **It measures** what your machines really do and how much of their power sits unused.
-2. **It picks the fastest way to run a job that still gives exactly the same answer**, and refuses any shortcut that changes the result.
-3. **It gives you a signed record** you can show to someone else, for example to check that a rented GPU does the calculation correctly.
+| If you... | Sparse gives you | Command |
+|---|---|---|
+| **rent a GPU** | a test against limits you and the provider agreed in advance, and a signed result a script (or an escrow) can act on | `sparse accept` |
+| **buy or sell used GPUs** | the same test, with each unit's serial number, temperature and power during a sustained run | `sparse accept`, `sparse passport` |
+| **pay an AI or GPU bill** | hours paid and not used, a cost range before you launch a job, a bill checked against the jobs you ran | `sparse waste`, `sparse budget` |
+| **must show how an AI result was made** | a record anyone can run again to get the same output, digit for digit | `sparse replay` |
+| **want a job done sooner** | the fastest way that gives exactly the same answer | `sparse accelerate`, `sparse algos` |
 
-It does not add RAM, cores or GPUs. It gets more from the ones you have, and it says plainly what it could not test.
+It does not add RAM, cores or GPUs, and it says plainly what it could not test.
 
-> **Status: early-stage open-source toolkit** (latest version and changes: [CHANGELOG](CHANGELOG.md)). Everything here was built and measured on a single 2017 MacBook Pro (Intel i7-7660U, 2 cores, 16 GB). Nothing has been proven on a second machine or a data-center GPU. See [Limitations](docs/LIMITATIONS.md) and the [site](https://sparse-computing.vercel.app).
+> **Status: early-stage open-source toolkit, no customer yet** (latest version and changes: [CHANGELOG](CHANGELOG.md)). Everything here was built and measured on a single 2017 MacBook Pro (Intel i7-7660U, 2 cores, 16 GB). Nothing has run on a second machine or on a data-center GPU: the NVIDIA readings of `accept`, `waste` and `energy` were written from NVIDIA's documentation and never met a real NVIDIA GPU. See [Limitations](docs/LIMITATIONS.md), [what is not tested](docs/TESTS_NOT_DONE.md) and the [site](https://sparse-computing.vercel.app).
 
 [Français](README.fr.md)
 
@@ -18,9 +22,49 @@ It does not add RAM, cores or GPUs. It gets more from the ones you have, and it 
 
 | | Question | Commands |
 |---|---|---|
-| **Measure** | What is in this machine, and what does it do? | `audit`, `devices`, `agent` / `fleet` |
-| **Decide** | Where should this job run, and at what price? | `plan`, `optimize`, `market`, `accelerate` |
-| **Prove** | Can I show someone else what ran and whether it was right? | `passport`, `verify`, `screen`, `attest` |
+| **Prove** | Can I show someone else what ran, on which machine, and that the answer was right? | `accept`, `passport`, `replay`, `verify`, `screen`, `attest` |
+| **Find waste** | What am I paying for and not using? What will this cost? | `waste`, `budget`, `energy`, `audit`, `agent` / `fleet`, `market` |
+| **Run faster** | Where should this job run, and how do I get the same answer sooner? | `plan`, `optimize`, `accelerate`, `algos` |
+
+## Prove before you pay: `sparse accept`
+
+You and the provider (or the buyer, or the lender) write the limits down first, in a small JSON file. The test loads the machine for that long with calculations whose answer is known exactly, reads each GPU's own temperature, power and memory-error counter, serial number and count, compares every reading with the file, and signs the result together with the file's hash. Anyone can check the result against the same file.
+
+```bash
+cat > agreed.json <<'EOF2'
+{"name": "8x H100 rental", "duration_s": 3600, "gpu_count": 8, "serials": ["1650000000001"],
+ "max_temp_c": 85, "max_power_w": 700, "max_uncorrected_ecc": 0}
+EOF2
+sparse attest init                                          # once: your signing key
+sparse accept run --spec agreed.json --out result.json      # exit 0 pass, 1 fail, 2 incomplete
+sparse accept check result.json --spec agreed.json --pubkey <hex>
+```
+
+It fails closed: a limit that could not be measured (no serial reported, no ECC counter, a GPU that ran no calculation) makes the result `incomplete`, never `pass`. A `check` also fails if the result was made against a different file than the one you hold.
+
+Not tested: any NVIDIA GPU. Here it was run on a Mac with no temperature sensor, where it correctly answered `incomplete`. A passing result is not a clean bill of health: a unit can pass every known-answer calculation and still corrupt other data ([docs/VERIFY.md](docs/VERIFY.md)).
+
+## Find waste: `sparse waste`, `sparse budget`, `sparse energy`
+
+```bash
+sparse waste sample readings.jsonl --duration 3600          # utilisation of every NVIDIA GPU (the CPU if none)
+sparse waste report readings.jsonl --usd-per-hour 2.5       # hours observed, hours idle, what the idle hours cost
+sparse budget forecast --estimate 12 --ceiling 20           # typical and bad-case cost, from how wrong past estimates were
+sparse budget reconcile --invoice bill.csv --jobs jobs.jsonl  # charges no job explains, jobs never billed
+sparse energy run --usd-per-kwh 0.2 -- python train.py      # electricity used while the command ran
+```
+
+Only what was observed is counted: no extrapolation to a month, and no money figure unless you give a price. `forecast` needs at least 5 past jobs in the planner's ledger and says "not measured" otherwise. `energy` reads NVIDIA power and Intel RAPL counters and says "not measured" when the machine has neither, as this Mac does; it never substitutes a rated power. Utilisation is how busy a device was, not whether the work was useful. All three were tested with simulated and hand-made data only.
+
+## Replay an AI decision: `sparse replay`
+
+A log says what a system claims it did. A replay bundle lets a second person run the same input through the same model and compare the output. It works only when the model's arithmetic is exactly reproducible (integers, no rounding that depends on the machine); otherwise replay can only fail, and it says so.
+
+```bash
+sparse replay verify bundle.json --replay my_model.py:replay --pubkey <hex>
+```
+
+The bundle (`sparse_computing.replay`) stores a hash of each input and of each output, the model's fingerprint, and optionally the inputs themselves, all signed. Leave the inputs out to keep personal data out of the record: the verifier then supplies them and they are checked against the stored hash. Sparse does not run your model: you give it a function returning the output digest. A match shows the model reproduces this output on this input, not that the model is right or fair. Tested on a small all-integer model; not tested at the size of a production model.
 
 ## Use the whole machine
 
@@ -137,6 +181,7 @@ st.put(0, b"..." * 1000); st.get(0); print(st.stats())
 | In-vehicle multi-chip placement (`sparse automotive`, declared chip specs, no real silicon) | first components | `tests/test_automotive.py`, [docs/AUTOMOTIVE.md](docs/AUTOMOTIVE.md) |
 | Redundant-execution verification, fleet screening and signed attestations (`sparse verify`, `sparse screen`, `sparse attest`; faults injected in tests, not cryptographic proof, see limits) | first components | `tests/test_verify.py`, `tests/test_screen.py`, `tests/test_attest.py`, [docs/VERIFY.md](docs/VERIFY.md) |
 | Machine passport (`sparse passport`: exact probes, baseline, OCP in and out, signed; run on one Intel Mac only) | first components | `tests/test_passport.py`, [docs/VERIFY.md](docs/VERIFY.md) |
+| Acceptance test against agreed limits (`sparse accept`), waste, budget and energy reports, replayable AI-decision records (`sparse replay`); simulated and hand-made data only | first components | `tests/test_proof_tools.py`, [docs/VERIFY.md](docs/VERIFY.md) |
 | AI, Intelligence | first components (toy model) | `tests/test_engines.py`, `tests/test_domains.py` |
 
 Measured on the reference machine (AC power): Numba JIT ×31.6 over pure Python with an identical result; 0.88 s to boot an isolated Linux micro-VM on macOS; −75 % local RAM for a skewed-access dataset at 107× the mean access latency. Full table and conditions: [docs/RESULTATS.fr.md](docs/RESULTATS.fr.md).
@@ -147,6 +192,8 @@ Measured on the reference machine (AC power): Numba JIT ×31.6 over pure Python 
 - **Same result, digit for digit**: not "close", the exact same numbers. This is what we check before keeping a faster way.
 - **Passport**: a signed record of one machine (its GPUs, the tests it passed, how fast it was). It proves the file was not altered; it does not prove who made it.
 - **Independent**: we sell no GPU, no cloud and no hardware, so no result helps or hurts our income.
+- **Replay**: running the same input through the same model again, to see whether the output is identical.
+- **Spec**: the limits both sides agree on before a test, in a small JSON file whose hash goes into the signed result.
 
 ## What it does not do
 

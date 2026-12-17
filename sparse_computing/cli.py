@@ -435,6 +435,142 @@ def cmd_passport(a):
     return {"pass": 0, "incomplete": 2}.get(report["verdict"], 1)
 
 
+def _signed_out(report: dict, a) -> dict:
+    from . import attest
+    return attest.sign(report, attest.load_key(a.key or attest.DEFAULT_KEY))
+
+
+def _load_callable(spec: str):
+    """`module.path:function` or `file.py:function`. This imports and runs code you name: name only your own."""
+    import importlib
+    import importlib.util
+    ref, name = spec.rsplit(":", 1)
+    if ref.endswith(".py"):
+        sp = importlib.util.spec_from_file_location("sparse_user_replay", ref)
+        mod = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(mod)
+    else:
+        mod = importlib.import_module(ref)
+    return getattr(mod, name)
+
+
+def cmd_accept(a):
+    from . import acceptance, attest
+    try:
+        if a.action == "check":
+            signed = json.loads(Path(a.file).read_text())
+            c = acceptance.check(signed, a.spec, a.pubkey)
+            print(("OK: " if c.ok else "INVALID: ") + c.reason)
+            return c.exit_code
+        priv = attest.load_key(a.key or attest.DEFAULT_KEY)
+        report = acceptance.run(acceptance.load_spec(a.spec), interval_s=a.interval,
+                                prev_hash=attest.last_hash(a.history) if a.history else None)
+        signed = attest.sign(report, priv)
+        if a.out:
+            Path(a.out).write_text(json.dumps(signed, indent=1, sort_keys=True))
+        if a.history:
+            attest.append(a.history, signed)
+    except (acceptance.SpecError, attest.AttestError, ValueError, OSError, KeyError) as e:
+        print(f"sparse: {e}", file=sys.stderr)
+        return 1
+    for c in report["criteria"]:
+        print(f"{c['status']:12s} {c['name']:20s} needed {c['required']}, saw {c['observed']} {c['note']}".rstrip())
+    print(report["verdict"].upper() + "".join(f"\n  - {r}" for r in report["reasons"]))
+    print(f"signed by public key {signed['pubkey']}; report {signed['report_sha256'][:16]}; spec {report['spec_sha256'][:16]}")
+    return {"pass": 0, "incomplete": 2}.get(report["verdict"], 1)
+
+
+def cmd_waste(a):
+    from . import waste
+    try:
+        if a.action == "sample":
+            n = waste.sample(a.file, a.duration, a.interval)
+            print(f"{n} readings written to {a.file}")
+            return 0
+        r = waste.summarise(waste.load(a.file), usd_per_hour=a.usd_per_hour, idle_below_pct=a.below)
+        if a.sign:
+            out = _signed_out(r, a)
+        else:
+            out = r
+        if a.out:
+            Path(a.out).write_text(json.dumps(out, indent=1, sort_keys=True))
+    except (OSError, ValueError, KeyError) as e:
+        print(f"sparse: {e}", file=sys.stderr)
+        return 1
+    for d in r["devices"]:
+        idle = "-" if d["idle_pct"] is None else f"{d['idle_pct']:.0f} % idle"
+        cost = "" if d["idle_cost_usd"] is None else f", idle hours cost {d['idle_cost_usd']:.2f} $"
+        print(f"{d['device']:10s} observed {d['observed_h']:.3f} h, {idle}, mean use {d['mean_util_pct'] or 0:.0f} %{cost} {d['note']}".rstrip())
+    t = r["total"]
+    print(f"total      observed {t['observed_h']:.3f} h, idle {t['idle_h']:.3f} h" + ("" if t["idle_cost_usd"] is None else f", idle hours cost {t['idle_cost_usd']:.2f} $ of {t['paid_usd']:.2f} $")
+          + ("" if t["idle_cost_usd"] is not None else f"; money: {t['money']}"))
+    return 0
+
+
+def cmd_budget(a):
+    from . import budget
+    try:
+        if a.action == "forecast":
+            from .core.ledger import RESULTS
+            ledger = a.ledger or (RESULTS / "ledger.jsonl")
+            f = budget.forecast(a.estimate, budget.ratios_from_ledger(ledger, a.kind), a.ceiling)
+            if a.out:
+                Path(a.out).write_text(json.dumps(f, indent=1))
+            if f["status"] == "not_measured":
+                print(f"NOT MEASURED: {f['note']}; raw estimate {f['estimate_usd']:.2f} $")
+                return 2
+            print(f"estimate {f['estimate_usd']:.2f} $; typical {f['p50_usd']:.2f} $, bad case {f['p90_usd']:.2f} $ (from {f['history']} past jobs)"
+                  + ("" if a.ceiling is None else f"; ceiling {a.ceiling:.2f} $: {f['status'].upper()}"))
+            return 1 if f["status"] in ("risk", "over") else 0
+        r = budget.reconcile(budget.read_invoice(a.invoice), budget.read_jobs(a.jobs), a.tolerance, a.window)
+        if a.out:
+            Path(a.out).write_text(json.dumps(r, indent=1))
+    except (OSError, ValueError, KeyError) as e:
+        print(f"sparse: {e}", file=sys.stderr)
+        return 1
+    t = r["totals"]
+    print(f"{len(r['matched'])} invoice lines match a job; invoice {t['invoice_usd']:.2f} $, jobs {t['jobs_usd']:.2f} $")
+    for x in r["unexplained_invoice_lines"]:
+        print(f"unexplained  {x['date']}  {x['amount']:.2f} $  {x['description']}")
+    for x in r["unbilled_jobs"]:
+        print(f"not billed   {x['date']}  {x['amount']:.2f} $  {x['name']}")
+    print(f"unexplained charges {t['unexplained_usd']:.2f} $, jobs never billed {t['unbilled_usd']:.2f} $")
+    return 0 if not r["unexplained_invoice_lines"] and not r["unbilled_jobs"] else 1
+
+
+def cmd_energy(a):
+    from . import energy
+    argv = [x for x in a.command if x != "--"]
+    if not argv:
+        print("sparse: give the command to measure after --", file=sys.stderr)
+        return 1
+    r = energy.measure(argv, interval_s=a.interval, usd_per_kwh=a.usd_per_kwh)
+    if a.out:
+        Path(a.out).write_text(json.dumps(r, indent=1))
+    if r["status"] == "not_measured":
+        print(f"NOT MEASURED: {r['note']}")
+        return 2
+    for s in r["sources"]:
+        print(f"{s['name']:12s} " + ("no reading" if s["joules"] is None else f"{s['joules']:.1f} J, mean {s['avg_watts']:.1f} W"))
+    print(f"total {r['joules']:.1f} J = {r['kwh'] * 1000:.4f} Wh in {r['wall_s']:.1f} s" + ("" if r["cost_usd"] is None else f", about {r['cost_usd']:.6f} $"))
+    print("this is the whole device's draw while the command ran, not the command's own share")
+    return r["exit_code"]
+
+
+def cmd_replay(a):
+    from . import replay
+    try:
+        signed = json.loads(Path(a.file).read_text())
+        fn = _load_callable(a.replay)
+        inputs = json.loads(Path(a.inputs).read_text()) if a.inputs else None
+        r = replay.verify(signed, fn, inputs, a.pubkey)
+    except (OSError, ValueError, KeyError, AttributeError, ImportError) as e:
+        print(f"sparse: {e}", file=sys.stderr)
+        return 1
+    print(("MATCH: " if r.ok else "NO MATCH: ") + r.reason)
+    return r.exit_code
+
+
 def cmd_algos(a):
     from . import algos
     if a.list:
@@ -542,7 +678,7 @@ def cmd_worker(a):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="sparse", description="SPARSE COMPUTING — measure, decide, prove")
+    ap = argparse.ArgumentParser(prog="sparse", description="SPARSE COMPUTING — prove, find waste, run faster")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("audit", help="detect hardware, usage and limits of this machine")
     p.add_argument("--json", action="store_true")
@@ -647,6 +783,53 @@ def main(argv=None):
     p.add_argument("--price", action="store_true", help="run: add the cheapest public Vast.ai listing per GPU model (one network call)")
     p.add_argument("--simulate-fault", type=int, default=None, metavar="INDEX", help="demo only: corrupt the output of the probe at INDEX")
     p.set_defaults(fn=cmd_passport)
+    p = sub.add_parser("accept", help="test a GPU machine you rent, buy, sell or lend against, against limits agreed in advance (a spec file); signed result")
+    p.add_argument("action", choices=["run", "check"])
+    p.add_argument("file", nargs="?", help="check: the signed report")
+    p.add_argument("--spec", required=True, help="the agreed limits, a JSON file (duration_s, gpu_count, serials, max_temp_c, max_power_w, max_uncorrected_ecc)")
+    p.add_argument("--key", help="run: private key file (default ~/.sparse/attest.key)")
+    p.add_argument("--pubkey", help="check: the public key you expect (hex)")
+    p.add_argument("--out", help="run: write the signed report here")
+    p.add_argument("--history", help="run: append to this chained history file")
+    p.add_argument("--interval", type=float, default=5.0, help="run: seconds between GPU readings")
+    p.set_defaults(fn=cmd_accept)
+    p = sub.add_parser("waste", help="how many hours your GPUs were paid for and idle, and what those hours cost")
+    p.add_argument("action", choices=["sample", "report"])
+    p.add_argument("file", help="sample: file to append readings to; report: file of readings")
+    p.add_argument("--duration", type=float, default=60.0, help="sample: seconds to watch")
+    p.add_argument("--interval", type=float, default=5.0, help="sample: seconds between readings")
+    p.add_argument("--usd-per-hour", type=float, help="report: what one device costs per hour (without it there is no money figure)")
+    p.add_argument("--below", type=float, default=10.0, help="report: utilisation under this percent counts as idle")
+    p.add_argument("--out", help="report: write the result here")
+    p.add_argument("--sign", action="store_true", help="report: sign the result with your key")
+    p.add_argument("--key", help="private key file (default ~/.sparse/attest.key)")
+    p.set_defaults(fn=cmd_waste)
+    p = sub.add_parser("budget", help="predict what a job will cost from how wrong past estimates were, and compare an invoice with the jobs you ran")
+    p.add_argument("action", choices=["forecast", "reconcile"])
+    p.add_argument("--estimate", type=float, help="forecast: the planner's cost estimate in dollars")
+    p.add_argument("--ceiling", type=float, help="forecast: the most you are willing to pay, in dollars")
+    p.add_argument("--ledger", help="forecast: planner ledger file (default benchmarks/results/ledger.jsonl)")
+    p.add_argument("--kind", help="forecast: only past jobs of this kind")
+    p.add_argument("--invoice", help="reconcile: invoice CSV with columns date, amount, description, id")
+    p.add_argument("--jobs", help="reconcile: JSON lines of jobs with date (or ts), cost_usd, name, invoice_id")
+    p.add_argument("--tolerance", type=float, default=2.0, help="reconcile: percent difference still counted as the same amount")
+    p.add_argument("--window", type=int, default=2, help="reconcile: days apart still counted as the same period")
+    p.add_argument("--out", help="write the result here")
+    p.set_defaults(fn=cmd_budget)
+    p = sub.add_parser("energy", help="measure the electricity a command used (NVIDIA GPU power, Intel RAPL); says 'not measured' when the machine has neither")
+    p.add_argument("action", choices=["run"])
+    p.add_argument("--usd-per-kwh", type=float, help="your electricity price, for a cost figure")
+    p.add_argument("--interval", type=float, default=1.0)
+    p.add_argument("--out", help="write the result here")
+    p.add_argument("command", nargs=argparse.REMAINDER, help="after --: the command to run")
+    p.set_defaults(fn=cmd_energy)
+    p = sub.add_parser("replay", help="check an AI decision record by running the same input again: same output, or not")
+    p.add_argument("action", choices=["verify"])
+    p.add_argument("file", help="the signed replay bundle")
+    p.add_argument("--replay", required=True, help="module.path:function or file.py:function that returns the output digest for (model fingerprint, input). It is imported and run: name only your own")
+    p.add_argument("--inputs", help="a JSON list of inputs, for records stored without them")
+    p.add_argument("--pubkey", help="the public key you expect (hex)")
+    p.set_defaults(fn=cmd_replay)
     p = sub.add_parser("algos", help="algorithms that each have a simple reference version and faster versions, every faster one checked to give the same result")
     p.add_argument("names", nargs="*", help="which ones (default: all)")
     p.add_argument("--list", action="store_true")

@@ -121,6 +121,29 @@ The record holds the GPU inventory, every probe, the verdict and the limits, is 
 
 What it does not prove: that the machine's owner did not run modified software (this is not hardware attestation), or that a device with no wrong answer today has none on your data tomorrow.
 
+## Acceptance test against agreed limits (`sparse accept`, since 0.34.0)
+
+The passport says what a machine is. The acceptance test says whether it met limits two parties wrote down BEFORE the test: a JSON spec with `duration_s`, `gpu_count`, `serials`, `max_temp_c`, `max_power_w`, `max_uncorrected_ecc`. `sparse accept run` repeats the known-answer calculations for that long, samples each NVIDIA GPU's own readings (`nvidia-smi`), evaluates one criterion per limit, and signs the report with the spec embedded and its hash. `sparse accept check` verifies the signature, that the spec you hold is the one used, and that the verdict follows from the recorded evidence and the spec (a hand-edited verdict is refused). Exit codes: 0 pass, 1 fail or invalid, 2 incomplete, so a script or an escrow step can act on them.
+
+It fails closed. A limit with no reading (no serial number reported, no memory-error counter, which consumer GPUs often lack, no temperature) is `not_measured` and the verdict is `incomplete`. A GPU that was detected and ran no calculation is `not_measured` too.
+
+What it does not prove: that the driver's readings are true, that the owner ran unmodified software, or that a unit which passes does not corrupt data your calculations would hit. The NVIDIA query was written from NVIDIA's documentation and has never run on a real NVIDIA GPU; on the reference Mac (no sensor) it answers `incomplete`, as designed. The memory-error counter is the volatile one, which counts since the driver loaded.
+
+## Waste, cost forecast and energy (`sparse waste`, `sparse budget`, `sparse energy`, since 0.34.0)
+
+- `waste`: hours observed, hours idle (utilisation under a threshold, default 10 %) and the cost of the idle hours at a price per hour you give. Readings come from `nvidia-smi`, from the CPU when there is no readable GPU, or from any JSON-lines file (`ts`, `device`, `util_pct`), for example a monitoring export. A gap in the data longer than 3x the usual interval is skipped, not counted. Nothing is extrapolated.
+- `budget forecast`: the planner already records, for each job it runs, the estimated and the actual cost. With at least 5 past jobs the forecast gives the typical (p50) and bad-case (p90) cost for a new estimate and compares them with a ceiling. With fewer it says `not_measured`.
+- `budget reconcile`: invoice CSV (`date`, `amount`, `description`, `id`) against jobs in JSON lines (`date` or `ts`, `cost_usd`, `name`, `invoice_id`). Matching is by id, then by amount within a tolerance and a date window; it lists unexplained charges and jobs never billed. One invoice line matches one job: a line that bundles many jobs shows as unexplained.
+- `energy run`: NVIDIA power draw integrated over the run, and Intel RAPL counters (microjoules, wrap-around handled). With neither, the answer is `not_measured`, never an estimate from rated power. It measures the whole device while the command ran.
+
+None of these has been run on a real NVIDIA GPU or a RAPL machine; they are tested with simulated sources and hand-made files.
+
+## Replay of an AI decision (`sparse replay`, since 0.34.0)
+
+A log says what a system claims it did; a replay lets someone else check. A bundle holds, per decision, the SHA-256 of the input, the SHA-256 of the output and optionally the input itself, plus the model's fingerprint, all signed. `sparse replay verify` runs each input again through a function you supply (`module:function` or `file.py:function`, imported and run: name only your own code) and compares the output digest. Leaving the inputs out keeps personal data out of the record: the verifier then supplies them and each is checked against its stored hash. The stored output of a different model, or of the same model on another input, does not match.
+
+This only works if the model's arithmetic is exactly reproducible. With floating-point arithmetic that depends on the machine, a replay can differ with no tampering, and then proves nothing. A match shows the model reproduces this output on this input; it does not show the model is right, fair or fit for its use. It is not a legal compliance product: the EU AI Act's high-risk record-keeping duties apply from December 2027 and the technical standards are still drafts.
+
 ## Measured: how far two devices agree (6 December 2026)
 
 Two experiments, both re-runnable (`benchmarks/bench_gemm_exactness.py`, `benchmarks/bench_replay.py`, results in `benchmarks/results/`), on one 2017 MacBook Pro.
