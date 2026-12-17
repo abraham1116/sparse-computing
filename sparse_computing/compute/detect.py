@@ -67,6 +67,60 @@ def _nvidia_gpus() -> list[dict]:
         return []
 
 
+def parse_amd_smi(text: str) -> list[dict]:
+    """Parse `amd-smi static --asic --vram --json`: a list, or {"gpu_data": [...]} on newer releases.
+    Written from amd-smi's source (MIT); NEVER run against a real AMD GPU."""
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return []
+    if isinstance(data, dict):
+        data = data.get("gpu_data", [])
+    out = []
+    for g in data if isinstance(data, list) else []:
+        if not isinstance(g, dict):
+            continue
+        asic, vram = g.get("asic"), g.get("vram")
+        name = asic.get("market_name") if isinstance(asic, dict) else None
+        if not name or name == "N/A":
+            continue
+        size = vram.get("size") if isinstance(vram, dict) else None
+        try:   # {"value": 196592, "unit": "MB"}; amd-smi's MB is 2**20 bytes
+            bytes_ = int(size["value"]) * 2**20
+        except (TypeError, KeyError, ValueError):
+            bytes_ = 0
+        out.append({"vendor": "AMD", "name": str(name), "vram_bytes": bytes_})
+    return out
+
+
+def parse_xpu_smi(text: str) -> list[dict]:
+    """Parse `xpu-smi discovery -j` ({"device_list": [...]}).
+    Written from XPU Manager's source (MIT); NEVER run against a real Intel data center GPU."""
+    try:
+        devices = json.loads(text)["device_list"]
+    except (ValueError, KeyError, TypeError):
+        return []
+    return [{"vendor": "Intel", "name": str(d["device_name"]), "vram_bytes": 0}      # the list view carries no memory size
+            for d in devices if isinstance(d, dict) and d.get("device_name")]
+
+
+def _tool_output(tool: str, *args: str) -> str:
+    exe = shutil.which(tool)
+    if not exe:
+        return ""
+    try:
+        r = subprocess.run([exe, *args], capture_output=True, text=True, timeout=20)
+        return r.stdout if r.returncode == 0 else ""
+    except Exception:
+        return ""
+
+
+def _other_gpus() -> list[dict]:
+    """AMD and Intel GPUs reported by the vendor's own tool, when it is installed."""
+    return (parse_amd_smi(_tool_output("amd-smi", "static", "--asic", "--vram", "--json"))
+            + parse_xpu_smi(_tool_output("xpu-smi", "discovery", "-j")))
+
+
 def virtualization() -> dict:
     """What can actually run guests here."""
     info = {"hvf": _sysctl("kern.hv_support") == "1"}
@@ -111,6 +165,10 @@ def detect_node() -> Node:
             available=g["vram_bytes"] - g["vram_used_bytes"],
             attrs={"vendor": "NVIDIA", "cuda": True, "integrated": False,
                    "utilization_percent": g["utilization_percent"]}))
+    for g in _other_gpus():
+        node.resources.append(Resource(
+            ResourceKind.GPU, g["name"], capacity=g["vram_bytes"], unit="bytes",
+            attrs={"vendor": g["vendor"], "integrated": False}))
     du = psutil.disk_usage("/System/Volumes/Data" if platform.system() == "Darwin" else "/")
     node.resources.append(Resource(ResourceKind.STORAGE, "system volume", capacity=du.total,
                                    unit="bytes", available=du.free))

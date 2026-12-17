@@ -6,6 +6,7 @@ import hashlib
 import os
 
 import numpy as np
+from ..kernel.dsl import PARALLEL_LOCK
 
 # workqueue: no TBB/OpenMP dependency, safe with subprocess use from helper threads
 os.environ.setdefault("NUMBA_THREADING_LAYER", "workqueue")
@@ -120,12 +121,14 @@ def mandel_numba(n: int, iters: int, r0: int = 0, r1: int | None = None) -> int:
 
 
 def mandel_numba_parallel(n: int, iters: int, r0: int = 0, r1: int | None = None) -> int:
-    return int(_mandel_nb_par(n, iters, r0, n if r1 is None else r1))
+    with PARALLEL_LOCK:
+        return int(_mandel_nb_par(n, iters, r0, n if r1 is None else r1))
 
 
 def mandel_f32_cpu(n: int, iters: int) -> int:
     """Fabric: float32 Mandelbrot on the CPU (Numba, all cores). Same job as the GPU variants."""
-    return int(_mandel_f32_cpu(n, iters))
+    with PARALLEL_LOCK:
+        return int(_mandel_f32_cpu(n, iters))
 
 
 def mandel_f32_metal(n: int, iters: int) -> int:
@@ -327,7 +330,16 @@ def matmul(n: int, seed: int = 0) -> float:
     return float((a @ b).trace())
 
 
+def exact_probe(backend: str = "cpu", n: int = 128, k: int = 256, seed: int = 1) -> list:
+    """The exact known-answer probes of one back end, so a hub can screen its whole fleet."""
+    if not (0 < n <= 256 and 0 < k <= 1024):            # submitted by a tenant: keep it to seconds of work
+        raise ValueError("probe sizes are limited to 1..256 for n and 1..1024 for k")
+    from ..verify.probes import run_probes
+    return run_probes([backend], n=n, k=k, seed=seed)
+
+
 REGISTRY = {
+    "exact_probe": exact_probe,
     "mandel_python": mandel_python,
     "mandel_numpy": mandel_numpy,
     "montecarlo_pi": montecarlo_pi,

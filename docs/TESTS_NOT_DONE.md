@@ -183,6 +183,27 @@ Contract and checklist: [NEW_ACCELERATOR.md](NEW_ACCELERATOR.md). Nothing exists
 | S-7 | Language-model suite (L-1 to L-5) on the new accelerator | design |
 | S-8 | Name and trademark check before the accelerator is named publicly | external |
 
+## T. Machine passport on real hardware
+
+| Id | Test | State |
+|---|---|---|
+| T-1 | `sparse passport run` with PyTorch on a real NVIDIA GPU (all three float probes) | needs hardware |
+| T-2 | The same on an AMD GPU (ROCm), including `amd-smi` detection against the real output | needs hardware |
+| T-3 | The same on an Intel data center GPU, including `xpu-smi` detection | needs hardware |
+| T-4 | MPS probes on an Apple silicon Mac | needs hardware |
+| T-5 | Read the OCP output of a third-party tester produced on real hardware (`--attach`) | needs a file |
+| T-6 | A real user: does a buyer or renter of GPUs ask for this record, and what is missing from it? | external |
+
+## U. Using the whole machine
+
+| Id | Test | State |
+|---|---|---|
+| U-1 | Vectorised CPU back end with gcc on Linux (output identical to the Numba version) | needs a Linux run (CI) |
+| U-2 | `sparse accelerate` on a PC with a separate graphics card: does sharing one job pay when the GPU has its own power and memory? | needs hardware, and a back end that runs on it (CUDA and HIP are generated only) |
+| U-3 | Same `bench_coexec.py` on a machine that is not throttling, with more cores | needs hardware |
+| U-4 | Identical `sin`/`exp`/`log` on CPU and GPU (one shared implementation instead of each device's library) | design |
+| U-5 | A real user's calculation written as a kernel, and the gain on it | external |
+
 ## What each missing item would change
 
 - **A2 (GPU)** decides whether the commercial thesis holds. Nothing else matters as much.

@@ -393,6 +393,127 @@ def cmd_attest(a):
     return 0 if rep.healthy else 1
 
 
+def cmd_passport(a):
+    from . import attest, ocp, passport
+    key = a.key or attest.DEFAULT_KEY
+    try:
+        if a.action in ("verify", "chain"):
+            if not a.file:
+                print("sparse: give the file to check", file=sys.stderr)
+                return 1
+            v = attest.verify(json.loads(Path(a.file).read_text()), a.pubkey) if a.action == "verify" else attest.verify_chain(a.file, a.pubkey)
+            print(("OK: " if v.ok else "INVALID: ") + v.reason)
+            return 0 if v.ok else 1
+        priv = attest.load_key(key)                                  # action == "run"; `sparse attest init` makes the key
+        report = passport.build(backends=a.backends.split(",") if a.backends else None, n=a.n, k=a.k, repeats=a.repeats,
+                                external=a.attach, baseline=a.baseline, factor=a.factor, price=a.price,
+                                fault=a.simulate_fault,
+                                prev_hash=attest.last_hash(a.history) if a.history else None)
+        signed = attest.sign(report, priv)
+        if a.out:
+            Path(a.out).write_text(json.dumps(signed, indent=1, sort_keys=True))
+        if a.history:
+            attest.append(a.history, signed)
+        if a.ocp:
+            Path(a.ocp).write_text(ocp.export(report))
+        if a.save_baseline:
+            passport.save_baseline(a.save_baseline, report)
+    except (attest.AttestError, ValueError, OSError, KeyError) as e:
+        print(f"sparse: {e}", file=sys.stderr)
+        return 1
+    for g in report["gpus"]:
+        print(f"GPU     {g['vendor'] or 'unknown vendor'}: {g['name']}")
+    for p in report["probes"]:
+        detail = f"{p['seconds'] * 1000:8.1f} ms  {p['mismatches']} wrong of {p['total']}" if p["seconds"] is not None else p["note"]
+        print(f"probe   {p['name']:18s} {p['backend']:14s} {p['status']:5s} {detail}")
+    for e in report["external"]:
+        print(f"file    {e['file']}: {e['format']}, {e['pass']} pass, {e['fail']} fail, {e['unknown']} unknown")
+    for q in report.get("prices", []):
+        print(f"price   {q['gpu']}: " + (f"{q['usd_per_hour']} $/h ({q['source']})" if q["usd_per_hour"] is not None else q["note"]))
+    print(report["verdict"].upper() + "".join(f"\n  - {r}" for r in report["reasons"]))
+    print(f"signed by public key {signed['pubkey']}; passport {signed['report_sha256'][:16]}")
+    return {"pass": 0, "incomplete": 2}.get(report["verdict"], 1)
+
+
+def cmd_algos(a):
+    from . import algos
+    if a.list:
+        for alg in algos.REGISTRY.values():
+            print(f"{alg.name:15s} {alg.summary}  [{', '.join(v.name for v in alg.variants)}]")
+        return 0
+    names = a.names or list(algos.REGISTRY)
+    bad = [n for n in names if n not in algos.REGISTRY]
+    if bad:
+        print(f"sparse: unknown algorithm {', '.join(bad)}; built in: {', '.join(algos.REGISTRY)}", file=sys.stderr)
+        return 1
+    results, failed = [], False
+    print(f"{'algorithm':15s} {'n':>8s} {'reference':>10s}  variant          time  spread    vs ref   vs library  result")
+    for name in names:
+        r = algos.bench(algos.REGISTRY[name], a.n, a.seed, a.repeats)
+        results.append(r)
+        for v in r["variants"]:
+            if v["error"]:
+                state = f"did not run: {v['error']}"
+            elif v["identical"]:
+                state = "identical"
+            else:
+                state, failed = f"{v['different']} elements DIFFER", True
+            vs = lambda x: "-" if x is None else f"{x:.1f}x"
+            sec = "-" if v["seconds"] is None else f"{v['seconds']:.5f}s"
+            spread = "-" if v["spread"] is None else f"{v['spread']:.1f}x"
+            print(f"{name:15s} {r['n']:8d} {r['reference_s']:9.4f}s  {v['name']:9s} {sec:>12s} {spread:>6s} {vs(v['vs_reference']):>8s} {vs(v['vs_library']):>12s}  {state}")
+    if a.json:
+        Path(a.json).write_text(json.dumps(results, indent=1))
+    if failed:
+        print("sparse: at least one variant differs from its reference", file=sys.stderr)
+    return 1 if failed else 0
+
+
+def cmd_accelerate(a):
+    import importlib.util
+    import time
+    from .fabric.auto import Accelerator
+    from .kernel import Kernel, KernelError
+    from .kernel.library import LIBRARY
+    try:
+        if ":" in a.kernel:                                          # your own file: path.py:name (it is imported, so run)
+            path, name = a.kernel.rsplit(":", 1)
+            spec = importlib.util.spec_from_file_location("sparse_user_kernel", path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            k = getattr(mod, name)
+        else:
+            k = LIBRARY[a.kernel]
+        if not isinstance(k, Kernel):
+            raise KernelError(f"{a.kernel} is not a @kernel function")
+        with Accelerator(k, a.n, json.loads(a.params), exact=not a.allow_rounding, runs=a.runs,
+                         recalibrate=a.recalibrate) as acc:
+            r = acc.report
+            t0 = time.perf_counter()
+            out = acc.run()
+            wall = time.perf_counter() - t0
+    except KeyError as e:
+        print(f"sparse: unknown kernel {e}; built in: {', '.join(LIBRARY)}; or give file.py:name", file=sys.stderr)
+        return 1
+    except (KernelError, ValueError, OSError, AttributeError) as e:
+        print(f"sparse: {e}", file=sys.stderr)
+        return 1
+    labels = {"cpu": f"CPU ({r['cpu_backend']})", "gpu": "GPU", "both": "CPU + GPU"}
+    for name, m in r["ways"].items():
+        if m["seconds"] is None:
+            print(f"{labels[name]:14s} did not run: {m.get('error')}")
+            continue
+        same = "identical" if not m["different"] else f"{m['different']} of {r['of']} elements differ"
+        note = "" if not m["different"] or not r["exact"] else "  (not eligible: --allow-rounding to accept)"
+        print(f"{labels[name]:14s} {m['seconds']:9.4f} s  + {m['setup_s']:.2f} s setup  {same}{note}")
+    print(f"chosen: {labels[r['choice']]}" + (" (measured earlier)" if r["cached"] else "") + f"; this run {wall:.4f} s")
+    if a.out:
+        import numpy as np
+        np.save(a.out, out)
+        print(f"output written to {a.out}")
+    return 0
+
+
 def cmd_token(a):
     from .core import auth
     if a.action == "init":
@@ -507,6 +628,42 @@ def main(argv=None):
     p.add_argument("--devices", default="auto")
     p.add_argument("--repeats", type=int, default=2)
     p.set_defaults(fn=cmd_attest)
+    p = sub.add_parser("passport", help="one signed record of a machine: GPUs, exact known-answer probes, timing baseline, OCP results (see docs/VERIFY.md)")
+    p.add_argument("action", choices=["run", "verify", "chain"])
+    p.add_argument("file", nargs="?", help="verify/chain: the passport or history file")
+    p.add_argument("--key", help="private key file, made by `sparse attest init`")
+    p.add_argument("--pubkey", help="verify/chain: the public key you expect (hex)")
+    p.add_argument("--out", help="run: write the signed passport here")
+    p.add_argument("--history", help="run: append to this chained history file")
+    p.add_argument("--ocp", help="run: also write the result in OCP Test and Validation format (JSON lines)")
+    p.add_argument("--attach", action="append", default=[], metavar="FILE", help="run: include an OCP result file from another tool (repeatable)")
+    p.add_argument("--backends", help="run: comma list (cpu, metal, torch:cpu, torch:cuda:0, torch:mps, torch:xpu:0); default: all found")
+    p.add_argument("--n", type=int, default=128, help="output matrix size")
+    p.add_argument("--k", type=int, default=256, help="inner size of the integer kernel probe")
+    p.add_argument("--repeats", type=int, default=3)
+    p.add_argument("--save-baseline", metavar="FILE", help="run: keep these timings as the reference (only if the verdict is pass)")
+    p.add_argument("--baseline", metavar="FILE", help="run: compare timings with a saved reference")
+    p.add_argument("--factor", type=float, default=1.5, help="slower than the baseline by this factor is 'degraded'")
+    p.add_argument("--price", action="store_true", help="run: add the cheapest public Vast.ai listing per GPU model (one network call)")
+    p.add_argument("--simulate-fault", type=int, default=None, metavar="INDEX", help="demo only: corrupt the output of the probe at INDEX")
+    p.set_defaults(fn=cmd_passport)
+    p = sub.add_parser("algos", help="algorithms with a plain reference and faster variants, each checked to give the reference's exact result")
+    p.add_argument("names", nargs="*", help="which ones (default: all)")
+    p.add_argument("--list", action="store_true")
+    p.add_argument("--n", type=int, default=None, help="problem size (default: each algorithm's own)")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--repeats", type=int, default=3)
+    p.add_argument("--json", help="write the full results to this file")
+    p.set_defaults(fn=cmd_algos)
+    p = sub.add_parser("accelerate", help="run a kernel on the fastest of CPU, GPU or both, keeping only ways that give the CPU's exact result")
+    p.add_argument("kernel", help="a built-in kernel (mandelbrot, collatz, waves, batch_score) or your own: file.py:name")
+    p.add_argument("--n", type=int, default=1024, help="grid size (n x n points)")
+    p.add_argument("--params", default="{}", help="JSON kernel parameters")
+    p.add_argument("--runs", type=int, default=1, help="how many times you will run it: spreads the start-up cost")
+    p.add_argument("--allow-rounding", action="store_true", help="also accept a device whose floating-point rounding differs from the CPU's")
+    p.add_argument("--recalibrate", action="store_true", help="measure again instead of using the remembered choice")
+    p.add_argument("--out", help="save the output as a .npy file")
+    p.set_defaults(fn=cmd_accelerate)
     p = sub.add_parser("agent", help="run a fleet agent: measure this machine, report to a hub, run allow-listed tasks")
     p.add_argument("--hub", required=True, help="host:port of the hub")
     p.add_argument("--token-file", required=True, help="shared secret file, or a scoped token with fleet:report,fleet:work")

@@ -21,10 +21,14 @@ from __future__ import annotations
 import ast
 import inspect
 import textwrap
+import threading
 from dataclasses import dataclass, field
 
 MATH_F = {"sqrt", "sin", "cos", "exp", "log", "floor"}
 OTHER = {"abs", "min", "max", "int", "float"}
+# Numba's fallback threading layer ("workqueue") ABORTS THE PROCESS if two Python threads enter parallel code at once
+# (seen with two agents in one process). Every parallel=True call in Sparse goes through this lock.
+PARALLEL_LOCK = threading.Lock()
 
 
 class KernelError(Exception):
@@ -177,7 +181,8 @@ class Kernel:
                 return f"({rec(a)} / {rec(b)})"                 # ints: C division truncates; Python floors (differs for negatives)
             op = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Mod: "%"}[type(e.op)]
             if t(e) == "float":
-                return f"({tof(a)} {op} {tof(b)})"
+                prod = f"({tof(a)} {op} {tof(b)})"
+                return f"sp_nf{prod}" if op == "*" and getattr(self, "_exact_fp", False) else prod
             return f"({rec(a)} {op} {rec(b)})"
         if isinstance(e, ast.Compare):
             op = {ast.Lt: "<", ast.LtE: "<=", ast.Gt: ">", ast.GtE: ">=", ast.Eq: "==", ast.NotEq: "!="}[type(e.ops[0])]
@@ -236,7 +241,14 @@ class Kernel:
     def _env(self):
         return {"i": "int", "j": "int", "n": "int", **dict(self.params), **self.types}
 
-    def to_c(self, cuda: bool, reduce: bool = False, hip: bool = False) -> str:
+    def to_c(self, cuda: bool, reduce: bool = False, hip: bool = False, exact_fp: bool = False) -> str:
+        self._exact_fp = exact_fp and not cuda
+        try:
+            return self._to_c(cuda, reduce, hip)
+        finally:
+            self._exact_fp = False
+
+    def _to_c(self, cuda: bool, reduce: bool, hip: bool) -> str:
         env = self._env()
         decls = [f"    {t} {v};" for v, t in self.types.items()]
         body = "\n".join(self._stmts_c(self.body, env, cuda, "        " if reduce else "    "))
@@ -256,6 +268,10 @@ class Kernel:
                 args += ["uint lid [[thread_index_in_threadgroup]]", "uint2 tgid [[threadgroup_position_in_grid]]", "uint2 ngroups [[threadgroups_per_grid]]"]
             head = f"kernel void {name}({', '.join(args)}) {{\n    int j = (int)gid.x;\n    int i = (int)gid.y;"
             pre = "#include <metal_stdlib>\nusing namespace metal;\n"
+            if self._exact_fp:
+                # The compiler may fuse a*b + c into one rounding (the CPU back ends do not). Moving each product through
+                # an integer xor with a value it cannot know is zero keeps the multiply and the add separate.
+                pre += "#define sp_nf(x) as_type<float>(as_type<uint>(x) ^ (uint)(n >> 31))\n"
         d = "\n".join(decls) + ("\n" if decls else "")
         if not reduce:
             return (f"{pre}{head}\n    if (i >= n || j >= n) return;\n" + d + (body + "\n" if body else "") + f"    out[i * n + j] = {ret};\n}}\n")
@@ -270,8 +286,10 @@ class Kernel:
                 + f"        _sp_v = ({ull}){ret};\n    }}\n    _sp_sh[_sp_t] = _sp_v;\n    {bar}\n    for (int _sp_s = 128; _sp_s > 0; _sp_s >>= 1) {{\n"
                 f"        if (_sp_t < _sp_s) _sp_sh[_sp_t] += _sp_sh[_sp_t + _sp_s];\n        {bar}\n    }}\n    if (_sp_t == 0) partial[{gid}] = _sp_sh[0];\n}}\n")
 
-    def to_metal(self, reduce: bool = False) -> str:
-        return self.to_c(cuda=False, reduce=reduce)
+    def to_metal(self, reduce: bool = False, exact_fp: bool = False) -> str:
+        """Metal source. `exact_fp` stops the compiler fusing multiply and add, so float + - * / match the CPU back ends bit for bit
+        (sin, cos, exp, log and sqrt still depend on the device's own maths library)."""
+        return self.to_c(cuda=False, reduce=reduce, exact_fp=exact_fp)
 
     def to_cuda_c(self, reduce: bool = False) -> str:
         """CUDA C source for NVRTC/nvcc. Generated, never compiled or run: no NVIDIA toolchain here."""
@@ -458,8 +476,8 @@ class Kernel:
         for p, t in self.params:
             if p not in params:
                 raise KernelError(f"{self.name}: missing parameter '{p}'")
-        if device == "cpu":
-            return self._run_cpu(n, params, reduce=True)
+        if device in ("cpu", "cpu-scalar"):
+            return self._run_cpu(n, params, reduce=True, scalar=device == "cpu-scalar")
         if device == "metal":
             from ..fabric import metal
             return metal.run_kernel(self, n, params, reduce=True)
@@ -468,13 +486,19 @@ class Kernel:
         raise KernelError(f"unknown device '{device}'")
 
     def run(self, device: str, n: int, **params):
-        """Run on `device` ("cpu" or "metal"); returns an (n, n) uint32 array."""
+        """Run on `device`; returns an (n, n) uint32 array.
+        "cpu": every core, vectorised when a C compiler is there. "cpu-scalar": the Numba version. "metal": the GPU.
+        "auto": whichever of CPU, GPU or both measured fastest among those giving the CPU's exact result."""
         import numpy as np
         for p, t in self.params:
             if p not in params:
                 raise KernelError(f"{self.name}: missing parameter '{p}'")
-        if device == "cpu":
-            return self._run_cpu(n, params)
+        if device in ("cpu", "cpu-scalar"):
+            return self._run_cpu(n, params, scalar=device == "cpu-scalar")
+        if device == "auto":
+            from ..fabric.auto import Accelerator
+            with Accelerator(self, n, params) as acc:
+                return acc.run()
         if device == "metal":
             from ..fabric import metal
             return metal.run_kernel(self, n, params)
@@ -483,7 +507,27 @@ class Kernel:
                               f"it has never been run on {'NVIDIA' if device == 'cuda' else 'AMD' if device == 'hip' else 'any Triton-targeted'} hardware")
         raise KernelError(f"unknown device '{device}'")
 
-    def _run_cpu(self, n, params, reduce: bool = False):
+    def cpu_backend(self) -> str:
+        """"vector" (8 points at once, needs a C compiler) or "scalar" (Numba), decided once per kernel."""
+        if getattr(self, "_backend", None) is None:
+            from . import simd
+            try:
+                simd.build(self)
+                self._backend = "vector"
+            except (KernelError, OSError) as e:                      # no compiler, or it refused: slower, same result
+                self._backend, self.why_scalar = "scalar", str(e)[:300]
+        return self._backend
+
+    def _run_cpu(self, n, params, reduce: bool = False, scalar: bool = False):
+        if not scalar and self.cpu_backend() == "vector":
+            import numpy as np
+            from . import simd
+            out = simd.run(self, n, params)
+            return int(out.sum(dtype=np.uint64)) if reduce else out
+        with PARALLEL_LOCK:
+            return self._run_cpu_locked(n, params, reduce)
+
+    def _run_cpu_locked(self, n, params, reduce):
         import numpy as np
         from numba import njit, prange
         attr = "_cpu_sum" if reduce else "_cpu"

@@ -1,0 +1,143 @@
+{
+ "what": "one n x n kernel per case; 9 rounds, the four ways taken in rotating order with pauses; median seconds",
+ "n": 1536,
+ "rounds": 9,
+ "machine": "i386",
+ "logical_cpus": 4,
+ "cases": {
+  "mandelbrot": {
+   "params": {
+    "iters": 2000
+   },
+   "load_at_start": 4.1,
+   "rows_in_last_shared_run": {
+    "cpu": 544,
+    "gpu": 992
+   },
+   "previous_cpu_s": 2.748,
+   "vector_cpu_s": 0.392,
+   "gpu_s": 0.139,
+   "both_s": 0.252,
+   "spread_s": {
+    "previous_cpu": [
+     1.986,
+     6.605
+    ],
+    "vector_cpu": [
+     0.227,
+     3.759
+    ],
+    "gpu": [
+     0.118,
+     0.299
+    ],
+    "both": [
+     0.203,
+     1.343
+    ]
+   },
+   "vector_cpu_speedup": 7.02,
+   "together_vs_best_single": 0.55,
+   "elements_different": {
+    "vector_vs_previous_cpu": 0,
+    "gpu_vs_vector_cpu": 0,
+    "shared_vs_vector_cpu": 0,
+    "of": 2359296
+   },
+   "passes": {
+    "cpu_5x": true,
+    "together_1.3x": false
+   }
+  },
+  "collatz": {
+   "params": {
+    "limit": 500
+   },
+   "load_at_start": 5.5,
+   "rows_in_last_shared_run": {
+    "cpu": 679,
+    "gpu": 857
+   },
+   "previous_cpu_s": 0.568,
+   "vector_cpu_s": 0.136,
+   "gpu_s": 0.128,
+   "both_s": 0.08,
+   "spread_s": {
+    "previous_cpu": [
+     0.555,
+     1.037
+    ],
+    "vector_cpu": [
+     0.133,
+     0.169
+    ],
+    "gpu": [
+     0.121,
+     0.165
+    ],
+    "both": [
+     0.066,
+     0.125
+    ]
+   },
+   "vector_cpu_speedup": 4.18,
+   "together_vs_best_single": 1.6,
+   "elements_different": {
+    "vector_vs_previous_cpu": 0,
+    "gpu_vs_vector_cpu": 0,
+    "shared_vs_vector_cpu": 0,
+    "of": 2359296
+   },
+   "passes": {
+    "cpu_5x": false,
+    "together_1.3x": true
+   }
+  },
+  "batch_score": {
+   "params": {
+    "signals": 200
+   },
+   "load_at_start": 3.9,
+   "rows_in_last_shared_run": {
+    "cpu": 522,
+    "gpu": 1014
+   },
+   "previous_cpu_s": 5.613,
+   "vector_cpu_s": 0.749,
+   "gpu_s": 0.285,
+   "both_s": 0.235,
+   "spread_s": {
+    "previous_cpu": [
+     2.223,
+     14.773
+    ],
+    "vector_cpu": [
+     0.337,
+     2.664
+    ],
+    "gpu": [
+     0.176,
+     0.303
+    ],
+    "both": [
+     0.182,
+     0.379
+    ]
+   },
+   "vector_cpu_speedup": 7.5,
+   "together_vs_best_single": 1.21,
+   "elements_different": {
+    "vector_vs_previous_cpu": 0,
+    "gpu_vs_vector_cpu": 32,
+    "shared_vs_vector_cpu": 22,
+    "of": 2359296
+   },
+   "passes": {
+    "cpu_5x": true,
+    "together_1.3x": false
+   }
+  }
+ },
+ "gpu": "Intel(R) Iris(TM) Plus Graphics 640",
+ "verdict": "fail"
+}

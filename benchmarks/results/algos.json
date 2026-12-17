@@ -1,0 +1,434 @@
+[
+ {
+  "algorithm": "prefix_sum",
+  "n": 200000,
+  "seed": 0,
+  "reference_s": 0.05861383600131376,
+  "variants": [
+   {
+    "name": "numpy",
+    "kind": "library",
+    "seconds": 0.0004691829963121563,
+    "spread": 17.76,
+    "warmup_s": 0.0004065890025231056,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 124.93,
+    "vs_library": null
+   },
+   {
+    "name": "numba",
+    "kind": "compiled",
+    "seconds": 0.0006402110011549667,
+    "spread": 15.02,
+    "warmup_s": 1.1005803450025269,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 91.55,
+    "vs_library": 0.73
+   }
+  ]
+ },
+ {
+  "algorithm": "popcount",
+  "n": 200000,
+  "seed": 0,
+  "reference_s": 0.20714068500092253,
+  "variants": [
+   {
+    "name": "numpy",
+    "kind": "library",
+    "seconds": 0.012619619999895804,
+    "spread": 1.56,
+    "warmup_s": 0.01313685999775771,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 16.41,
+    "vs_library": null
+   },
+   {
+    "name": "numba",
+    "kind": "compiled",
+    "seconds": 0.00028890500107081607,
+    "spread": 6.75,
+    "warmup_s": 0.012785583996446803,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 716.99,
+    "vs_library": 43.68
+   }
+  ]
+ },
+ {
+  "algorithm": "crc32",
+  "n": 100000,
+  "seed": 0,
+  "reference_s": 0.26925250200292794,
+  "variants": [
+   {
+    "name": "zlib",
+    "kind": "library",
+    "seconds": 2.0703002519439906e-05,
+    "spread": 5.26,
+    "warmup_s": 4.221800190862268e-05,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 13005.48,
+    "vs_library": null
+   },
+   {
+    "name": "numba",
+    "kind": "compiled",
+    "seconds": 0.00029690600058529526,
+    "spread": 1.56,
+    "warmup_s": 0.02499580600124318,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 906.86,
+    "vs_library": 0.07
+   }
+  ]
+ },
+ {
+  "algorithm": "sha256",
+  "n": 60000,
+  "seed": 0,
+  "reference_s": 0.27677648499957286,
+  "variants": [
+   {
+    "name": "hashlib",
+    "kind": "library",
+    "seconds": 0.00013666800077771768,
+    "spread": 1.18,
+    "warmup_s": 0.00013073300215182826,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 2025.17,
+    "vs_library": null
+   }
+  ]
+ },
+ {
+  "algorithm": "levenshtein",
+  "n": 300,
+  "seed": 0,
+  "reference_s": 0.16054049599915743,
+  "variants": [
+   {
+    "name": "numba",
+    "kind": "compiled",
+    "seconds": 0.0014593349987990223,
+    "spread": 4.96,
+    "warmup_s": 0.10879894599929685,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 110.01,
+    "vs_library": null
+   }
+  ]
+ },
+ {
+  "algorithm": "primes",
+  "n": 300000,
+  "seed": 0,
+  "reference_s": 0.04354257500381209,
+  "variants": [
+   {
+    "name": "numpy",
+    "kind": "library",
+    "seconds": 0.0012670950018218718,
+    "spread": 2.01,
+    "warmup_s": 0.0010200630058534443,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 34.36,
+    "vs_library": null
+   },
+   {
+    "name": "numba",
+    "kind": "compiled",
+    "seconds": 0.0010199219977948815,
+    "spread": 2.68,
+    "warmup_s": 0.017645152998738922,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 42.69,
+    "vs_library": 1.24
+   }
+  ]
+ },
+ {
+  "algorithm": "matmul_int",
+  "n": 60,
+  "seed": 0,
+  "reference_s": 0.027686651999829337,
+  "variants": [
+   {
+    "name": "numpy",
+    "kind": "library",
+    "seconds": 0.00013854200369678438,
+    "spread": 1.57,
+    "warmup_s": 0.0002730310006882064,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 199.84,
+    "vs_library": null
+   },
+   {
+    "name": "numba",
+    "kind": "compiled",
+    "seconds": 0.00021282599482219666,
+    "spread": 12.66,
+    "warmup_s": 0.013924836996011436,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 130.09,
+    "vs_library": 0.65
+   }
+  ]
+ },
+ {
+  "algorithm": "histogram",
+  "n": 300000,
+  "seed": 0,
+  "reference_s": 0.015752508006698918,
+  "variants": [
+   {
+    "name": "numpy",
+    "kind": "library",
+    "seconds": 0.000891332994797267,
+    "spread": 2.65,
+    "warmup_s": 0.0007699490015511401,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 17.67,
+    "vs_library": null
+   },
+   {
+    "name": "numba",
+    "kind": "compiled",
+    "seconds": 0.00017127399769378826,
+    "spread": 1.34,
+    "warmup_s": 0.03442499600350857,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 91.97,
+    "vs_library": 5.2
+   }
+  ]
+ },
+ {
+  "algorithm": "rle",
+  "n": 50000,
+  "seed": 0,
+  "reference_s": 0.06253912700049113,
+  "variants": [
+   {
+    "name": "numpy",
+    "kind": "library",
+    "seconds": 0.0005228259979048744,
+    "spread": 3.45,
+    "warmup_s": 0.0012298170040594414,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 119.62,
+    "vs_library": null
+   },
+   {
+    "name": "numba",
+    "kind": "compiled",
+    "seconds": 0.000475866996566765,
+    "spread": 1.57,
+    "warmup_s": 0.019460596995486412,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 131.42,
+    "vs_library": 1.1
+   }
+  ]
+ },
+ {
+  "algorithm": "collatz",
+  "n": 20000,
+  "seed": 0,
+  "reference_s": 0.18790447400533594,
+  "variants": [
+   {
+    "name": "numba",
+    "kind": "compiled",
+    "seconds": 0.0020159199993941,
+    "spread": 3.0,
+    "warmup_s": 0.013135941000655293,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 93.21,
+    "vs_library": null
+   }
+  ]
+ },
+ {
+  "algorithm": "gcd",
+  "n": 100000,
+  "seed": 0,
+  "reference_s": 0.1718427169980714,
+  "variants": [
+   {
+    "name": "numpy",
+    "kind": "library",
+    "seconds": 0.0280099709998467,
+    "spread": 1.32,
+    "warmup_s": 0.025910322001436725,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 6.14,
+    "vs_library": null
+   },
+   {
+    "name": "numba",
+    "kind": "compiled",
+    "seconds": 0.012235203001182526,
+    "spread": 2.11,
+    "warmup_s": 0.021225176002189983,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 14.04,
+    "vs_library": 2.29
+   }
+  ]
+ },
+ {
+  "algorithm": "knapsack",
+  "n": 120,
+  "seed": 0,
+  "reference_s": 0.06247526000515791,
+  "variants": [
+   {
+    "name": "numpy",
+    "kind": "library",
+    "seconds": 0.0008961740022641607,
+    "spread": 2.04,
+    "warmup_s": 0.0010137600038433447,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 69.71,
+    "vs_library": null
+   },
+   {
+    "name": "numba",
+    "kind": "compiled",
+    "seconds": 0.0006155980008770712,
+    "spread": 2.52,
+    "warmup_s": 0.03976579000300262,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 101.49,
+    "vs_library": 1.46
+   }
+  ]
+ },
+ {
+  "algorithm": "floyd_warshall",
+  "n": 50,
+  "seed": 0,
+  "reference_s": 0.005264751001959667,
+  "variants": [
+   {
+    "name": "numpy",
+    "kind": "library",
+    "seconds": 0.00042466799641260877,
+    "spread": 4.27,
+    "warmup_s": 0.00028034800197929144,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 12.4,
+    "vs_library": null
+   },
+   {
+    "name": "numba",
+    "kind": "compiled",
+    "seconds": 0.004290276003303006,
+    "spread": 1.66,
+    "warmup_s": 0.0147724839989678,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 1.23,
+    "vs_library": 0.1
+   }
+  ]
+ },
+ {
+  "algorithm": "life",
+  "n": 48,
+  "seed": 0,
+  "reference_s": 0.07768190000206232,
+  "variants": [
+   {
+    "name": "numpy",
+    "kind": "library",
+    "seconds": 0.0042198869996354915,
+    "spread": 2.79,
+    "warmup_s": 0.006979508005315438,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 18.41,
+    "vs_library": null
+   },
+   {
+    "name": "numba",
+    "kind": "compiled",
+    "seconds": 0.003763557004276663,
+    "spread": 2.86,
+    "warmup_s": 0.017668553999101277,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 20.64,
+    "vs_library": 1.12
+   }
+  ]
+ },
+ {
+  "algorithm": "sort",
+  "n": 20000,
+  "seed": 0,
+  "reference_s": 0.07198903099924792,
+  "variants": [
+   {
+    "name": "numpy",
+    "kind": "library",
+    "seconds": 0.0007261540013132617,
+    "spread": 1.48,
+    "warmup_s": 0.0008835150001686998,
+    "identical": true,
+    "different": 0,
+    "error": null,
+    "vs_reference": 99.14,
+    "vs_library": null
+   }
+  ]
+ }
+]

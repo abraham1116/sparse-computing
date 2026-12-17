@@ -21,7 +21,7 @@ class Device:
 
 
 def discover() -> list[Device]:
-    from ..compute.detect import _nvidia_gpus
+    from ..compute.detect import _nvidia_gpus, _other_gpus
     out = [Device("cpu", "cpu", platform.processor() or platform.machine(), f"{psutil.cpu_count(logical=False)} cores", "numba", True)]
     if platform.system() == "Darwin":
         ok = metal.available()
@@ -30,6 +30,9 @@ def discover() -> list[Device]:
     for i, g in enumerate(_nvidia_gpus()):
         out.append(Device(f"cuda:{i}", "gpu", "NVIDIA", g["name"], "cuda", cuda.available(),
                           "" if cuda.available() else "nvidia-smi sees it but numba.cuda does not: install numba CUDA support"))
+    for i, g in enumerate(_other_gpus()):
+        out.append(Device(f"{g['vendor'].lower()}:{i}", "gpu", g["vendor"], g["name"], "none", False,
+                          "detected only: no Sparse kernel back end; `sparse passport` can probe it through PyTorch"))
     if not any(d.vendor == "NVIDIA" for d in out):
         out.append(Device("cuda", "gpu", "NVIDIA", "no NVIDIA GPU detected", "cuda", False, "no nvidia-smi"))
     return out

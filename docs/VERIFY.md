@@ -113,6 +113,14 @@ sparse attest verify report.json --pubkey <hex>
 sparse attest chain h.jsonl --pubkey <hex>
 ```
 
+## Machine passport (unreleased)
+
+`sparse screen` needs three executors to say which one is wrong. The passport's probes have an **exact expected answer**, so one device can be judged alone: an integer matrix product (kernel on CPU and Metal) is compared with an independent int64 computation; on floating-point back ends (PyTorch) the inputs are small integers chosen so that every partial sum is exact (float32: |x| <= 8, inner size 512; float16: |x| <= 1, 512; bfloat16: |x| <= 1, 256). The idea of exact small-integer probes and of an OCP-format result is shared with other open testers (for example `ai-chip-integrity`); no code was taken from them.
+
+The record holds the GPU inventory, every probe, the verdict and the limits, is signed and chained like an attestation, and fails closed (`incomplete`) when a detected GPU was not probed. A hub can run the same probes on its agents: `sparse fleet submit --workload exact_probe --params '{"backend":"metal"}' --needs '{"node":"NAME"}'`.
+
+What it does not prove: that the machine's owner did not run modified software (this is not hardware attestation), or that a device with no wrong answer today has none on your data tomorrow.
+
 ## Measured: how far two devices agree (6 December 2026)
 
 Two experiments, both re-runnable (`benchmarks/bench_gemm_exactness.py`, `benchmarks/bench_replay.py`, results in `benchmarks/results/`), on one 2017 MacBook Pro.
