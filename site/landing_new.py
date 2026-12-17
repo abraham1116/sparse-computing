@@ -40,11 +40,11 @@ kill -9 on the active hub
 
 T = {
  "en": dict(
-  title="Sparse Computing — Run every job where it costs least",
-  desc="The control layer for your compute infrastructure: it prices every way to run a job, runs the cheapest correct one, and proves the result.",
+  title="Sparse Computing — Use more of your machines, and prove the result is right",
+  desc="Free, open-source software that measures what your computers and GPUs really do, picks the fastest way to run a job that gives the same answer, and signs a record you can show others.",
   eyebrow="Compute infrastructure · v{v} · open source",
-  h1a="Run every job where it", h1b="costs least.",
-  sub="Sparse Computing is the control layer for your compute infrastructure. It measures your machines, prices every way to run a job — CPU, GPU, a fleet, memory tiers — runs the cheapest one that stays correct, and records the estimate next to what really happened.",
+  h1a="Use more of your machines.", h1b="Prove the result is right.",
+  sub="Sparse Computing is free, open-source software for people who run computers, GPUs or servers. It measures what they really do. It picks the fastest way to run a job that still gives the exact same answer. And it signs a record you can show to someone else, for example to check that a rented GPU calculates correctly. Early stage: tested on one 2017 laptop, with no customers yet.",
   start="Get started", docs="Read the docs", frame="Fleet dashboard · live view of a 4-node fleet",
   eyeproof="Measured", proof_h="Numbers from the repository, not slides.",
   proof_lead="Each figure comes from a test or benchmark you can run yourself with <code>pytest</code> and <code>sparse bench all</code>.",
@@ -93,11 +93,11 @@ T = {
   oc_eye="Open core", oc_h="The core is open.", oc_p="The CLI, planner, fleet, runtime and tiered-memory library are published under Apache-2.0. Advanced placement and cost policies are developed in a private package.",
   gh="GitHub", more_link="Learn more", lim="Limitations", measured="Measured on 14–15 November 2026 · 2017 MacBook Pro (i7-7660U, 2 cores, 16 GB)"),
  "fr": dict(
-  title="Sparse Computing — Chaque travail là où il coûte le moins",
-  desc="La couche de contrôle de votre infrastructure de calcul : elle chiffre chaque façon d'exécuter un travail, exécute la moins chère qui reste correcte, et prouve le résultat.",
+  title="Sparse Computing — Tirez plus de vos machines, et prouvez que le résultat est juste",
+  desc="Logiciel libre et gratuit qui mesure ce que vos ordinateurs et GPU font vraiment, choisit la façon la plus rapide d'exécuter un travail qui donne la même réponse, et signe un enregistrement à montrer aux autres.",
   eyebrow="Infrastructure de calcul · v{v} · open source",
-  h1a="Chaque travail là où il", h1b="coûte le moins.",
-  sub="Sparse Computing est la couche de contrôle de votre infrastructure de calcul. Il mesure vos machines, chiffre chaque façon d'exécuter un travail — CPU, GPU, une flotte, des étages de mémoire — exécute la moins chère qui reste correcte, et enregistre l'estimation à côté de ce qui s'est vraiment passé.",
+  h1a="Tirez plus de vos machines.", h1b="Prouvez que le résultat est juste.",
+  sub="Sparse Computing est un logiciel libre et gratuit pour ceux qui font tourner des ordinateurs, des GPU ou des serveurs. Il mesure ce qu'ils font vraiment. Il choisit la façon la plus rapide d'exécuter un travail qui donne exactement la même réponse. Et il signe un enregistrement à montrer à quelqu'un d'autre, par exemple pour vérifier qu'un GPU loué calcule correctement. Stade précoce : testé sur un seul portable de 2017, sans client pour l'instant.",
   start="Commencer", docs="Lire la documentation", frame="Tableau de bord · vue en direct d'une flotte de 4 nœuds",
   eyeproof="Mesuré", proof_h="Des chiffres du dépôt, pas des diapositives.",
   proof_lead="Chaque chiffre vient d'un test ou d'un benchmark que vous pouvez lancer vous-même avec <code>pytest</code> et <code>sparse bench all</code>.",

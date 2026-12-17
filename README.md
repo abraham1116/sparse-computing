@@ -2,7 +2,13 @@
 
 **Measure. Decide. Prove.**
 
-One objective for the whole infrastructure: get every job done correctly at the lowest cost, and prove it. Sparse Computing prices every way to run a job across compute, memory, runtime, AI and a fleet of machines, picks the cheapest, and records the estimate next to what really happened. A gain is claimed only when it is measured. It does not add RAM, cores or GPUs: it compares execution strategies on the hardware you have, trades one resource for another in numbers, and says plainly what it cannot do.
+Free, open-source software that does three things for people who run computers, GPUs or servers:
+
+1. **It measures** what your machines really do and how much of their power sits unused.
+2. **It picks the fastest way to run a job that still gives exactly the same answer**, and refuses any shortcut that changes the result.
+3. **It gives you a signed record** you can show to someone else, for example to check that a rented GPU does the calculation correctly.
+
+It does not add RAM, cores or GPUs. It gets more from the ones you have, and it says plainly what it could not test.
 
 > **Status: early-stage open-source toolkit** (latest version and changes: [CHANGELOG](CHANGELOG.md)). Everything here was built and measured on a single 2017 MacBook Pro (Intel i7-7660U, 2 cores, 16 GB). Nothing has been proven on a second machine or a data-center GPU. See [Limitations](docs/LIMITATIONS.md) and the [site](https://sparse-computing.vercel.app).
 
@@ -134,6 +140,13 @@ st.put(0, b"..." * 1000); st.get(0); print(st.stats())
 | AI, Intelligence | first components (toy model) | `tests/test_engines.py`, `tests/test_domains.py` |
 
 Measured on the reference machine (AC power): Numba JIT ×31.6 over pure Python with an identical result; 0.88 s to boot an isolated Linux micro-VM on macOS; −75 % local RAM for a skewed-access dataset at 107× the mean access latency. Full table and conditions: [docs/RESULTATS.fr.md](docs/RESULTATS.fr.md).
+
+## Words used here
+
+- **Kernel**: a small calculation function that runs the same way on a CPU or a GPU.
+- **Same result, digit for digit**: not "close", the exact same numbers. This is what we check before keeping a faster way.
+- **Passport**: a signed record of one machine (its GPUs, the tests it passed, how fast it was). It proves the file was not altered; it does not prove who made it.
+- **Independent**: we sell no GPU, no cloud and no hardware, so no result helps or hurts our income.
 
 ## What it does not do
 

@@ -2,7 +2,13 @@
 
 **Mesurer. Décider. Prouver.**
 
-Sparse Computing choisit où et comment exécuter une charge de travail à partir de mesures, et ne revendique un gain que s'il est mesuré. Il n'ajoute ni RAM, ni cœurs, ni GPU : il compare des stratégies d'exécution sur le matériel présent, échange une ressource contre une autre de façon chiffrée, et dit clairement ce qu'il ne sait pas faire.
+Logiciel libre et gratuit qui fait trois choses pour ceux qui font tourner des ordinateurs, des GPU ou des serveurs :
+
+1. **Il mesure** ce que vos machines font vraiment et quelle part de leur puissance reste inutilisée.
+2. **Il choisit la façon la plus rapide d'exécuter un travail qui donne exactement le même résultat**, et refuse tout raccourci qui change la réponse.
+3. **Il vous remet un enregistrement signé** que vous pouvez montrer à quelqu'un d'autre, par exemple pour vérifier qu'un GPU loué calcule correctement.
+
+Il n'ajoute ni RAM, ni cœurs, ni GPU : il tire plus de ceux que vous avez, et il dit clairement ce qu'il n'a pas pu tester.
 
 > **Statut : boîte à outils open source à un stade précoce** (dernière version et changements : [CHANGELOG](CHANGELOG.md)). Tout a été construit et mesuré sur un seul MacBook Pro 2017 (Intel i7-7660U, 2 cœurs, 16 Go). Rien n'est prouvé sur une seconde machine ou un GPU de centre de données. Voir [Limitations](docs/LIMITATIONS.md).
 
@@ -108,6 +114,13 @@ sparse screen --repeats 3                # dépistage de flotte : vote, exécute
 sparse attest run --out rapport.json     # attestation signée (intégrité, pas identité) avec historique chaîné
 sparse automotive --file vehicule.json   # placement de tâches sur puces déclarées (aucune puce réelle)
 ```
+
+## Les mots utilisés ici
+
+- **Noyau** : une petite fonction de calcul qui s'exécute de la même façon sur un CPU ou un GPU.
+- **Même résultat, chiffre pour chiffre** : pas « proche », exactement les mêmes nombres. C'est ce que nous vérifions avant de garder une façon plus rapide.
+- **Passeport** : l'enregistrement signé d'une machine (ses GPU, les tests réussis, sa vitesse). Il prouve que le fichier n'a pas été modifié ; il ne prouve pas qui l'a fait.
+- **Indépendant** : nous ne vendons ni GPU, ni cloud, ni matériel ; aucun résultat ne nous rapporte ni ne nous coûte.
 
 ## Ce que Sparse ne fait pas
 
