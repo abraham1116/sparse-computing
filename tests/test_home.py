@@ -124,3 +124,35 @@ def test_passport_with_a_key_is_signed_and_verifies(tmp_path):
     r = home.passport(key)
     assert r["status"] == "ok" and r["verdict"] in ("pass", "incomplete", "fail")
     assert attest.verify(r["signed"], r["pubkey"]).ok
+
+
+def test_watcher_counts_only_observed_time(tmp_path):
+    t = [1000.0]
+    w = home.Watcher(tmp_path / "w.jsonl", 10.0, reader=lambda: [{"device": "gpu0", "util_pct": 2.0}], clock=lambda: t[0])
+    for _ in range(4):
+        w.tick(); t[0] += 10
+    t[0] += 3600                                                          # the machine was off for an hour: a gap, not idle time
+    for _ in range(3):
+        w.tick(); t[0] += 10
+    s = w.status(usd_per_hour=0.5)["summary"]
+    assert s["total"]["observed_h"] == pytest.approx(50 / 3600) and s["total"]["idle_pct"] == pytest.approx(100)
+    assert s["total"]["idle_cost_usd"] == pytest.approx(50 / 3600 * 0.5) and s["skipped_gaps"] == 1
+    assert w.status()["summary"]["total"]["idle_cost_usd"] is None        # no price: no money figure
+
+
+def test_watch_endpoint_starts_stops_and_reports(tmp_path):
+    h = home.Home(watch_path=tmp_path / "w.jsonl", watch_interval=0.05, watch_reader=lambda: [{"device": "cpu", "util_pct": 50.0}]).start()
+    try:
+        k = h.key
+        st, body = get(h.port, f"/api/watch?key={k}&on=1", method="POST", headers={"Content-Length": "0"})
+        assert st == 200 and json.loads(body)["running"] is True
+        import time
+        time.sleep(0.4)
+        st, body = get(h.port, f"/api/watch?key={k}")
+        r = json.loads(body)
+        assert r["readings"] >= 3 and r["summary"]["devices"][0]["device"] == "cpu"
+        st, body = get(h.port, f"/api/watch?key={k}&on=0", method="POST", headers={"Content-Length": "0"})
+        assert json.loads(body)["running"] is False
+        assert get(h.port, f"/api/watch?key={k}", host="evil.example")[0] == 403
+    finally:
+        h.stop()

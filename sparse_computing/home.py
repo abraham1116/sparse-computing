@@ -6,6 +6,7 @@ signed passport you can show a buyer.
 
 Rules, kept on purpose:
 - The page is served on 127.0.0.1 ONLY, behind a random key, and the Host header must be loopback (blocks DNS rebinding).
+- Watching over time is off until you click; it writes readings to a file on this machine (~/.sparse/home-watch.jsonl).
 - Nothing leaves the machine except one thing you ask for by clicking: the "rent it out" price lookup, which reads
   Vast.ai's public offer list (nothing about you is sent).
 - A figure is "measured" only when a sensor or a timer produced it. A figure you type stays labelled as yours. No
@@ -137,6 +138,60 @@ def passport(key_path: Path | None = None) -> dict:
             "pubkey": signed["pubkey"], "sha": signed["report_sha256"], "signed": signed}
 
 
+# ---------------------------------------------------------------- watching over time (reuses `sparse waste`)
+class Watcher:
+    """Reads this machine's GPU (or CPU) busy % every `interval_s` while you ask it to, appending to a local file.
+    Only observed time is counted later (`waste.summarise`): a pause between sessions is a gap, not idle time."""
+
+    def __init__(self, path: Path, interval_s: float = 10.0, reader=None, clock=None):
+        import time
+        self.path, self.interval_s = Path(path), interval_s
+        self._reader, self._clock = reader, clock or time.time
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    @property
+    def running(self) -> bool:
+        return self._thread is not None and self._thread.is_alive()
+
+    def tick(self) -> int:
+        from . import waste
+        t, n = self._clock(), 0
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open("a") as f:
+            for r in (self._reader or waste.read_devices)():
+                f.write(json.dumps({"ts": t, **r}) + "\n"); n += 1
+        return n
+
+    def start(self) -> None:
+        if self.running:
+            return
+        self._stop.clear()
+
+        def loop():
+            while not self._stop.is_set():
+                try:
+                    self.tick()
+                except Exception:
+                    pass                                          # a failed reading is a gap, never a made-up number
+                self._stop.wait(self.interval_s)
+        self._thread = threading.Thread(target=loop, daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread:
+            self._thread.join(timeout=5)
+
+    def status(self, usd_per_hour: float | None = None) -> dict:
+        from . import waste
+        samples = waste.load(self.path) if self.path.exists() else []
+        out = {"running": self.running, "interval_s": self.interval_s, "file": str(self.path), "readings": len(samples), "summary": None}
+        if samples:
+            out["summary"] = waste.summarise(samples, usd_per_hour=usd_per_hour)
+        return out
+
+
 # ---------------------------------------------------------------- the page
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sparse · My PC</title><style>
@@ -174,6 +229,10 @@ label{margin-right:14px;display:inline-block}.out{margin-top:8px}.tag{padding:1p
 <label>share of the time rented, % <input id="u" type="number" min="0" max="100" value="30"></label>
 <label>share of the price you keep, % <input id="hs" type="number" min="1" max="100" value="85"></label>
 <button id="mk">Look up the market price</button><div class="out" id="mkout"></div></section>
+<section><h2>Is it idle? (watched over time)</h2>
+<p class="mute">Reads the GPU (or the CPU when there is no readable GPU) every few seconds while you ask it to, into a file on this machine. Leave it running through a normal day: only observed time is counted, and a pause is a gap, not idle time.</p>
+<label>price of an hour of it, $ (optional) <input id="wp" type="number" min="0" step="0.01" placeholder="e.g. 0.30"></label>
+<button id="wt">Start watching</button><div class="out" id="wout">not watching.</div></section>
 <section><h2>Prove its state</h2>
 <p class="mute">A signed passport: your GPUs, tests with a known answer, a verdict. Show it to a buyer; they check it with <code>sparse passport verify</code>.</p>
 <button id="pp">Make my passport</button><div class="out" id="ppout"></div></section>
@@ -212,21 +271,35 @@ $("mk").onclick=async()=>{cost();const b=$("mk");b.disabled=true;$("mkout").text
  const e=await api(`rent?price=${r.median}&u=${num("u")??30}&w=${num("lw")??""}&t=${num("t")??""}&s=${(num("hs")??85)/100}`);
  $("mkout").innerHTML=`${esc(r.term)}: ${r.offers} offers, cheapest ${money(r.cheapest)} $/h, median ${money(r.median)} $/h <span class="mute">(${esc(r.source)})</span><br>`+
   `At the median price, rented ${num("u")??30}% of the time and keeping ${num("hs")??85}% of it: income about <b>${money(e.gross)}</b> $/month`+(e.electricity==null?"":`, electricity about ${money(e.electricity)}, net about <b>${money(e.net)}</b>`)+`.<br><b>${esc(e.verdict)}.</b>`};
+let wtimer=null;
+async function wshow(){
+ const w=await api("watch?p="+(num("wp")??""));
+ $("wt").textContent=w.running?"Stop watching":"Start watching";
+ if(!w.summary){$("wout").textContent=w.running?"watching… no duration yet":"not watching. File: "+w.file;return}
+ const t=w.summary.total,m=x=>x==null?"-":x.toFixed(2);
+ $("wout").innerHTML=(w.running?"<span class='ok'>watching</span> · ":"stopped · ")+`${w.readings} readings, ${m(t.observed_h)} h observed, <b>${m(t.idle_h)} h idle</b> (${t.idle_pct==null?"-":t.idle_pct.toFixed(0)}% of the time under ${w.summary.idle_below_pct}% busy)`+
+  (t.idle_cost_usd==null?" · give a price per hour to see the cost of the idle hours":` · idle hours would have cost about <b>${m(t.idle_cost_usd)}</b> $`)+
+  "<table><tr><th>device</th><th>observed h</th><th>idle h</th><th>mean busy</th></tr>"+w.summary.devices.map(d=>`<tr><td>${esc(d.device)}</td><td>${m(d.observed_h)}</td><td>${m(d.idle_h)}</td><td>${d.mean_util_pct==null?"-":d.mean_util_pct.toFixed(0)+"%"}</td></tr>`).join("")+`</table><span class="mute">Observed time only, nothing extrapolated. Busy is not the same as useful. File: ${esc(w.file)}</span>`;
+ clearTimeout(wtimer);if(w.running)wtimer=setTimeout(wshow,10000);
+}
+$("wt").onclick=async()=>{const on=$("wt").textContent.startsWith("Start");await api("watch?on="+(on?1:0),{method:"POST"});wshow()};
 $("pp").onclick=async()=>{const b=$("pp");b.disabled=true;$("ppout").textContent="running the tests…";
  const r=await api("passport",{method:"POST"});b.disabled=false;
  if(r.status!=="ok"){$("ppout").innerHTML=`<span class="warn">${esc(r.note||r.error)}</span>`;return}
  const url=URL.createObjectURL(new Blob([JSON.stringify(r.signed,null,1)],{type:"application/json"}));
  $("ppout").innerHTML=`verdict: <b class="${r.verdict=="pass"?"ok":"warn"}">${esc(r.verdict.toUpperCase())}</b><br>${r.reasons.map(x=>"· "+esc(x)).join("<br>")}<br>signed by public key ${esc(r.pubkey.slice(0,16))}… · passport ${esc(r.sha.slice(0,16))}…<br><a href="${url}" download="passport.json">download passport.json</a>`};
-load();cost();
+load();cost();wshow();
 </script></body></html>"""
 
 
 class Home:
     """`Home(port=0).start()`; `.url` carries the key. Loopback only, by construction."""
 
-    def __init__(self, port: int = 0, key_path: Path | None = None):
+    def __init__(self, port: int = 0, key_path: Path | None = None, watch_path: Path | None = None, watch_interval: float = 10.0,
+                 watch_reader=None):
         self.key = secrets.token_urlsafe(16)
         self.key_path = key_path
+        self.watcher = Watcher(watch_path or Path.home() / ".sparse" / "home-watch.jsonl", watch_interval, reader=watch_reader)
         self._lock = threading.Lock()                      # one heavy action at a time
         me = self
 
@@ -277,6 +350,8 @@ class Home:
                         return self._send(200, power())
                     if path == "/api/cost":
                         return self._send(200, electricity_month(self._num(q, "w"), self._num(q, "h") if self._num(q, "h") is not None else 24.0, self._num(q, "t")))
+                    if path == "/api/watch":
+                        return self._send(200, me.watcher.status(self._num(q, "p")))
                     if path == "/api/rent":
                         return self._send(200, rent_estimate(self._num(q, "price"), self._num(q, "u") if self._num(q, "u") is not None else 30.0,
                                                              self._num(q, "w"), self._num(q, "t"), self._num(q, "s") or DEFAULT_HOST_SHARE))
@@ -289,6 +364,9 @@ class Home:
                 if not g:
                     return
                 path, q = g
+                if path == "/api/watch":                          # quick toggle: does not wait for a long action
+                    (me.watcher.start if (q.get("on") or ["0"])[0] == "1" else me.watcher.stop)()
+                    return self._send(200, me.watcher.status())
                 if not me._lock.acquire(blocking=False):
                     return self._send(200, {"error": "another action is running, wait for it"})
                 try:
@@ -318,4 +396,5 @@ class Home:
         return self
 
     def stop(self) -> None:
+        self.watcher.stop()
         self._http.shutdown(); self._http.server_close()

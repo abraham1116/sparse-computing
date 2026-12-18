@@ -30,7 +30,7 @@ T = {
          ("×31.6","faster than pure Python, identical result"),
          ("6.7 s","from a killed hub to the task finishing on the standby")],
   strip_note="2017 MacBook Pro, November 2026. Methods: <a href=\"docs/results.html\">Results</a>.",
-  links_h="Also in the docs", links=[("Planner","docs/planner.html"),("Fleet","docs/fleet.html"),("Accelerators","docs/accelerators.html"),("Interconnect","docs/interconnect.html"),("Operations","docs/operations.html"),("Use cases","docs/usecases.html")],
+  links_h="Also in the docs", links=[("Planner","docs/planner.html"),("Fleet","docs/fleet.html"),("Accelerators","docs/accelerators.html"),("Interconnect","docs/interconnect.html"),("Operations","docs/operations.html"),("Use cases","docs/usecases.html"),("Your own PC","docs/home.html")],
   band_h="Start in three minutes.", band_p="Apache-2.0. The core is open.",
   gh="GitHub", lim="Limitations", measured="Measured on 14–15 November 2026 · 2017 MacBook Pro (i7-7660U, 2 cores, 16 GB)"),
  "fr": dict(
@@ -57,7 +57,7 @@ T = {
          ("×31,6","plus rapide que Python pur, résultat identique"),
          ("6,7 s","entre un hub arrêté et la tâche terminée sur le secours")],
   strip_note="MacBook Pro 2017, novembre 2026. Méthodes : <a href=\"docs/results.html\">Résultats</a>.",
-  links_h="Aussi dans la doc", links=[("Planificateur","docs/planner.html"),("Flotte","docs/fleet.html"),("Accélérateurs","docs/accelerators.html"),("Interconnexion","docs/interconnect.html"),("Exploitation","docs/operations.html"),("Cas d'usage","docs/usecases.html")],
+  links_h="Aussi dans la doc", links=[("Planificateur","docs/planner.html"),("Flotte","docs/fleet.html"),("Accélérateurs","docs/accelerators.html"),("Interconnexion","docs/interconnect.html"),("Exploitation","docs/operations.html"),("Cas d'usage","docs/usecases.html"),("Votre propre PC","docs/home.html")],
   band_h="Démarrez en trois minutes.", band_p="Apache-2.0. Le cœur est ouvert.",
   gh="GitHub", lim="Limitations", measured="Mesuré les 14 et 15 novembre 2026 · MacBook Pro 2017 (i7-7660U, 2 cœurs, 16 Go)"),
 }

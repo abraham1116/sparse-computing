@@ -4,10 +4,11 @@ from scaffold import CFG, E, OUT, REPO, ROOT, alt_url, doc, head, nav, out_block
 import scaffold as S
 import pages_new
 import pages_console
+import pages_home
 import pages_trust
 
 NAV_GROUPS = [
-    ("Démarrer", [("index", "Vue d'ensemble"), ("quickstart", "Démarrage rapide"), ("usecases", "Cas d'usage")]),
+    ("Démarrer", [("index", "Vue d'ensemble"), ("quickstart", "Démarrage rapide"), ("usecases", "Cas d'usage"), ("home", "Votre propre PC")]),
     ("Console", [("console", "Console et comptes"), ("api", "API REST")]),
     ("Moteurs", [("planner", "Planificateur"), ("fleet", "Flotte"), ("compute", "Compute Engine"), ("memory", "Mémoire à étages"), ("runtime", "Runtime Engine"), ("accelerators", "Accélérateurs"), ("interconnect", "Interconnexion"), ("trust", "Confiance et vérification")]),
     ("Exploitation", [("operations", "Exploitation")]),
@@ -228,6 +229,7 @@ print(st.stats())</code></pre>
 <tr><td><code>sparse agent --hub H:P --token-file F [--usd-per-hour X]</code></td><td>Lance un agent de flotte : mesure cette machine, rapporte à un hub, exécute des tâches autorisées</td></tr>
 <tr><td><code>sparse fleet status|advise|submit|result --hub H:P --token-file F</code></td><td>Voir la flotte, obtenir des recommandations avec leurs preuves, soumettre et lire des tâches</td></tr>
 <tr><td><code>sparse serve hub --master-key-file F [--state-file S] [--peer H:P --name N]</code></td><td>Lance le hub de la flotte ; avec un fichier d'état il survit aux redémarrages ; avec un pair il rejoint une paire actif/secours</td></tr>
+<tr><td><code>sparse home [--open]</code></td><td>Une page locale sur cette seule machine : ce qu'elle est, coût d'usage, vitesse mesurée, heures inactives, estimation de location, passeport signé (127.0.0.1 uniquement)</td></tr>
 <tr><td><code>sparse dashboard --hub H:P --token-file F</code></td><td>Tableau de bord en lecture seule sur 127.0.0.1, derrière une clé aléatoire</td></tr>
 <tr><td><code>sparse watch --hub H:P --token-file F [--webhook URL]</code></td><td>Affiche les alertes quand elles apparaissent et disparaissent</td></tr>
 <tr><td><code>sparse token init|issue --master-key-file F [--name N --scopes S --ttl T --max-ops N --max-bytes B]</code></td><td>Crée une clé maître ; délivre un identifiant à portée, durée et quotas limités</td></tr>
@@ -291,6 +293,7 @@ print(st.stats())</code></pre>
     pages_new.fr()
     pages_console.render("fr")
     pages_trust.render("fr")
+    pages_home.render("fr")
 
 
 if __name__ == "__main__":
