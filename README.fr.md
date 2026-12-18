@@ -1,8 +1,8 @@
 # Sparse Computing
 
-**Prouver. Trouver le gaspillage. Aller plus vite. Exécuter partout.**
+**Tirez plus de votre calcul. Sachez ce que vous avez reçu.**
 
-Logiciel libre et gratuit qui apporte une **preuve indépendante et signée** sur les ordinateurs et les GPU, pour ceux qui les louent, les achètent, les vendent, prêtent contre eux ou les font tourner. « Indépendant » veut dire : nous ne vendons ni GPU, ni cloud, ni matériel, donc aucun résultat ne nous rapporte ni ne nous coûte.
+Logiciel libre et gratuit pour ceux qui louent, achètent, vendent, prêtent contre ou font tourner des ordinateurs et des GPU. Il montre ce que vous payez sans l'utiliser, trouve la façon la plus rapide de lancer un travail avec exactement la même réponse, et garde un **dossier signé** que chacun peut vérifier sur ce qu'une machine ou une décision d'IA a vraiment fait. « Indépendant » veut dire : nous ne vendons ni GPU, ni cloud, ni matériel, donc aucun résultat ne nous rapporte ni ne nous coûte.
 
 | Si vous... | Sparse vous donne | Commande |
 |---|---|---|

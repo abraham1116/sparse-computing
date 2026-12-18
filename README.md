@@ -1,8 +1,8 @@
 # Sparse Computing
 
-**Prove. Find waste. Run faster. Run anywhere.**
+**Get more from your compute. Know what you got.**
 
-Free, open-source software that gives **independent, signed proof** about computers and GPUs, for people who rent, buy, sell, lend against or run them. "Independent" means we sell no GPU, no cloud and no hardware, so no result helps or hurts our income.
+Free, open-source software for people who rent, buy, sell, lend against or run computers and GPUs. It shows what you pay for and do not use, finds the fastest way to run a job with exactly the same answer, and keeps a **signed record** anyone can check of what a machine or an AI decision really did. "Independent" means we sell no GPU, no cloud and no hardware, so no result helps or hurts our income.
 
 | If you... | Sparse gives you | Command |
 |---|---|---|

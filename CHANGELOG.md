@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.34.1 (2026-12-18)
+- **New positioning, wording only:** "Get more from your compute. Know what you got." Sparse is described as an independent layer that measures, chooses and keeps a signed record, not only as a verifier. README, site, CLI help and package description updated. No code change to the tools.
+
 ## 0.34.0 (2026-12-18)
 - **`sparse accept`**: acceptance test against limits written down in advance (`duration_s`, `gpu_count`, `serials`, `max_temp_c`, `max_power_w`, `max_uncorrected_ecc`). Known-answer calculations run for that long while each NVIDIA GPU's own readings are sampled; the signed report embeds the spec and its hash. `accept check` refuses a report made against another spec or whose verdict does not follow from its evidence. Fails closed: an unmeasurable limit gives `incomplete`. Exit 0/1/2.
 - **`sparse waste`**: idle hours and their cost from GPU (or CPU) utilisation readings or any JSON-lines export; only observed time is counted.
