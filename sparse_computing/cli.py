@@ -156,6 +156,45 @@ def cmd_home(a):
     return 0
 
 
+def cmd_hosted(a):
+    from pathlib import Path as _P
+    from . import attest, hosted
+    if (a.action == "account" and not a.name) or (a.action == "verify-receipt" and not (a.file and a.notary_pubkey)):
+        print("sparse: account needs a NAME; verify-receipt needs --file and --notary-pubkey", file=sys.stderr)
+        return 2
+    try:
+        if a.action == "verify-receipt":
+            v = hosted.verify_receipt(json.loads(_P(a.file).read_text()), a.notary_pubkey)
+            print(("OK: " if v.ok else "INVALID: ") + v.reason)
+            return 0 if v.ok else 1
+        key = _P(a.notary_key or _P.home() / ".sparse" / "notary.key")
+        if not key.exists():
+            print(f"notary key written to {key} (mode 600). Public key (publish this one): {attest.init_key(key)}")
+        trial = None
+        if a.trial_ends:
+            import calendar
+            trial = calendar.timegm(time.strptime(a.trial_ends, "%Y-%m-%d"))
+        svc = hosted.Hosted(a.db, key, hosted.Pricing.load(a.pricing), trial_ends=trial)
+        if a.action == "account":
+            print(f"account {a.name!r} created. API key (shown once, keep it): {svc.create_account(a.name)}")
+            return 0
+        if a.action == "stats":
+            print(json.dumps(svc.stats(), indent=1))
+            return 0
+        srv = hosted.Server(svc, host=a.host, port=a.port).start()                       # action == "serve"
+    except (hosted.HostedError, attest.AttestError, ValueError, OSError) as e:
+        print(f"sparse: {e}", file=sys.stderr)
+        return 1
+    print(f"hosted layer on http://{a.host}:{srv.port} (notary public key {svc.notary_pubkey}); "
+          + ("reachable from other machines: put TLS in front" if a.host not in ("127.0.0.1", "localhost", "::1") else "this machine only"), flush=True)
+    try:
+        while True:
+            time.sleep(3600)
+    except KeyboardInterrupt:
+        srv.stop()
+    return 0
+
+
 def cmd_watch(a):
     from .fleet.alerts import AlertEngine, post_webhook
     eng, cli = AlertEngine(a.min_severity), None
@@ -899,6 +938,15 @@ def main(argv=None):
     p.add_argument("--port", type=int, default=0)
     p.add_argument("--open", action="store_true", help="open the page in your browser")
     p.set_defaults(fn=cmd_home)
+    p = sub.add_parser("hosted", help="hosted layer: online verifier, key registry, countersigned receipts, usage ledger (127.0.0.1 unless --host says otherwise; takes no payment)")
+    p.add_argument("action", choices=["serve", "account", "stats", "verify-receipt"])
+    p.add_argument("name", nargs="?", help="account name (action account)")
+    p.add_argument("--db", default="hosted.db"); p.add_argument("--notary-key", help="the service's signing key (made on first use)")
+    p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8095)
+    p.add_argument("--pricing", help="JSON file with USD per unit for receipt and archive (default: free)")
+    p.add_argument("--trial-ends", help="YYYY-MM-DD: until then every charge is recorded as free, with what it would have cost")
+    p.add_argument("--file", help="receipt file (action verify-receipt)"); p.add_argument("--notary-pubkey", help="the service's public key (action verify-receipt)")
+    p.set_defaults(fn=cmd_hosted)
     p = sub.add_parser("watch", help="print alerts as they fire and clear; optional webhook")
     p.add_argument("--hub", required=True); p.add_argument("--token-file", required=True)
     p.add_argument("--interval", type=float, default=10.0); p.add_argument("--window", type=float, default=60.0)

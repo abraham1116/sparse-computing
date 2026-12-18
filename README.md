@@ -97,6 +97,17 @@ A local page about one machine, yours: what it is and how busy it is; what it co
 
 It is served on `127.0.0.1` only, behind a random key. Nothing is sent anywhere except that one price lookup. Not tried: Windows, a PC with a separate NVIDIA card (tested on one 2017 MacBook Pro with an integrated Intel GPU, where the price lookup correctly says there is no NVIDIA card to compare). The passport needs a signing key made once with `sparse attest init`.
 
+## Hosted layer: `sparse hosted`
+
+```bash
+sparse hosted account "my lab"     # prints an API key once
+sparse hosted serve --trial-ends 2027-06-30
+```
+
+A small service for the person who does not want to install anything, and for the sender who wants a third party to vouch that a document existed. `POST /v1/verify` checks any signed Sparse document with no account and stores nothing. An account can register a public key with a label, ask for a **receipt** (the service countersigns "this exact document, validly signed by this key, was seen at this time"), optionally archive the body, and read its usage. Anyone can fetch a receipt by report hash and check it offline with `sparse hosted verify-receipt --file receipt.json --notary-pubkey <key>`. If one key signs two different reports that claim the same previous report, the receipt says so.
+
+A receipt does not prove the measurement is true, who owns the key (the label is not checked), or that the machine ran unmodified software; the text is inside every receipt. The service takes no payment: prices come only from a file you pass with `--pricing` (default: free), and until `--trial-ends` each charge is recorded as free next to what it would have cost. It listens on `127.0.0.1` unless you pass `--host`; put TLS in front before exposing it. Tried on one laptop over loopback only: not deployed, no real traffic.
+
 ## Algorithms with a proof of identity
 
 `sparse algos` holds algorithms that each come with a plain **reference**, one or more faster **variants** (numpy, the standard library, compiled Numba), and a check that every variant returns the reference's exact result. A variant that differs by one element is reported and never chosen.
