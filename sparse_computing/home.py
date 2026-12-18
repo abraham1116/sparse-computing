@@ -1,0 +1,321 @@
+"""`sparse home`: a local page about ONE machine, yours.
+
+What the machine is and how busy it is, what it costs to leave on, how fast it really is at one task (measured, same
+answer on every device or the device is not used), whether renting it out would earn more than the electricity, and a
+signed passport you can show a buyer.
+
+Rules, kept on purpose:
+- The page is served on 127.0.0.1 ONLY, behind a random key, and the Host header must be loopback (blocks DNS rebinding).
+- Nothing leaves the machine except one thing you ask for by clicking: the "rent it out" price lookup, which reads
+  Vast.ai's public offer list (nothing about you is sent).
+- A figure is "measured" only when a sensor or a timer produced it. A figure you type stays labelled as yours. No
+  sensor means "not measured", never a guess.
+- Electricity and rent estimates are plain arithmetic on the numbers shown. The rent estimate is an estimate, not a
+  promise: platform fees, downtime and your real tariff change it.
+"""
+from __future__ import annotations
+
+import http.server
+import json
+import re
+import secrets
+import statistics
+import threading
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+HOURS_PER_MONTH = 730.0
+DEFAULT_HOST_SHARE = 0.85          # assumed: the share of the renter's price a host keeps (one unverified source); you can change it
+
+
+# ---------------------------------------------------------------- plain arithmetic (tested without a machine)
+def electricity_month(watts: float | None, hours_per_day: float, usd_per_kwh: float | None) -> dict:
+    """Monthly electricity for a draw you give. watts=None or no tariff gives no cost, never a guess."""
+    if watts is None or watts < 0 or not 0 <= hours_per_day <= 24:
+        return {"kwh": None, "cost": None, "note": "give the draw in watts (a wall meter reads it) and hours per day"}
+    kwh = watts * hours_per_day * (HOURS_PER_MONTH / 24) / 1000
+    cost = None if usd_per_kwh is None or usd_per_kwh < 0 else kwh * usd_per_kwh
+    return {"kwh": kwh, "cost": cost, "note": "your numbers, not measured by Sparse"}
+
+
+def rent_estimate(price_usd_per_hour: float | None, utilization_pct: float, load_watts: float | None, usd_per_kwh: float | None,
+                  host_share: float = DEFAULT_HOST_SHARE) -> dict:
+    """What renting one GPU out could net in a month, on the assumptions given. The price is what a renter pays;
+    the host keeps `host_share` of it. Electricity counts only for the hours it is rented. None when an input is missing."""
+    if price_usd_per_hour is None or not 0 <= utilization_pct <= 100 or not 0 < host_share <= 1:
+        return {"gross": None, "electricity": None, "net": None, "verdict": "not computed: a market price is needed"}
+    hours = HOURS_PER_MONTH * utilization_pct / 100
+    gross = price_usd_per_hour * hours * host_share
+    elec = None if load_watts is None or usd_per_kwh is None else load_watts / 1000 * hours * usd_per_kwh
+    net = None if elec is None else gross - elec
+    if net is None:
+        verdict = "income shown before electricity: give the draw under load and your tariff to see the net"
+    elif net < -1:
+        verdict = "it would cost more in electricity than it brings in"
+    elif net <= 1:
+        verdict = "almost nothing after electricity"
+    else:
+        verdict = "a small positive net on these assumptions; downtime, setup time and fees are not in it"
+    return {"hours_rented": hours, "gross": gross, "electricity": elec, "net": net, "verdict": verdict}
+
+
+def gpu_search_term(name: str) -> str | None:
+    """'NVIDIA GeForce RTX 3090' -> 'RTX 3090'; 'NVIDIA A100' -> 'A100'; None for a name we cannot match to a rentable NVIDIA card."""
+    n = name or ""
+    if not re.search(r"nvidia|geforce|rtx|gtx", n, re.I):
+        return None
+    m = re.search(r"\b((?:RTX|GTX)\s?\d{3,4}(?:\s?(?:Ti|SUPER))?|[AHL]\d{2,3})\b", n, re.I)
+    return re.sub(r"\s+", " ", m.group(1)).upper() if m else None
+
+
+def price_summary(offers, term: str, min_reliability: float = 0.5) -> dict | None:
+    prices = sorted(o.usd_per_hour_per_gpu for o in offers if term.lower() in o.gpu_name.lower().replace("_", " ") and o.reliability >= min_reliability)
+    if not prices:
+        return None
+    return {"term": term, "offers": len(prices), "cheapest": prices[0], "median": statistics.median(prices),
+            "source": "Vast.ai public offers, all-in price per whole GPU, their reliability score >= %.1f" % min_reliability}
+
+
+# ---------------------------------------------------------------- readings (each one fails alone, never the page)
+def machine() -> dict:
+    from .compute import detect_node, limitations, snapshot
+    from .compute.monitor import underused
+    node, snap = detect_node(), snapshot()
+    cpu = next((r for r in node.resources if r.kind.value == "cpu"), None)
+    gpus = [{"name": r.name, "vram": r.attrs.get("vram"), "integrated": bool(r.attrs.get("integrated"))}
+            for r in node.resources if r.kind.value == "gpu"]
+    return {"os": node.os, "arch": node.arch, "cpu": cpu.name if cpu else None, "cores": cpu.capacity if cpu else None,
+            "ram_total": snap.get("ram_total"), "ram_used_percent": snap.get("ram_used_percent"), "cpu_percent": snap.get("cpu_percent"),
+            "gpus": gpus, "idle": underused(snap), "limitations": limitations(node)}
+
+
+def devices() -> list[dict]:
+    from .fabric import discover
+    return [{"id": d.id, "kind": d.kind, "name": d.name, "available": d.available, "note": d.note} for d in discover()]
+
+
+def power() -> dict:
+    from . import energy
+    names = [s.name for s in energy.default_sources()]
+    return {"sources": names, "measured": bool(names),
+            "note": "" if names else "No power sensor on this machine (no NVIDIA GPU power reading, no Intel RAPL): draw is NOT MEASURED. A wall meter gives the real number; type it in below."}
+
+
+def speed_test(kernel: str = "mandelbrot", n: int = 512) -> dict:
+    """Time one kernel on CPU, GPU and both; a device whose answer differs from the CPU's is reported and not chosen."""
+    from .fabric.auto import Accelerator
+    from .kernel.library import LIBRARY
+    if kernel not in LIBRARY:
+        raise ValueError(f"unknown kernel {kernel}")
+    params = {"iters": 200} if kernel == "mandelbrot" else {}
+    with Accelerator(LIBRARY[kernel], n, params, recalibrate=True) as acc:
+        r = acc.report
+    return {"kernel": kernel, "n": n, "choice": r["choice"], "ways": r["ways"], "elements": r["of"], "cpu_backend": r["cpu_backend"]}
+
+
+def market(gpu_name: str) -> dict:
+    from .market import MarketError, fetch_offers
+    term = gpu_search_term(gpu_name)
+    if term is None:
+        return {"status": "no_nvidia", "note": "No NVIDIA GeForce GPU here, so there is no Vast.ai price to compare with."}
+    try:
+        s = price_summary(fetch_offers(), term)
+    except MarketError as e:
+        return {"status": "error", "note": str(e)}
+    return {"status": "ok", **s} if s else {"status": "none", "term": term, "note": f"No reliable Vast.ai offer for {term} right now."}
+
+
+def passport(key_path: Path | None = None) -> dict:
+    from . import attest, passport as pp
+    try:
+        priv = attest.load_key(key_path or attest.DEFAULT_KEY)
+    except (attest.AttestError, OSError) as e:
+        return {"status": "no_key", "note": f"{e}"}
+    report = pp.build(n=64, k=128, repeats=1)
+    signed = attest.sign(report, priv)
+    return {"status": "ok", "verdict": report["verdict"], "reasons": report["reasons"], "gpus": report["gpus"],
+            "pubkey": signed["pubkey"], "sha": signed["report_sha256"], "signed": signed}
+
+
+# ---------------------------------------------------------------- the page
+PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sparse · My PC</title><style>
+:root{--paper:#f6f4ec;--ink:#12233f;--mute:#4f5f7a;--mark:#ffd84a;--ok:#2f8f3a;--bad:#c0392b;--warn:#b7791f;--grid:#12233f14;
+--serif:"Instrument Serif",Georgia,serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--paper:#0e1a30;--ink:#f6f4ec;--mute:#9fb0cc;--grid:#f6f4ec14;--ok:#b8f171;--bad:#ff8a7a;--warn:#ffd84a}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 var(--mono);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+header{padding:18px 24px;border-bottom:1px solid var(--ink);background:var(--paper)}
+h1{font:400 34px var(--serif);margin:0}h2{font:400 24px var(--serif);margin:0 0 6px}
+main{max-width:1000px;margin:0 auto;padding:16px 24px;display:grid;gap:16px}
+section{background:var(--paper);border:1px solid var(--ink);padding:14px 16px}
+.mute{color:var(--mute)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.kpis{display:flex;gap:28px;flex-wrap:wrap}.kpis b{font:400 28px var(--serif);display:block}
+table{border-collapse:collapse}td,th{text-align:left;padding:3px 14px 3px 0}th{color:var(--mute);font-weight:400}
+button{font:inherit;background:var(--mark);color:#12233f;border:1px solid var(--ink);padding:6px 12px;cursor:pointer}button:disabled{opacity:.5}
+input{font:inherit;width:90px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:3px 6px}
+label{margin-right:14px;display:inline-block}.out{margin-top:8px}.tag{padding:1px 6px;border:1px solid currentColor}
+</style></head><body>
+<header><h1>My PC</h1><span class="mute">Local page. Served on 127.0.0.1 only. Nothing leaves this machine unless you click "look up the market price".</span></header>
+<main>
+<section><h2>What it is</h2><div class="kpis" id="kpis">reading…</div><p id="gpus"></p><p id="idle" class="mute"></p></section>
+<section><h2>What it costs to leave on</h2>
+<p class="mute" id="powernote"></p>
+<label>draw at idle, watts <input id="w" type="number" min="0" placeholder="e.g. 60"></label>
+<label>hours on per day <input id="h" type="number" min="0" max="24" value="24"></label>
+<label>your tariff, per kWh <input id="t" type="number" min="0" step="0.01" placeholder="e.g. 0.20"></label>
+<div class="out" id="cost">type your numbers: they stay in this browser.</div></section>
+<section><h2>How fast it really is (measured)</h2>
+<p class="mute">Same calculation on the CPU, the GPU and both. A device whose answer differs from the CPU's is not used.</p>
+<button id="speed">Run the speed test</button><div class="out" id="speedout"></div></section>
+<section><h2>Is it worth renting out?</h2>
+<p class="mute">Looks up the public Vast.ai offer list for your GPU (nothing about you is sent). The result is an estimate, not a promise.</p>
+<label>draw under load, watts <input id="lw" type="number" min="0" placeholder="e.g. 300"></label>
+<label>share of the time rented, % <input id="u" type="number" min="0" max="100" value="30"></label>
+<label>share of the price you keep, % <input id="hs" type="number" min="1" max="100" value="85"></label>
+<button id="mk">Look up the market price</button><div class="out" id="mkout"></div></section>
+<section><h2>Prove its state</h2>
+<p class="mute">A signed passport: your GPUs, tests with a known answer, a verdict. Show it to a buyer; they check it with <code>sparse passport verify</code>.</p>
+<button id="pp">Make my passport</button><div class="out" id="ppout"></div></section>
+</main>
+<script>
+const key=new URLSearchParams(location.search).get("key")||"";
+const esc=s=>String(s??"-").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id), num=id=>{const v=$(id).value;return v===""?null:Number(v)};
+const api=(p,o)=>fetch("api/"+p+(p.includes("?")?"&":"?")+"key="+encodeURIComponent(key),Object.assign({cache:"no-store"},o||{})).then(r=>r.json());
+const money=v=>v==null?"-":v.toFixed(2);
+for(const id of ["w","h","t","lw","u","hs"]){const v=localStorage.getItem("sparse_"+id);if(v!==null)$(id).value=v}
+async function load(){
+ const m=await api("machine");
+ if(m.error){$("kpis").textContent="could not read the machine: "+m.error;return}
+ const gb=m.ram_total?(m.ram_total/2**30).toFixed(0)+" GiB":"-";
+ $("kpis").innerHTML=[["cpu",m.cpu||"-"],["cores",m.cores??"-"],["RAM",gb],["CPU busy",m.cpu_percent==null?"-":m.cpu_percent+"%"],["RAM used",m.ram_used_percent==null?"-":m.ram_used_percent+"%"],["system",esc(m.os)+" · "+esc(m.arch)]].map(([k,v])=>`<div><b>${esc(v)}</b>${k}</div>`).join("");
+ $("gpus").innerHTML=m.gpus.length?m.gpus.map(g=>`GPU: ${esc(g.name)}${g.vram?" · "+esc(g.vram):""}${g.integrated?" · integrated":""}`).join("<br>"):"no GPU found";
+ $("idle").textContent=(m.idle||[]).join(" · ");
+ const p=await api("power");$("powernote").textContent=p.measured?("Power sensors found: "+p.sources.join(", ")+". Sparse measures a command's draw with `sparse energy`."):p.note;
+ window.GPU0=(m.gpus.find(g=>!g.integrated)||m.gpus[0]||{}).name||"";
+}
+async function cost(){
+ for(const id of ["w","h","t","lw","u","hs"])localStorage.setItem("sparse_"+id,$(id).value);
+ const c=await api(`cost?w=${num("w")??""}&h=${num("h")??24}&t=${num("t")??""}`);
+ $("cost").innerHTML=c.kwh==null?esc(c.note):`${c.kwh.toFixed(1)} kWh per month`+(c.cost==null?" (add your tariff for the cost)":` · about <b>${money(c.cost)}</b> per month`)+` <span class="mute">(${esc(c.note)})</span>`;
+}
+for(const id of ["w","h","t"])$(id).addEventListener("input",cost);
+$("speed").onclick=async()=>{const b=$("speed");b.disabled=true;$("speedout").textContent="measuring…";
+ const r=await api("speed",{method:"POST"});b.disabled=false;
+ if(r.error){$("speedout").innerHTML=`<span class="bad">${esc(r.error)}</span>`;return}
+ const names={cpu:"CPU ("+r.cpu_backend+")",gpu:"GPU",both:"CPU + GPU"};
+ $("speedout").innerHTML="<table><tr><th>way</th><th>time</th><th>answer</th></tr>"+Object.entries(r.ways).map(([k,v])=>v.seconds==null?`<tr><td>${names[k]}</td><td colspan=2 class="warn">did not run: ${esc(v.error)}</td></tr>`:`<tr><td>${names[k]}</td><td>${v.seconds.toFixed(4)} s</td><td class="${v.different?"bad":"ok"}">${v.different?v.different+" of "+r.elements+" differ: not used":"identical to the CPU"}</td></tr>`).join("")+`</table><p>chosen for this task: <b>${esc(names[r.choice])}</b>. One kernel (${esc(r.kernel)}, ${r.n}x${r.n}), one machine, one moment: not a general benchmark.</p>`};
+$("mk").onclick=async()=>{cost();const b=$("mk");b.disabled=true;$("mkout").textContent="asking Vast.ai's public list…";
+ const r=await api("market?gpu="+encodeURIComponent(window.GPU0||""),{method:"POST"});b.disabled=false;
+ if(r.status!=="ok"){$("mkout").innerHTML=`<span class="warn">${esc(r.note||r.error)}</span>`;return}
+ const e=await api(`rent?price=${r.median}&u=${num("u")??30}&w=${num("lw")??""}&t=${num("t")??""}&s=${(num("hs")??85)/100}`);
+ $("mkout").innerHTML=`${esc(r.term)}: ${r.offers} offers, cheapest ${money(r.cheapest)} $/h, median ${money(r.median)} $/h <span class="mute">(${esc(r.source)})</span><br>`+
+  `At the median price, rented ${num("u")??30}% of the time and keeping ${num("hs")??85}% of it: income about <b>${money(e.gross)}</b> $/month`+(e.electricity==null?"":`, electricity about ${money(e.electricity)}, net about <b>${money(e.net)}</b>`)+`.<br><b>${esc(e.verdict)}.</b>`};
+$("pp").onclick=async()=>{const b=$("pp");b.disabled=true;$("ppout").textContent="running the tests…";
+ const r=await api("passport",{method:"POST"});b.disabled=false;
+ if(r.status!=="ok"){$("ppout").innerHTML=`<span class="warn">${esc(r.note||r.error)}</span>`;return}
+ const url=URL.createObjectURL(new Blob([JSON.stringify(r.signed,null,1)],{type:"application/json"}));
+ $("ppout").innerHTML=`verdict: <b class="${r.verdict=="pass"?"ok":"warn"}">${esc(r.verdict.toUpperCase())}</b><br>${r.reasons.map(x=>"· "+esc(x)).join("<br>")}<br>signed by public key ${esc(r.pubkey.slice(0,16))}… · passport ${esc(r.sha.slice(0,16))}…<br><a href="${url}" download="passport.json">download passport.json</a>`};
+load();cost();
+</script></body></html>"""
+
+
+class Home:
+    """`Home(port=0).start()`; `.url` carries the key. Loopback only, by construction."""
+
+    def __init__(self, port: int = 0, key_path: Path | None = None):
+        self.key = secrets.token_urlsafe(16)
+        self.key_path = key_path
+        self._lock = threading.Lock()                      # one heavy action at a time
+        me = self
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def _send(self, code, body, ctype="application/json"):
+                data = body if isinstance(body, bytes) else json.dumps(body, default=str).encode()
+                self.send_response(code)
+                self.send_header("Content-Type", ctype + ("; charset=utf-8" if ctype.startswith("text") else ""))
+                self.send_header("Cache-Control", "no-store"); self.send_header("X-Frame-Options", "DENY")
+                self.send_header("Referrer-Policy", "no-referrer")
+                self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' blob:")
+                self.end_headers(); self.wfile.write(data)
+
+            def _gate(self):
+                host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
+                if host not in ("127.0.0.1", "localhost", "::1"):
+                    self._send(403, b"bad host", "text/plain"); return None
+                origin = self.headers.get("Origin")
+                if origin and urlparse(origin).hostname not in ("127.0.0.1", "localhost", "::1"):
+                    self._send(403, b"bad origin", "text/plain"); return None
+                u = urlparse(self.path)
+                q = parse_qs(u.query)
+                if not secrets.compare_digest((q.get("key") or [""])[0], me.key):
+                    self._send(403, b"missing or wrong key", "text/plain"); return None
+                return u.path, q
+
+            def _num(self, q, name):
+                v = (q.get(name) or [""])[0]
+                try:
+                    return float(v) if v != "" else None
+                except ValueError:
+                    return None
+
+            def do_GET(self):
+                g = self._gate()
+                if not g:
+                    return
+                path, q = g
+                if path in ("/", "/index.html"):
+                    return self._send(200, PAGE.encode(), "text/html")
+                try:
+                    if path == "/api/machine":
+                        return self._send(200, {**machine(), "devices": devices()})
+                    if path == "/api/power":
+                        return self._send(200, power())
+                    if path == "/api/cost":
+                        return self._send(200, electricity_month(self._num(q, "w"), self._num(q, "h") if self._num(q, "h") is not None else 24.0, self._num(q, "t")))
+                    if path == "/api/rent":
+                        return self._send(200, rent_estimate(self._num(q, "price"), self._num(q, "u") if self._num(q, "u") is not None else 30.0,
+                                                             self._num(q, "w"), self._num(q, "t"), self._num(q, "s") or DEFAULT_HOST_SHARE))
+                except Exception as e:
+                    return self._send(200, {"error": f"{type(e).__name__}: {e}"})
+                self._send(404, b"not found", "text/plain")
+
+            def do_POST(self):
+                g = self._gate()
+                if not g:
+                    return
+                path, q = g
+                if not me._lock.acquire(blocking=False):
+                    return self._send(200, {"error": "another action is running, wait for it"})
+                try:
+                    if path == "/api/speed":
+                        return self._send(200, speed_test())
+                    if path == "/api/market":
+                        return self._send(200, market((q.get("gpu") or [""])[0]))
+                    if path == "/api/passport":
+                        return self._send(200, passport(me.key_path))
+                    self._send(404, b"not found", "text/plain")
+                except Exception as e:
+                    self._send(200, {"error": f"{type(e).__name__}: {e}"})
+                finally:
+                    me._lock.release()
+
+            do_PUT = do_DELETE = lambda self: self._send(405, b"method not allowed", "text/plain")
+
+        self._http = http.server.ThreadingHTTPServer(("127.0.0.1", port), H)     # loopback only, by construction
+        self.port = self._http.server_address[1]
+
+    @property
+    def url(self) -> str:
+        return f"http://127.0.0.1:{self.port}/?key={self.key}"
+
+    def start(self) -> "Home":
+        threading.Thread(target=self._http.serve_forever, daemon=True).start()
+        return self
+
+    def stop(self) -> None:
+        self._http.shutdown(); self._http.server_close()

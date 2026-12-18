@@ -141,6 +141,21 @@ def cmd_dashboard(a):
     return 0
 
 
+def cmd_home(a):
+    from .home import Home
+    h = Home(port=a.port).start()
+    print(f"My PC (this machine only, behind a random key, nothing leaves it unless you click the price lookup): {h.url}", flush=True)
+    if a.open:
+        import webbrowser
+        webbrowser.open(h.url)
+    try:
+        while True:
+            time.sleep(3600)
+    except KeyboardInterrupt:
+        h.stop()
+    return 0
+
+
 def cmd_watch(a):
     from .fleet.alerts import AlertEngine, post_webhook
     eng, cli = AlertEngine(a.min_severity), None
@@ -880,6 +895,10 @@ def main(argv=None):
     p.add_argument("--min-severity", default="high", choices=["low", "medium", "high"])
     p.add_argument("--webhook", help="POST each alert event (JSON) to this http(s) URL: this sends fleet data off the machine")
     p.set_defaults(fn=cmd_dashboard)
+    p = sub.add_parser("home", help="a local page about YOUR machine: what it is, what it costs to leave on, its measured speed, whether renting it out pays, a signed passport (127.0.0.1 only)")
+    p.add_argument("--port", type=int, default=0)
+    p.add_argument("--open", action="store_true", help="open the page in your browser")
+    p.set_defaults(fn=cmd_home)
     p = sub.add_parser("watch", help="print alerts as they fire and clear; optional webhook")
     p.add_argument("--hub", required=True); p.add_argument("--token-file", required=True)
     p.add_argument("--interval", type=float, default=10.0); p.add_argument("--window", type=float, default=60.0)

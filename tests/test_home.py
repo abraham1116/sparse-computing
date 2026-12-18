@@ -1,0 +1,126 @@
+"""`sparse home`: the arithmetic, the matching, and the local server's gates. No network, no real GPU."""
+import http.client
+import json
+
+import pytest
+
+from sparse_computing import home
+from sparse_computing.market import Offer
+
+
+def get(port, path, host=None, method="GET", headers=None):
+    c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+    c.putrequest(method, path, skip_host=host is not None)
+    if host is not None:
+        c.putheader("Host", host)
+    for k, v in (headers or {}).items():
+        c.putheader(k, v)
+    c.endheaders()
+    r = c.getresponse()
+    return r.status, r.read()
+
+
+@pytest.fixture
+def server():
+    h = home.Home().start()
+    yield h
+    h.stop()
+
+
+def test_electricity_is_plain_arithmetic_and_never_a_guess():
+    r = home.electricity_month(60, 24, 0.20)
+    assert r["kwh"] == pytest.approx(43.8) and r["cost"] == pytest.approx(8.76)
+    assert home.electricity_month(None, 24, 0.2)["cost"] is None          # no draw given: no cost
+    assert home.electricity_month(60, 24, None)["cost"] is None           # no tariff: kWh only
+    assert home.electricity_month(60, 30, 0.2)["kwh"] is None             # impossible hours
+
+
+def test_rent_estimate_says_almost_nothing_when_that_is_the_truth():
+    r = home.rent_estimate(0.12, 30, 300, 0.40)                           # cheap card, dear electricity
+    assert r["net"] < -1 and "more in electricity" in r["verdict"]
+    r = home.rent_estimate(0.12, 30, 300, 0.30)
+    assert 0 < r["net"] <= 5                                              # a few dollars a month at best
+    assert home.rent_estimate(None, 30, 300, 0.3)["net"] is None
+    assert home.rent_estimate(0.5, 30, None, None)["net"] is None         # income shown, net not invented
+    assert home.rent_estimate(0.5, 30, None, None)["gross"] == pytest.approx(0.5 * 730 * 0.3 * 0.85)
+
+
+def test_gpu_name_matching():
+    assert home.gpu_search_term("NVIDIA GeForce RTX 3090") == "RTX 3090"
+    assert home.gpu_search_term("NVIDIA GeForce RTX 4070 Ti") == "RTX 4070 TI"
+    assert home.gpu_search_term("NVIDIA A100-SXM4-80GB") == "A100"
+    assert home.gpu_search_term("Intel Iris Plus Graphics 640") is None
+    assert home.gpu_search_term("Apple M2 Pro") is None
+
+
+def test_price_summary_uses_reliable_whole_gpu_prices_only():
+    offers = [Offer("RTX 3090", 1, 1.0, 0.30, 0.9, "x"), Offer("RTX 3090", 2, 1.0, 0.80, 0.9, "x"),
+              Offer("RTX 3090", 1, 1.0, 0.05, 0.1, "x"),                    # unreliable host: left out
+              Offer("RTX 4090", 1, 1.0, 0.60, 0.9, "x")]
+    s = home.price_summary(offers, "RTX 3090")
+    assert s["offers"] == 2 and s["cheapest"] == pytest.approx(0.30) and s["median"] == pytest.approx(0.55)
+    assert home.price_summary(offers, "RTX 5090") is None
+
+
+def test_server_binds_loopback_only_and_needs_the_key(server):
+    assert server._http.server_address[0] == "127.0.0.1"
+    assert get(server.port, "/")[0] == 403
+    assert get(server.port, "/?key=wrong")[0] == 403
+    st, body = get(server.port, f"/?key={server.key}")
+    assert st == 200 and b"My PC" in body
+
+
+def test_server_refuses_foreign_host_origin_and_unsafe_methods(server):
+    k = server.key
+    assert get(server.port, f"/?key={k}", host="evil.example")[0] == 403           # DNS rebinding
+    assert get(server.port, f"/api/power?key={k}", headers={"Origin": "http://evil.example"})[0] == 403
+    assert get(server.port, f"/api/speed?key={k}", method="POST", headers={"Origin": "http://evil.example", "Content-Length": "0"})[0] == 403
+    assert get(server.port, f"/?key={k}", method="DELETE")[0] == 405
+
+
+def test_api_cost_and_rent_and_machine(server):
+    k = server.key
+    st, body = get(server.port, f"/api/cost?key={k}&w=60&h=24&t=0.2")
+    assert st == 200 and json.loads(body)["cost"] == pytest.approx(8.76)
+    st, body = get(server.port, f"/api/rent?key={k}&price=0.5&u=50&w=300&t=0.1&s=0.85")
+    r = json.loads(body)
+    assert st == 200 and r["gross"] == pytest.approx(0.5 * 730 * 0.5 * 0.85) and r["net"] is not None
+    st, body = get(server.port, f"/api/machine?key={k}")
+    m = json.loads(body)
+    assert st == 200 and "cores" in m and "gpus" in m and "hostname" not in json.dumps(m).lower()   # no host name leaves the reading
+
+
+def test_actions_are_post_only_and_one_at_a_time(server, monkeypatch):
+    k = server.key
+    monkeypatch.setattr(home, "speed_test", lambda: {"kernel": "x", "n": 1, "choice": "cpu", "ways": {}, "elements": 1, "cpu_backend": "vector"})
+    assert get(server.port, f"/api/speed?key={k}")[0] == 404                      # GET does not run it
+    st, body = get(server.port, f"/api/speed?key={k}", method="POST", headers={"Content-Length": "0"})
+    assert st == 200 and json.loads(body)["choice"] == "cpu"
+    server._lock.acquire()
+    try:
+        st, body = get(server.port, f"/api/speed?key={k}", method="POST", headers={"Content-Length": "0"})
+        assert "another action" in json.loads(body)["error"]
+    finally:
+        server._lock.release()
+
+
+def test_market_without_nvidia_is_honest_and_makes_no_request(monkeypatch):
+    def boom():
+        raise AssertionError("must not ask the network when there is no NVIDIA GPU")
+    monkeypatch.setattr("sparse_computing.market.fetch_offers", boom)
+    r = home.market("Intel Iris Plus Graphics 640")
+    assert r["status"] == "no_nvidia"
+
+
+def test_passport_without_a_key_says_how_to_make_one(tmp_path):
+    r = home.passport(tmp_path / "missing.key")
+    assert r["status"] == "no_key" and "sparse attest init" in r["note"]
+
+
+def test_passport_with_a_key_is_signed_and_verifies(tmp_path):
+    from sparse_computing import attest
+    key = tmp_path / "k"
+    attest.init_key(key)
+    r = home.passport(key)
+    assert r["status"] == "ok" and r["verdict"] in ("pass", "incomplete", "fail")
+    assert attest.verify(r["signed"], r["pubkey"]).ok

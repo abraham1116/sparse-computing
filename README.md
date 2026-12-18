@@ -87,6 +87,16 @@ sparse accelerate my_kernels.py:score --n 4096 --params '{"signals":64}'      # 
 
 Measured on one 2017 MacBook Pro (2 cores, integrated Intel GPU): the vectorised CPU was 4x to 8x faster than the previous CPU back end with identical output. Sharing one calculation between CPU and GPU gained 1.6x on one kernel, 1.2x on another and was slower than the GPU alone on the third (`benchmarks/results/coexec.json`), so `accelerate` only shares when it measured a gain. Not measured: a PC with a separate graphics card, NVIDIA, AMD, Linux. It does not speed up programs you did not write as kernels. Float `sin`/`exp` differ slightly between CPU and GPU, so such kernels stay on the CPU unless you pass `--allow-rounding`.
 
+## Your own PC: `sparse home`
+
+```bash
+sparse home --open
+```
+
+A local page about one machine, yours: what it is and how busy it is; what it costs to leave on (you type the draw in watts and your tariff, because most PCs have no power sensor, and it says "not measured" when that is the case); how fast it really is at one task on the CPU, the GPU and both, with any device whose answer differs from the CPU's left out; whether renting your GPU out would earn more than the electricity (it reads Vast.ai's public offer list when you click, nothing about you is sent, and it says "almost nothing" when that is the answer); and a signed passport you can show a buyer.
+
+It is served on `127.0.0.1` only, behind a random key. Nothing is sent anywhere except that one price lookup. Not tried: Windows, a PC with a separate NVIDIA card (tested on one 2017 MacBook Pro with an integrated Intel GPU, where the price lookup correctly says there is no NVIDIA card to compare). The passport needs a signing key made once with `sparse attest init`.
+
 ## Algorithms with a proof of identity
 
 `sparse algos` holds algorithms that each come with a plain **reference**, one or more faster **variants** (numpy, the standard library, compiled Numba), and a check that every variant returns the reference's exact result. A variant that differs by one element is reported and never chosen.

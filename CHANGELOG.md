@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **`sparse home`**: a local page about one machine (127.0.0.1 only, random key, loopback Host and Origin checks): hardware and load, electricity cost from the draw and tariff you type (no sensor means "not measured"), a measured CPU/GPU/both speed test that leaves out any device whose answer differs from the CPU's, a rent-it-out estimate from Vast.ai's public offer list (only when you click; says "almost nothing" or "costs more in electricity" when that is the answer), and a signed passport. `sparse_computing.home`, `tests/test_home.py` (11 tests). Not run on Windows or with an NVIDIA card.
+
 ## 0.34.1 (2026-12-18)
 - **New positioning, wording only:** "Get more from your compute. Know what you got." Sparse is described as an independent layer that measures, chooses and keeps a signed record, not only as a verifier. README, site, CLI help and package description updated. No code change to the tools.
 
