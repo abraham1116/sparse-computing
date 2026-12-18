@@ -182,3 +182,34 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
   .band .wrap{grid-template-columns:1fr}
   .lp-hero{padding-top:56px}
 }
+
+/* landing v3 : signed report in the hero, doors, honesty band */
+.lp-hero{padding-bottom:0}
+.lp-hero .hero2{display:grid;grid-template-columns:1.02fr .98fr;gap:52px;align-items:center}
+.lp-hero .hero2 .install{min-width:0;margin:0 0 22px}
+.lp-hero .hero2 h1{max-width:none}
+.rc{background:#fff;border:1.5px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.rc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ink);font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.rc .tag{font:500 11px var(--mono);letter-spacing:.06em;padding:3px 8px;border:1px solid var(--ink);background:var(--mark);white-space:nowrap}
+.rc-verdict{display:flex;align-items:center;gap:14px;padding:18px 16px;border-bottom:1px solid var(--ink)}
+.rc .stamp{font:500 13px var(--mono);letter-spacing:.08em;padding:6px 12px;border:1.5px solid #b7791f;color:#b7791f;background:#fdf0cf;transform:rotate(-2deg);white-space:nowrap}
+.rc-verdict h3{font-size:28px;line-height:1.05}
+.rc-row{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:9px 16px;font:400 13px var(--mono);border-bottom:1px dashed #12233f33}
+.rc-row:last-child{border-bottom:0}
+.chip{font:500 11px var(--mono);padding:3px 9px;border-radius:99px;letter-spacing:.04em;white-space:nowrap}
+.chip.p{background:#dff3e4;color:#2f8f4e}.chip.w{background:#fdf0cf;color:#b7791f}.chip.f{background:#f9dcd8;color:#b3342b}
+.heat{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;padding:14px 16px;border-top:1px solid var(--ink)}
+.heat i{aspect-ratio:1;background:#12233f14;display:block}.heat i.a{background:#2f8f4e55}.heat i.b{background:#2f8f4e}.heat i.c{background:var(--mark)}
+.rc-sig{padding:12px 16px;border-top:1px solid var(--ink);font:400 11.5px/1.6 var(--mono);color:var(--mute);word-break:break-all}.rc-sig b{color:var(--ink)}
+.rc-rule{padding:12px 16px;border-top:1px solid var(--ink);font:400 12px var(--mono)}
+.rc-note{font:400 11.5px var(--mono);color:var(--mute);margin:12px 4px 0}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--ink)}
+.door{padding:28px;border-right:1px solid var(--ink);background:var(--paper)}.door:last-child{border-right:0}
+.door .n{font:400 12px var(--mono);color:var(--mute);letter-spacing:.14em}
+.door h3{font-size:34px;line-height:1.05;margin:12px 0}.door p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.door code{font:500 12px var(--mono);background:var(--ink);color:var(--paper);padding:4px 8px;display:inline-block;margin:2px 4px 2px 0}
+.door .second{font:400 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--ink);padding:2px 7px;margin-left:8px;vertical-align:middle}
+.honest{background:var(--ink);color:var(--paper)}.honest h2{color:var(--paper)}.honest .lead{color:var(--code-dim)}.honest .eyebrow{color:var(--code-dim)}
+.limits{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;font:400 13.5px/1.6 var(--mono)}
+.limits div{border-top:1px solid var(--code-dim);padding-top:14px}.limits b{color:var(--mark);font-weight:500}
+@media(max-width:900px){.lp-hero .hero2,.doors,.limits{grid-template-columns:1fr}.door{border-right:0;border-bottom:1px solid var(--ink)}.rc-verdict{flex-wrap:wrap}}

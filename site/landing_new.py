@@ -46,6 +46,18 @@ T = {
   h1a="Get more from your compute.", h1b="Know what you got.",
   sub="Sparse Computing is free, open-source software for people who rent, buy, sell, lend against or run computers and GPUs. It shows which hours you paid for and did not use, finds the fastest way to run a job with exactly the same answer, tests a GPU against limits agreed in advance, and keeps a signed record anyone can check. 'Independent' means we sell no GPU, no cloud and no hardware. Early stage: tested on one 2017 laptop, no customers yet.",
   start="Get started", docs="Read the docs", frame="Fleet dashboard · live view of a 4-node fleet",
+  card_title="Acceptance report · sparse-acceptance/1", card_tag="EXAMPLE, MADE UP", card_stamp="INCOMPLETE", card_verdict="2 of 3 limits met, 1 not measurable",
+  card_rows=[("duration ≥ 3600 s","3600 s","p","PASS"),("gpu_count = 1","1 found","p","PASS"),("max_temp ≤ 85 °C","no sensor","w","NOT MEASURED"),("uncorrected ECC = 0","0 errors","p","PASS")],
+  card_sig="<b>spec</b> sha256 9c1e…a47f · <b>signed</b> Ed25519 · <b>key</b> caf2…564b", card_rule="An incomplete result never counts as a pass.",
+  card_note="Illustration with invented values. An online verifier is planned, not built yet.",
+  door_eye="Where to start", door_h="Three ways in, one record behind them.", door_lead="Pick the problem you have today. Each one ends in the same signed, checkable record.",
+  doors=[("01","Show how an AI decision was made","Anyone re-runs the same input through the same model and compares the output. For credit, insurance, health and other regulated decisions.",["sparse replay"],""),
+         ("02","Pay less, get the same answer","Idle GPU hours, a cost range before a job, a bill checked against the jobs you ran, and the fastest way to run it.",["sparse waste","sparse budget","sparse accelerate"],""),
+         ("03","Check a GPU before you pay for it","Limits agreed in advance, a test, a signed result a script or an escrow can act on. For rent, resale and loans.",["sparse accept"],"next")],
+  not_eye="What we have not shown", not_h="We say it before you ask.", not_lead="Trust starts with the limits. These are the open ones today.",
+  nots=[("No real NVIDIA GPU yet.","The NVIDIA readings were written from the documentation and never met the hardware."),
+        ("No customer yet.","Everything was built and measured on one 2017 laptop."),
+        ("A match is not a verdict.","A replay that matches shows reproduction, not that the model is right or fair.")],
   eyeproof="Measured", proof_h="Numbers from the repository, not slides.",
   proof_lead="Each figure comes from a test or benchmark you can run yourself with <code>pytest</code> and <code>sparse bench all</code>.",
   stats=[("12 / 12","unseen cases where the planner picked the truly fastest option, each one run for real"),
@@ -103,6 +115,18 @@ T = {
   h1a="Tirez plus de votre calcul.", h1b="Sachez ce que vous avez reçu.",
   sub="Sparse Computing est un logiciel libre et gratuit pour ceux qui louent, achètent, vendent, prêtent contre ou font tourner des ordinateurs et des GPU. Il montre quelles heures vous avez payées sans les utiliser, trouve la façon la plus rapide de lancer un travail avec exactement la même réponse, teste un GPU contre des limites convenues à l'avance, et garde un dossier signé que chacun peut vérifier. « Indépendant » veut dire que nous ne vendons ni GPU, ni cloud, ni matériel. Stade précoce : testé sur un seul portable de 2017, sans client pour l'instant.",
   start="Commencer", docs="Lire la documentation", frame="Tableau de bord · vue en direct d'une flotte de 4 nœuds",
+  card_title="Rapport d'acceptation · sparse-acceptance/1", card_tag="EXEMPLE, VALEURS INVENTÉES", card_stamp="INCOMPLET", card_verdict="2 limites sur 3 respectées, 1 non mesurable",
+  card_rows=[("duration ≥ 3600 s","3600 s","p","RÉUSSI"),("gpu_count = 1","1 trouvé","p","RÉUSSI"),("max_temp ≤ 85 °C","pas de capteur","w","NON MESURÉ"),("uncorrected ECC = 0","0 erreur","p","RÉUSSI")],
+  card_sig="<b>spec</b> sha256 9c1e…a47f · <b>signé</b> Ed25519 · <b>clé</b> caf2…564b", card_rule="Un résultat incomplet ne compte jamais comme réussi.",
+  card_note="Illustration avec des valeurs inventées. Un vérificateur en ligne est prévu, pas encore construit.",
+  door_eye="Par où commencer", door_h="Trois entrées, un seul dossier derrière.", door_lead="Choisissez le problème que vous avez aujourd'hui. Chacun finit dans le même dossier signé et vérifiable.",
+  doors=[("01","Montrer comment une décision d'IA a été prise","N'importe qui repasse la même entrée dans le même modèle et compare la sortie. Pour le crédit, l'assurance, la santé et les autres décisions réglementées.",["sparse replay"],""),
+         ("02","Payer moins, obtenir la même réponse","Heures de GPU inutilisées, une fourchette de coût avant un travail, une facture comparée aux travaux lancés, et la façon la plus rapide de le lancer.",["sparse waste","sparse budget","sparse accelerate"],""),
+         ("03","Contrôler un GPU avant de le payer","Des limites convenues à l'avance, un test, un résultat signé sur lequel un script ou un séquestre peut agir. Pour la location, la revente et les prêts.",["sparse accept"],"ensuite")],
+  not_eye="Ce que nous n'avons pas montré", not_h="Nous le disons avant que vous ne demandiez.", not_lead="La confiance commence par les limites. Voici celles qui restent ouvertes aujourd'hui.",
+  nots=[("Pas encore de vrai GPU NVIDIA.","Les lectures NVIDIA ont été écrites d'après la documentation et n'ont jamais rencontré le matériel."),
+        ("Pas encore de client.","Tout a été construit et mesuré sur un seul portable de 2017."),
+        ("Une correspondance n'est pas un verdict.","Un rejeu qui correspond montre une reproduction, pas que le modèle est juste ou équitable.")],
   eyeproof="Mesuré", proof_h="Des chiffres du dépôt, pas des diapositives.",
   proof_lead="Chaque chiffre vient d'un test ou d'un benchmark que vous pouvez lancer vous-même avec <code>pytest</code> et <code>sparse bench all</code>.",
   stats=[("12 / 12","cas inédits où le planificateur a choisi l'option vraiment la plus rapide, chacune exécutée pour de vrai"),
@@ -171,17 +195,27 @@ def render(lang: str, ctx: dict, version: str) -> str:
     console = os.environ.get("CONSOLE_URL")
     start_href = (console.rstrip("/") + "/#/signup") if console else "docs/quickstart.html"          # no console deployed: the quickstart is the way in
     p = [head(t["title"], t["desc"], "", alt), "<body>" + nav("", "home", alt), "<main>"]
-    p.append(f'''<div class="lp-hero grid-bg"><div class="wrap">
+    heat = "".join('<i class="%s"></i>' % c for c in "".join(
+        "b" if (i * 7 + i // 5) % 4 < 2 else ("a" if (i * 3) % 5 < 3 else ("c" if i % 11 == 7 else "")) for i in range(72)))
+    card_rows = "".join(f'<div class="rc-row"><span>{E(a)}</span><span>{E(b)}</span><span class="chip {c}">{E(d)}</span></div>' for a, b, c, d in t["card_rows"])
+    p.append(f'''<div class="lp-hero grid-bg"><div class="wrap hero2"><div class="hl">
 <p class="eyebrow">{t["eyebrow"].format(v=version)}</p>
 <h1>{t["h1a"]} <em>{t["h1b"]}</em></h1>
 <p class="sub">{t["sub"]}</p>
-<div class="row">
 <pre class="install" id="inst" tabindex="0"><button class="copy" data-copy="inst" type="button">Copy</button>{E(ctx["INSTALL"])}</pre>
 <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="{start_href}">{t["start"]}</a><a class="btn ghost" href="docs/index.html">{t["docs"]}</a></div>
-</div>
-<div class="frame"><div class="bar"><i></i><i></i><i></i><span style="margin-left:8px">{t["frame"]}</span></div>
-<div class="shot"><img src="{pre}assets/dashboard-hero.png" alt="Sparse Fleet dashboard: nodes, alerts, recommendations, tenants and queue" width="1280" height="860"></div></div>
-</div></div>''')
+</div><div class="hr"><div class="rc"><div class="rc-top"><span>{E(t["card_title"])}</span><span class="tag">{E(t["card_tag"])}</span></div>
+<div class="rc-verdict"><span class="stamp">{E(t["card_stamp"])}</span><h3>{E(t["card_verdict"])}</h3></div>
+<div class="rc-rows">{card_rows}</div><div class="heat" aria-hidden="true">{heat}</div>
+<div class="rc-sig">{t["card_sig"]}</div><div class="rc-rule">{E(t["card_rule"])}</div></div>
+<p class="rc-note">{E(t["card_note"])}</p></div></div></div>
+<div class="wrap" style="padding-top:56px"><div class="frame"><div class="bar"><i></i><i></i><i></i><span style="margin-left:8px">{t["frame"]}</span></div>
+<div class="shot"><img src="{pre}assets/dashboard-hero.png" alt="Sparse Fleet dashboard: nodes, alerts, recommendations, tenants and queue" width="1280" height="787"></div></div></div>''')
+    doors = ""
+    for n, h, b, cmds, second in t["doors"]:
+        sec = f' <span class="second">{E(second)}</span>' if second else ""
+        doors += f'<div class="door"><span class="n">{n}</span><h3>{E(h)}{sec}</h3><p>{E(b)}</p>' + "".join(f"<code>{E(c)}</code>" for c in cmds) + "</div>"
+    p.append(f'''<section><div class="wrap"><p class="eyebrow">{t["door_eye"]}</p><h2>{t["door_h"]}</h2><p class="lead">{t["door_lead"]}</p><div class="doors">{doors}</div></div></section>''')
     cells = "".join(f"<div><b>{E(n)}</b><span>{E(c)}</span></div>" for n, c in t["stats"])
     p.append(f'''<section id="proof"><div class="wrap">
 <p class="eyebrow">{t["eyeproof"]}</p><h2>{t["proof_h"]}</h2><p class="lead">{t["proof_lead"]}</p>
@@ -200,6 +234,8 @@ def render(lang: str, ctx: dict, version: str) -> str:
 <h3 style="font-size:32px;margin:44px 0 16px">{t["more_h"]}</h3><div class="minis">{minis}</div></div></section>''')
     prod = "".join(f'<div><h4>{E(h)}</h4><p>{E(b)}</p></div>' for h, b in t["prod"])
     p.append(f'''<section><div class="wrap"><p class="eyebrow">{t["prod_eye"]}</p><h2>{t["prod_h"]}</h2><div class="minis">{prod}</div></div></section>''')
+    nots = "".join(f"<div><b>{E(a)}</b><br>{E(b)}</div>" for a, b in t["nots"])
+    p.append(f'''<section class="honest"><div class="wrap"><p class="eyebrow">{t["not_eye"]}</p><h2>{t["not_h"]}</h2><p class="lead">{t["not_lead"]}</p><div class="limits">{nots}</div></div></section>''')
     p.append(f'''<div class="band"><div class="wrap"><div><h2>{t["band_h"]}</h2><p>{t["band_p"]}</p>
 <a class="btn" href="{start_href}">{t["start"]}</a> <a class="btn ghost" href="{REPO}" rel="noopener">{t["gh"]}</a></div>
 <pre class="install" tabindex="0" style="margin:0">{E(ctx["INSTALL"])}</pre></div></div>''')
