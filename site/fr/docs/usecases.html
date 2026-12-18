@@ -17,6 +17,14 @@
 <tr><td><code>pk_recruiting</code></td><td>tri de candidatures</td><td><code>sparse optimize compute --family pk_recruiting</code></td></tr>
 <tr><td><code>pk_grid</code></td><td>charge et anomalies du réseau électrique</td><td><code>sparse optimize compute --family pk_grid</code></td></tr>
 </tbody></table>
+<h2>Quel outil pour quel secteur</h2>
+<p>La même boîte à outils s'applique à tous les secteurs ; ce qui change, c'est la question qui compte d'abord. Aucune ligne ci-dessous n'a été essayée avec un client ni avec des données de client.</p>
+<table><thead><tr><th>Secteur</th><th>Question</th><th>Outil</th></tr></thead><tbody>
+<tr><td>Enchères publicitaires, recommandation, télécom, modération, alertes de sécurité</td><td>Des millions de petits scores par jour : où tourne le calcul, combien coûte-t-il, combien d'heures de GPU payées restent inutilisées ?</td><td><code>optimize</code>, <code>budget</code>, <code>waste</code>, <code>accelerate</code></td></tr>
+<tr><td>Crédit, assurance, santé, recrutement</td><td>Quelqu'un d'autre peut-il rejouer cette décision plus tard et obtenir la même sortie ?</td><td><code>replay</code> (montre la reproduction, pas que le modèle est juste ou équitable)</td></tr>
+<tr><td>Fraude, finance, tout acheteur ou prêteur de GPU</td><td>La machine respecte-t-elle les limites convenues avant la livraison ?</td><td><code>accept</code>, <code>screen</code>, <code>passport</code></td></tr>
+<tr><td>Réseau électrique, maintenance, chaîne logistique</td><td>Combien d'électricité le travail a-t-il utilisée, et où doit-il tourner ?</td><td><code>energy</code>, <code>optimize</code></td></tr>
+</tbody></table>
 <h2>Autre</h2>
 <p><code>sparse automotive</code> place un graphe de tâches sur un catalogue de puces embarquées <b>que vous déclarez</b> (débit, puissance, prise en charge NPU). Aucune puce automobile n'a été mesurée et aucune certification de sécurité n'est sous-entendue.</p>
 <h2>Travailler avec nous</h2>

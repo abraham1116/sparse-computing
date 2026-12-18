@@ -28,6 +28,14 @@ EN = dict(
 <p>These twelve presets are <b>names over one kernel</b> (<code>batch_score</code>, a batch logistic score). The signals and weights are synthetic: there is no trained model and no customer data, so they show where and at what cost a scoring job runs, never how good a model is. A test checks each preset returns exactly the same result as the generic kernel.</p>
 <table><thead><tr><th>Preset</th><th>Scores</th><th>Try it</th></tr></thead><tbody>
 {{rows}}</tbody></table>
+<h2>Which tool for which sector</h2>
+<p>The same toolbox applies across sectors; what changes is which question matters first. No row below has been run with a customer or with customer data.</p>
+<table><thead><tr><th>Sector</th><th>Question</th><th>Tool</th></tr></thead><tbody>
+<tr><td>Ad bidding, recommendation, telecom, moderation, security alerts</td><td>Millions of cheap scores a day: where does it run, what does it cost, how many paid GPU hours sit idle?</td><td><code>optimize</code>, <code>budget</code>, <code>waste</code>, <code>accelerate</code></td></tr>
+<tr><td>Credit, insurance, healthcare, hiring</td><td>Can someone else re-run this decision later and get the same output?</td><td><code>replay</code> (shows reproduction, not that the model is right or fair)</td></tr>
+<tr><td>Fraud, finance, any buyer or lender of GPUs</td><td>Does the machine meet the limits agreed before delivery?</td><td><code>accept</code>, <code>screen</code>, <code>passport</code></td></tr>
+<tr><td>Energy grid, maintenance, supply chain</td><td>How much electricity did the job use, and where should it run?</td><td><code>energy</code>, <code>optimize</code></td></tr>
+</tbody></table>
 <h2>Other</h2>
 <p><code>sparse automotive</code> places a task graph on a catalogue of in-vehicle chips <b>you declare</b> (throughput, power, NPU support). No automotive chip was measured and no safety certification is implied.</p>
 <h2>Work with us</h2>
@@ -71,6 +79,14 @@ FR = dict(
 <p>Ces douze préréglages sont des <b>noms posés sur un seul noyau</b> (<code>batch_score</code>, un score logistique par lot). Les signaux et poids sont synthétiques : pas de modèle entraîné, pas de données client. Ils montrent où et à quel coût un travail de scoring s'exécute, jamais la qualité d'un modèle. Un test vérifie que chaque préréglage rend exactement le même résultat que le noyau générique.</p>
 <table><thead><tr><th>Préréglage</th><th>Score</th><th>À essayer</th></tr></thead><tbody>
 {{rows}}</tbody></table>
+<h2>Quel outil pour quel secteur</h2>
+<p>La même boîte à outils s'applique à tous les secteurs ; ce qui change, c'est la question qui compte d'abord. Aucune ligne ci-dessous n'a été essayée avec un client ni avec des données de client.</p>
+<table><thead><tr><th>Secteur</th><th>Question</th><th>Outil</th></tr></thead><tbody>
+<tr><td>Enchères publicitaires, recommandation, télécom, modération, alertes de sécurité</td><td>Des millions de petits scores par jour : où tourne le calcul, combien coûte-t-il, combien d'heures de GPU payées restent inutilisées ?</td><td><code>optimize</code>, <code>budget</code>, <code>waste</code>, <code>accelerate</code></td></tr>
+<tr><td>Crédit, assurance, santé, recrutement</td><td>Quelqu'un d'autre peut-il rejouer cette décision plus tard et obtenir la même sortie ?</td><td><code>replay</code> (montre la reproduction, pas que le modèle est juste ou équitable)</td></tr>
+<tr><td>Fraude, finance, tout acheteur ou prêteur de GPU</td><td>La machine respecte-t-elle les limites convenues avant la livraison ?</td><td><code>accept</code>, <code>screen</code>, <code>passport</code></td></tr>
+<tr><td>Réseau électrique, maintenance, chaîne logistique</td><td>Combien d'électricité le travail a-t-il utilisée, et où doit-il tourner ?</td><td><code>energy</code>, <code>optimize</code></td></tr>
+</tbody></table>
 <h2>Autre</h2>
 <p><code>sparse automotive</code> place un graphe de tâches sur un catalogue de puces embarquées <b>que vous déclarez</b> (débit, puissance, prise en charge NPU). Aucune puce automobile n'a été mesurée et aucune certification de sécurité n'est sous-entendue.</p>
 <h2>Travailler avec nous</h2>

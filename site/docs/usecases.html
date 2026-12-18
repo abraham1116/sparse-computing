@@ -17,6 +17,14 @@
 <tr><td><code>pk_recruiting</code></td><td>candidate screening</td><td><code>sparse optimize compute --family pk_recruiting</code></td></tr>
 <tr><td><code>pk_grid</code></td><td>energy-grid load and anomalies</td><td><code>sparse optimize compute --family pk_grid</code></td></tr>
 </tbody></table>
+<h2>Which tool for which sector</h2>
+<p>The same toolbox applies across sectors; what changes is which question matters first. No row below has been run with a customer or with customer data.</p>
+<table><thead><tr><th>Sector</th><th>Question</th><th>Tool</th></tr></thead><tbody>
+<tr><td>Ad bidding, recommendation, telecom, moderation, security alerts</td><td>Millions of cheap scores a day: where does it run, what does it cost, how many paid GPU hours sit idle?</td><td><code>optimize</code>, <code>budget</code>, <code>waste</code>, <code>accelerate</code></td></tr>
+<tr><td>Credit, insurance, healthcare, hiring</td><td>Can someone else re-run this decision later and get the same output?</td><td><code>replay</code> (shows reproduction, not that the model is right or fair)</td></tr>
+<tr><td>Fraud, finance, any buyer or lender of GPUs</td><td>Does the machine meet the limits agreed before delivery?</td><td><code>accept</code>, <code>screen</code>, <code>passport</code></td></tr>
+<tr><td>Energy grid, maintenance, supply chain</td><td>How much electricity did the job use, and where should it run?</td><td><code>energy</code>, <code>optimize</code></td></tr>
+</tbody></table>
 <h2>Other</h2>
 <p><code>sparse automotive</code> places a task graph on a catalogue of in-vehicle chips <b>you declare</b> (throughput, power, NPU support). No automotive chip was measured and no safety certification is implied.</p>
 <h2>Work with us</h2>

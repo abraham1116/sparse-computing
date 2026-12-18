@@ -10,6 +10,7 @@ Logiciel libre et gratuit qui apporte une **preuve indépendante et signée** su
 | **achetez ou vendez des GPU d'occasion** | le même test, avec le numéro de série, la température et la puissance de chaque unité pendant un essai prolongé | `sparse accept`, `sparse passport` |
 | **payez une facture d'IA ou de GPU** | les heures payées et non utilisées, une fourchette de coût avant de lancer un travail, une facture comparée aux travaux que vous avez lancés | `sparse waste`, `sparse budget` |
 | **devez montrer comment un résultat d'IA a été produit** | un enregistrement que n'importe qui peut rejouer pour obtenir la même sortie, chiffre pour chiffre | `sparse replay` |
+| **notez à grande échelle des enchères, du crédit, des sinistres, des cas de santé, des alertes ou de la fraude** | le coût et le meilleur endroit pour un lot de scores (douze préréglages de secteur, données synthétiques), et un rejeu de toute décision pour comparer les sorties ; voir les [cas d'usage](https://sparse-computing.vercel.app/fr/docs/usecases.html) | `sparse optimize compute --family pk_credit`, `sparse replay` |
 | **voulez qu'un travail finisse plus tôt** | la façon la plus rapide qui donne exactement la même réponse | `sparse accelerate`, `sparse algos` |
 
 Il n'ajoute ni RAM, ni cœurs, ni GPU, et il dit clairement ce qu'il n'a pas pu tester.

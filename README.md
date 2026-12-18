@@ -10,6 +10,7 @@ Free, open-source software that gives **independent, signed proof** about comput
 | **buy or sell used GPUs** | the same test, with each unit's serial number, temperature and power during a sustained run | `sparse accept`, `sparse passport` |
 | **pay an AI or GPU bill** | hours paid and not used, a cost range before you launch a job, a bill checked against the jobs you ran | `sparse waste`, `sparse budget` |
 | **must show how an AI result was made** | a record anyone can run again to get the same output, digit for digit | `sparse replay` |
+| **score ads, credit, claims, health cases, alerts or fraud at scale** | the cost and the best place to run a batch of scores (twelve sector presets, synthetic data), and a re-run of any decision to compare outputs; see [use cases](https://sparse-computing.vercel.app/docs/usecases.html) | `sparse optimize compute --family pk_credit`, `sparse replay` |
 | **want a job done sooner** | the fastest way that gives exactly the same answer | `sparse accelerate`, `sparse algos` |
 
 It does not add RAM, cores or GPUs, and it says plainly what it could not test.
