@@ -5,6 +5,8 @@
 - **`sparse waste`**: idle hours and their cost from GPU (or CPU) utilisation readings or any JSON-lines export; only observed time is counted.
 - **`sparse budget`**: `forecast` (typical and bad-case cost from how wrong past planner estimates were, needs 5 past jobs) and `reconcile` (invoice CSV against jobs: unexplained charges, jobs never billed).
 - **`sparse energy run`**: electricity used while a command ran (NVIDIA power, Intel RAPL); `not measured` when the machine has neither.
+- `examples/`: made-up sample inputs for `accept`, `waste`, `budget` and `replay`, kept working by `tests/test_examples.py`.
+- **Fourth verb, Run anywhere** (`plan`, `run`, `desktop`, `automotive`) added to the README, site and CLI help; every command is now placed under a verb. Stale lines in `docs/07_SEPT_DOMAINES.md` and `docs/10_LIMITATIONS.md` (removed quantum/science engines, Windows and desktop status) corrected.
 - **`sparse replay verify`** and `sparse_computing.replay`: signed bundle of AI decisions (hashes of inputs and outputs, optional inputs, model fingerprint) re-run through a function you supply.
 - New reading module `sparse_computing.telemetry` (NVIDIA `nvidia-smi`; never run on a real NVIDIA GPU).
 - Positioning: the README, site hero, command help and CONTRIBUTING now lead with independent, signed proof (rent, buy or sell, pay a bill, replay an AI decision), then waste, then speed. Writing rules added to CONTRIBUTING.

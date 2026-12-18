@@ -68,6 +68,8 @@ sparse replay verify bundle.json --replay my_model.py:replay --pubkey <hex>
 
 The bundle (`sparse_computing.replay`) stores a hash of each input and of each output, the model's fingerprint, and optionally the inputs themselves, all signed. Leave the inputs out to keep personal data out of the record: the verifier then supplies them and they are checked against the stored hash. Sparse does not run your model: you give it a function returning the output digest. A match shows the model reproduces this output on this input, not that the model is right or fair. Tested on a small all-integer model; not tested at the size of a production model.
 
+Sample inputs for these tools are in [examples/](examples/README.md); they are made up, and a test keeps them working.
+
 ## Run anywhere: `sparse plan`, `sparse run`, `sparse desktop`
 
 `sparse plan app.exe` reads a program (Linux, Windows or WebAssembly; x86-64 or ARM64), says which systems it was built for, and lists the ways to run it here: directly, in a micro-VM (QEMU), under Wine, through WASI, or in a container. `sparse run` takes the first route that works. `sparse desktop xterm` runs a small Linux graphical program in a container and shows it in your browser (loopback only, one-time password).

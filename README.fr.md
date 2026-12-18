@@ -68,6 +68,8 @@ sparse replay verify paquet.json --replay mon_modele.py:replay --pubkey <hex>
 
 Le paquet (`sparse_computing.replay`) garde une empreinte de chaque entrée et de chaque sortie, l'empreinte du modèle, et éventuellement les entrées elles-mêmes, le tout signé. Laissez les entrées de côté pour garder les données personnelles hors du dossier : le vérificateur les fournit alors et elles sont comparées à l'empreinte gardée. Sparse ne fait pas tourner votre modèle : vous lui donnez une fonction qui renvoie l'empreinte de la sortie. Une correspondance montre que le modèle reproduit cette sortie sur cette entrée, pas que le modèle est juste ou équitable. Testé sur un petit modèle entièrement en entiers ; pas testé à la taille d'un modèle de production.
 
+Des fichiers d'exemple pour ces outils sont dans [examples/](examples/README.md) ; ils sont inventés, et un test les garde fonctionnels.
+
 ## Exécuter partout : `sparse plan`, `sparse run`, `sparse desktop`
 
 `sparse plan app.exe` lit un programme (Linux, Windows ou WebAssembly ; x86-64 ou ARM64), dit pour quels systèmes il a été fait, et liste les façons de le lancer ici : directement, dans une micro-VM (QEMU), sous Wine, par WASI, ou dans un conteneur. `sparse run` prend la première route qui marche. `sparse desktop xterm` lance un petit programme graphique Linux dans un conteneur et l'affiche dans votre navigateur (boucle locale seulement, mot de passe à usage unique).

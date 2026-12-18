@@ -1,0 +1,1 @@
+{"name": "rental of one GPU for a trial hour", "duration_s": 3600, "gpu_count": 1, "max_temp_c": 85, "max_power_w": 350, "max_uncorrected_ecc": 0}
