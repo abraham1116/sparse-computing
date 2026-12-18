@@ -28,7 +28,7 @@
 | Protocole SWP/0 | Canal non chiffré ; une requête à la fois par connexion ; entête JSON |
 | Worker | Liste blanche de charges de démonstration ; pas de charges arbitraires |
 | Ordonnanceur | Compare en exécutant tout ; pas de file d'attente, pas de priorités ; une famille de charges |
-| Runtime | Windows non exécuté (ni Wine ni image) ; pas de conteneurs ; pas d'interface graphique ; micro-VM sans réseau ni fichiers partagés, donc limitée à des programmes autonomes statiques |
+| Runtime | Windows : seul le Bloc-notes de Wine a été lancé (fenêtre de 847 × 635 vue, contenu non capturé), aucune autre application, pas de VM Windows (faute de licence) ; conteneurs essayés seulement pour un ELF Linux statique (Docker via Colima ou Podman) ; interface graphique seulement via `sparse desktop` (xterm, xclock, xcalc, mousepad dans un conteneur, servis par navigateur) ; micro-VM sans réseau ni fichiers partagés, donc limitée à des programmes autonomes statiques |
 | SPATIAL Q | Partie classique interprétée ; pas de sous-noyaux ni de portes utilisateur ; pas de QIR ; simulateur exact limité à ~27 qubits sur cette machine ; optimiseur à trois règles |
 | Domaines 4 à 7 | Voir `07_SEPT_DOMAINES.md` |
 

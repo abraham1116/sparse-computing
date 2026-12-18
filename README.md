@@ -1,6 +1,6 @@
 # Sparse Computing
 
-**Prove. Find waste. Run faster.**
+**Prove. Find waste. Run faster. Run anywhere.**
 
 Free, open-source software that gives **independent, signed proof** about computers and GPUs, for people who rent, buy, sell, lend against or run them. "Independent" means we sell no GPU, no cloud and no hardware, so no result helps or hurts our income.
 
@@ -19,13 +19,14 @@ It does not add RAM, cores or GPUs, and it says plainly what it could not test.
 
 [Français](README.fr.md)
 
-## Three verbs
+## Four verbs
 
 | | Question | Commands |
 |---|---|---|
 | **Prove** | Can I show someone else what ran, on which machine, and that the answer was right? | `accept`, `passport`, `replay`, `verify`, `screen`, `attest` |
-| **Find waste** | What am I paying for and not using? What will this cost? | `waste`, `budget`, `energy`, `audit`, `agent` / `fleet`, `market` |
-| **Run faster** | Where should this job run, and how do I get the same answer sooner? | `plan`, `optimize`, `accelerate`, `algos` |
+| **Find waste** | What am I paying for and not using? What will this cost? | `waste`, `budget`, `energy`, `audit`, `status`, `devices`, `agent` / `fleet`, `watch`, `dashboard`, `market` |
+| **Run faster** | Where should this job run, and how do I get the same answer sooner? | `optimize`, `accelerate`, `algos`, `bench` |
+| **Run anywhere** | Can this program, built for another system, run here, and by which route? | `plan`, `run`, `desktop`, `automotive` |
 
 ## Prove before you pay: `sparse accept`
 
@@ -66,6 +67,12 @@ sparse replay verify bundle.json --replay my_model.py:replay --pubkey <hex>
 ```
 
 The bundle (`sparse_computing.replay`) stores a hash of each input and of each output, the model's fingerprint, and optionally the inputs themselves, all signed. Leave the inputs out to keep personal data out of the record: the verifier then supplies them and they are checked against the stored hash. Sparse does not run your model: you give it a function returning the output digest. A match shows the model reproduces this output on this input, not that the model is right or fair. Tested on a small all-integer model; not tested at the size of a production model.
+
+## Run anywhere: `sparse plan`, `sparse run`, `sparse desktop`
+
+`sparse plan app.exe` reads a program (Linux, Windows or WebAssembly; x86-64 or ARM64), says which systems it was built for, and lists the ways to run it here: directly, in a micro-VM (QEMU), under Wine, through WASI, or in a container. `sparse run` takes the first route that works. `sparse desktop xterm` runs a small Linux graphical program in a container and shows it in your browser (loopback only, one-time password).
+
+What has run: Linux and WebAssembly programs through the micro-VM and WASI; a static Linux program in a container; Wine's own Notepad (a window appeared; we could not capture its contents). **No other Windows program was tried, and there is no Windows virtual machine route (no licence).** This engine chooses among Wine, QEMU and Docker, which already exist; CrossOver, Parallels and UTM are more complete. What we add is choosing the route automatically and a record of how the result was produced.
 
 ## Use the whole machine
 

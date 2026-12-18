@@ -678,7 +678,7 @@ def cmd_worker(a):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="sparse", description="SPARSE COMPUTING — prove, find waste, run faster")
+    ap = argparse.ArgumentParser(prog="sparse", description="SPARSE COMPUTING — prove, find waste, run faster, run anywhere")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("audit", help="detect hardware, usage and limits of this machine")
     p.add_argument("--json", action="store_true")

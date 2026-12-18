@@ -1,6 +1,6 @@
 # Sparse Computing
 
-**Prouver. Trouver le gaspillage. Aller plus vite.**
+**Prouver. Trouver le gaspillage. Aller plus vite. Exécuter partout.**
 
 Logiciel libre et gratuit qui apporte une **preuve indépendante et signée** sur les ordinateurs et les GPU, pour ceux qui les louent, les achètent, les vendent, prêtent contre eux ou les font tourner. « Indépendant » veut dire : nous ne vendons ni GPU, ni cloud, ni matériel, donc aucun résultat ne nous rapporte ni ne nous coûte.
 
@@ -19,13 +19,14 @@ Il n'ajoute ni RAM, ni cœurs, ni GPU, et il dit clairement ce qu'il n'a pas pu 
 
 [English](README.md)
 
-## Trois verbes
+## Quatre verbes
 
 | | Question | Commandes |
 |---|---|---|
 | **Prouver** | Puis-je montrer à un tiers ce qui a tourné, sur quelle machine, et que la réponse était juste ? | `accept`, `passport`, `replay`, `verify`, `screen`, `attest` |
-| **Trouver le gaspillage** | Que payé-je sans l'utiliser ? Combien ça va coûter ? | `waste`, `budget`, `energy`, `audit`, `agent` / `fleet`, `market` |
-| **Aller plus vite** | Où exécuter ce travail, et comment obtenir la même réponse plus tôt ? | `plan`, `optimize`, `accelerate`, `algos` |
+| **Trouver le gaspillage** | Que payé-je sans l'utiliser ? Combien ça va coûter ? | `waste`, `budget`, `energy`, `audit`, `status`, `devices`, `agent` / `fleet`, `watch`, `dashboard`, `market` |
+| **Aller plus vite** | Où exécuter ce travail, et comment obtenir la même réponse plus tôt ? | `optimize`, `accelerate`, `algos`, `bench` |
+| **Exécuter partout** | Ce programme, fait pour un autre système, peut-il tourner ici, et par quelle route ? | `plan`, `run`, `desktop`, `automotive` |
 
 ## Prouver avant de payer : `sparse accept`
 
@@ -66,6 +67,12 @@ sparse replay verify paquet.json --replay mon_modele.py:replay --pubkey <hex>
 ```
 
 Le paquet (`sparse_computing.replay`) garde une empreinte de chaque entrée et de chaque sortie, l'empreinte du modèle, et éventuellement les entrées elles-mêmes, le tout signé. Laissez les entrées de côté pour garder les données personnelles hors du dossier : le vérificateur les fournit alors et elles sont comparées à l'empreinte gardée. Sparse ne fait pas tourner votre modèle : vous lui donnez une fonction qui renvoie l'empreinte de la sortie. Une correspondance montre que le modèle reproduit cette sortie sur cette entrée, pas que le modèle est juste ou équitable. Testé sur un petit modèle entièrement en entiers ; pas testé à la taille d'un modèle de production.
+
+## Exécuter partout : `sparse plan`, `sparse run`, `sparse desktop`
+
+`sparse plan app.exe` lit un programme (Linux, Windows ou WebAssembly ; x86-64 ou ARM64), dit pour quels systèmes il a été fait, et liste les façons de le lancer ici : directement, dans une micro-VM (QEMU), sous Wine, par WASI, ou dans un conteneur. `sparse run` prend la première route qui marche. `sparse desktop xterm` lance un petit programme graphique Linux dans un conteneur et l'affiche dans votre navigateur (boucle locale seulement, mot de passe à usage unique).
+
+Ce qui a tourné : des programmes Linux et WebAssembly par la micro-VM et WASI ; un programme Linux statique dans un conteneur ; le Bloc-notes de Wine (une fenêtre est apparue ; nous n'avons pas pu capturer son contenu). **Aucun autre programme Windows n'a été essayé, et il n'y a pas de route par machine virtuelle Windows (pas de licence).** Ce moteur choisit entre Wine, QEMU et Docker, qui existent déjà ; CrossOver, Parallels et UTM sont plus complets. Notre apport : choisir la route automatiquement et garder la trace de la façon dont le résultat a été produit.
 
 ## Utiliser toute la machine
 
