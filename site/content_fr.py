@@ -5,16 +5,18 @@ import scaffold as S
 import pages_new
 import pages_console
 import pages_home
+import pages_you
 import pages_trust
 
 NAV_GROUPS = [
-    ("Démarrer", [("index", "Vue d'ensemble"), ("quickstart", "Démarrage rapide"), ("usecases", "Cas d'usage"), ("home", "Votre propre PC")]),
+    ("Démarrer", [("index", "Vue d'ensemble"), ("quickstart", "Démarrage rapide"), ("usecases", "Cas d'usage")]),
+    ("Pour une machine", [("home", "Votre propre PC"), ("used", "Acheter ou vendre un GPU"), ("agent", "Votre agent de code")]),
     ("Console", [("console", "Console et comptes"), ("api", "API REST")]),
-    ("Moteurs", [("planner", "Planificateur"), ("fleet", "Flotte"), ("compute", "Compute Engine"), ("memory", "Mémoire à étages"), ("runtime", "Runtime Engine"), ("accelerators", "Accélérateurs"), ("interconnect", "Interconnexion"), ("trust", "Confiance et vérification")]),
+    ("Moteurs", [("planner", "Planificateur"), ("fleet", "Flotte"), ("compute", "Compute Engine"), ("memory", "Mémoire à étages"), ("runtime", "Runtime Engine"), ("accelerators", "Accélérateurs"), ("interconnect", "Interconnexion"), ("trust", "Confiance et vérification"), ("hosted", "Vérificateur hébergé")]),
     ("Exploitation", [("operations", "Exploitation")]),
     ("Référence", [("cli", "Commandes"), ("security", "Sécurité"), ("results", "Résultats"), ("limits", "Limitations"), ("roadmap", "Feuille de route"), ("changelog", "Versions")]),
 ]
-UI = {"start": "Commencer", "signin": "Connexion", "nav_label": "Principal", "proof": "Preuves", "install": "Installer", "docs_label": "Documentation", "examples_label": "Exemples"}
+UI = {"you": "Votre PC", "start": "Commencer", "signin": "Connexion", "nav_label": "Principal", "proof": "Preuves", "install": "Installer", "docs_label": "Documentation", "examples_label": "Exemples"}
 
 # ---------------------------------------------------------------- landing
 INSTALL = """python3 -m venv .venv && source .venv/bin/activate
@@ -43,6 +45,10 @@ def docs():
 <a href="quickstart.html"><b>Démarrage rapide</b><span>De zéro à un premier job, avec la console ou la CLI.</span></a>
 <a href="api.html"><b>API REST</b><span>Tout ce que fait la console, pour les scripts.</span></a>
 <a href="usecases.html"><b>Cas d'usage</b><span>Où le même mécanisme de placement s'applique, et ce qui est montré ou non.</span></a>
+<a href="home.html"><b>Votre propre PC</b><span>Une page locale sur une machine : coût d'usage, vitesse réelle, heures inactives, estimation de location, passeport signé.</span></a>
+<a href="used.html"><b>Acheter ou vendre un GPU</b><span>Un test signé que le vendeur joint et que l'acheteur vérifie, et ce qu'il ne prouve pas.</span></a>
+<a href="agent.html"><b>Votre agent de code</b><span>Laissez un agent interroger Sparse sur votre machine, en lecture seule.</span></a>
+<a href="hosted.html"><b>Vérificateur hébergé</b><span>Vérifier un document signé sans compte ; reçus contresignés.</span></a>
 <a href="trust.html"><b>Confiance et vérification</b><span>Exécuter deux fois, voter, repérer l'appareil isolé, signer le résultat.</span></a>
 <a href="compute.html"><b>Compute Engine</b><span>Détecter, surveiller, comparer des stratégies, déporter.</span></a>
 <a href="memory.html"><b>Mémoire à étages</b><span>Chaud, compressé, lointain : un échange chiffré, pas de la RAM.</span></a>
@@ -230,6 +236,8 @@ print(st.stats())</code></pre>
 <tr><td><code>sparse fleet status|advise|submit|result --hub H:P --token-file F</code></td><td>Voir la flotte, obtenir des recommandations avec leurs preuves, soumettre et lire des tâches</td></tr>
 <tr><td><code>sparse serve hub --master-key-file F [--state-file S] [--peer H:P --name N]</code></td><td>Lance le hub de la flotte ; avec un fichier d'état il survit aux redémarrages ; avec un pair il rejoint une paire actif/secours</td></tr>
 <tr><td><code>sparse home [--open]</code></td><td>Une page locale sur cette seule machine : ce qu'elle est, coût d'usage, vitesse mesurée, heures inactives, estimation de location, passeport signé (127.0.0.1 uniquement)</td></tr>
+<tr><td><code>sparse mcp</code></td><td>Serveur Model Context Protocol pour qu'un agent de code interroge cette machine ; lecture seule, ne signe jamais, aucun réseau</td></tr>
+<tr><td><code>sparse hosted serve|account|stats|verify-receipt [--db F --port P --pricing F --trial-ends DATE]</code></td><td>Vérificateur en ligne, registre de clés, reçus contresignés et compteur d'usage ; ne prend aucun paiement ; 127.0.0.1 sauf instruction contraire</td></tr>
 <tr><td><code>sparse dashboard --hub H:P --token-file F</code></td><td>Tableau de bord en lecture seule sur 127.0.0.1, derrière une clé aléatoire</td></tr>
 <tr><td><code>sparse watch --hub H:P --token-file F [--webhook URL]</code></td><td>Affiche les alertes quand elles apparaissent et disparaissent</td></tr>
 <tr><td><code>sparse token init|issue --master-key-file F [--name N --scopes S --ttl T --max-ops N --max-bytes B]</code></td><td>Crée une clé maître ; délivre un identifiant à portée, durée et quotas limités</td></tr>
@@ -294,6 +302,7 @@ print(st.stats())</code></pre>
     pages_console.render("fr")
     pages_trust.render("fr")
     pages_home.render("fr")
+    pages_you.render("fr")
 
 
 if __name__ == "__main__":

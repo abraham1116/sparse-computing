@@ -213,3 +213,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .limits{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;font:400 13.5px/1.6 var(--mono)}
 .limits div{border-top:1px solid var(--code-dim);padding-top:14px}.limits b{color:var(--mark);font-weight:500}
 @media(max-width:900px){.lp-hero .hero2,.doors,.limits{grid-template-columns:1fr}.door{border-right:0;border-bottom:1px solid var(--ink)}.rc-verdict{flex-wrap:wrap}}
+
+.lp-hero .solo{margin:14px 0 0;font-size:.95rem;color:var(--mute)}.lp-hero .solo a{font-weight:600}
+.doors .door h3 a{color:inherit;text-decoration:none}.doors .door h3 a:hover{text-decoration:underline}

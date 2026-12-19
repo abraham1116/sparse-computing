@@ -195,6 +195,11 @@ def cmd_hosted(a):
     return 0
 
 
+def cmd_mcp(a):
+    from .mcp import serve
+    return serve()
+
+
 def cmd_watch(a):
     from .fleet.alerts import AlertEngine, post_webhook
     eng, cli = AlertEngine(a.min_severity), None
@@ -947,6 +952,8 @@ def main(argv=None):
     p.add_argument("--trial-ends", help="YYYY-MM-DD: until then every charge is recorded as free, with what it would have cost")
     p.add_argument("--file", help="receipt file (action verify-receipt)"); p.add_argument("--notary-pubkey", help="the service's public key (action verify-receipt)")
     p.set_defaults(fn=cmd_hosted)
+    p = sub.add_parser("mcp", help="a Model Context Protocol server on standard input/output so your coding agent can ask about this machine (read-only: no signing, no files written, no network)")
+    p.set_defaults(fn=cmd_mcp)
     p = sub.add_parser("watch", help="print alerts as they fire and clear; optional webhook")
     p.add_argument("--hub", required=True); p.add_argument("--token-file", required=True)
     p.add_argument("--interval", type=float, default=10.0); p.add_argument("--window", type=float, default=60.0)

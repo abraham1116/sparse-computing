@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 REPO = "https://github.com/abraham1116/sparse-computing"
-TEST_COUNT = 466   # checked against pytest's collected total by tests/test_site_claims.py
+TEST_COUNT = 475   # checked against pytest's collected total by tests/test_site_claims.py
 E = html.escape
 
 OUT: dict[str, str] = {}
@@ -54,7 +54,7 @@ def nav(base, active, alt):
     other = "FR" if CFG["lang"] == "en" else "EN"
     other_name = "Français" if CFG["lang"] == "en" else "English"
     return (f'<header class="nav"><div class="wrap"><a class="brand" href="{base}index.html"><img src="{p}assets/logo.svg" alt="">Sparse Computing</a>'
-            f'<nav aria-label="{ui["nav_label"]}">{a("docs/index.html", "Docs", "docs")}{a("index.html#proof", ui["proof"], "p", "hide-sm")}'
+            f'<nav aria-label="{ui["nav_label"]}">{a("docs/index.html", "Docs", "docs")}{a("docs/home.html", ui.get("you", "Your PC"), "you", "hide-sm")}{a("index.html#proof", ui["proof"], "p", "hide-sm")}'
             f'<a class="hide-sm" href="{REPO}" rel="noopener">GitHub</a>'
             + (f'<a class="hide-sm" href="{os.environ["CONSOLE_URL"]}">{ui.get("signin", "Sign in")}</a>' if os.environ.get("CONSOLE_URL") else "") +
             f'<a class="lang" href="{alt}" hreflang="{other.lower()}" lang="{other.lower()}" title="{other_name}">{other}</a>'

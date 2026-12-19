@@ -97,6 +97,12 @@ A local page about one machine, yours: what it is and how busy it is; what it co
 
 It is served on `127.0.0.1` only, behind a random key. Nothing is sent anywhere except that one price lookup. Not tried: Windows, a PC with a separate NVIDIA card (tested on one 2017 MacBook Pro with an integrated Intel GPU, where the price lookup correctly says there is no NVIDIA card to compare). The passport needs a signing key made once with `sparse attest init`.
 
+## For your coding agent: `sparse mcp`
+
+`sparse mcp` is a Model Context Protocol server (standard input and output), so an agent such as Claude Code or Cursor can answer "can my PC run this?", "what does it cost to leave on?" or "is this report genuine?" for someone who does not type commands. Add it to the agent's MCP settings with the command `sparse` and the argument `mcp`.
+
+It is read-only on purpose: seven tools for machine and load, power, electricity cost and rent-out estimate (arithmetic on numbers you give it, never guessed), one short speed test, a check of a signed document, and idle hours from a utilisation file. It never signs, so the agent cannot use your private key; it writes no file, makes no network request and runs no command. Not tried with a real agent client yet.
+
 ## Hosted layer: `sparse hosted`
 
 ```bash

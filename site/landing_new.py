@@ -16,11 +16,17 @@ T = {
   card_title="Acceptance report · sparse-acceptance/1", card_tag="EXAMPLE, MADE UP", card_stamp="INCOMPLETE", card_verdict="2 of 3 limits met, 1 not measurable",
   card_rows=[("duration ≥ 3600 s","3600 s","p","PASS"),("gpu_count = 1","1 found","p","PASS"),("max_temp ≤ 85 °C","no sensor","w","NOT MEASURED"),("uncorrected ECC = 0","0 errors","p","PASS")],
   card_sig="<b>spec</b> sha256 9c1e…a47f · <b>signed</b> Ed25519 · <b>key</b> caf2…564b", card_rule="An incomplete result never counts as a pass.",
-  card_note="Invented values. Online verifier: planned, not built.",
-  door_eye="Where to start", door_h="Three ways in.",
+  card_note="Invented values. Online verifier: built to run on your own machine, no public instance yet.",
+  solo="Only one PC?", solo_link="Start here",
+  door_eye="For teams and fleets", door_h="Three ways in.",
   doors=[("01","Show how an AI decision was made","Re-run the same input, compare the output. For credit, insurance, health.",["sparse replay"],""),
          ("02","Pay less, same answer","Idle GPU hours, cost before a job, the fastest way to run it.",["sparse waste","sparse budget","sparse accelerate"],""),
          ("03","Check a GPU before you pay","Agreed limits, a test, a signed result. For rent, resale, loans.",["sparse accept"],"next")],
+  you_eye="For one machine", you_h="Your own PC, too.",
+  you=[("A","Know your own PC","What it costs to leave on, how fast it really is, whether renting it out would pay.",["sparse home --open"],"","docs/home.html"),
+       ("B","Buy or sell a GPU with proof","A signed test the seller attaches and the buyer checks. Not a guarantee.",["sparse passport run","sparse passport verify"],"","docs/used.html"),
+       ("C","Ask your coding agent","No commands to type: your agent asks Sparse. Read-only, never signs.",["sparse mcp"],"","docs/agent.html")],
+  you_note="Same open tool, same honesty: not tried on Windows or with an NVIDIA card. <a href=\"docs/hosted.html\">Hosted verifier</a>: checks a signed document with no account (you run it yourself).",
   not_eye="Not shown yet", not_h="The open limits.",
   nots=[("No real NVIDIA GPU yet.","Readings written from the docs, never run on hardware."),
         ("No customer yet.","Built and measured on one 2017 laptop."),
@@ -30,7 +36,7 @@ T = {
          ("×31.6","faster than pure Python, identical result"),
          ("6.7 s","from a killed hub to the task finishing on the standby")],
   strip_note="2017 MacBook Pro, November 2026. Methods: <a href=\"docs/results.html\">Results</a>.",
-  links_h="Also in the docs", links=[("Planner","docs/planner.html"),("Fleet","docs/fleet.html"),("Accelerators","docs/accelerators.html"),("Interconnect","docs/interconnect.html"),("Operations","docs/operations.html"),("Use cases","docs/usecases.html"),("Your own PC","docs/home.html")],
+  links_h="Also in the docs", links=[("Planner","docs/planner.html"),("Fleet","docs/fleet.html"),("Accelerators","docs/accelerators.html"),("Interconnect","docs/interconnect.html"),("Operations","docs/operations.html"),("Use cases","docs/usecases.html"),("Buy or sell a GPU","docs/used.html"),("Your coding agent","docs/agent.html"),("Hosted verifier","docs/hosted.html")],
   band_h="Start in three minutes.", band_p="Apache-2.0. The core is open.",
   gh="GitHub", lim="Limitations", measured="Measured on 14–15 November 2026 · 2017 MacBook Pro (i7-7660U, 2 cores, 16 GB)"),
  "fr": dict(
@@ -43,11 +49,17 @@ T = {
   card_title="Rapport d'acceptation · sparse-acceptance/1", card_tag="EXEMPLE, VALEURS INVENTÉES", card_stamp="INCOMPLET", card_verdict="2 limites sur 3 respectées, 1 non mesurable",
   card_rows=[("duration ≥ 3600 s","3600 s","p","RÉUSSI"),("gpu_count = 1","1 trouvé","p","RÉUSSI"),("max_temp ≤ 85 °C","pas de capteur","w","NON MESURÉ"),("uncorrected ECC = 0","0 erreur","p","RÉUSSI")],
   card_sig="<b>spec</b> sha256 9c1e…a47f · <b>signé</b> Ed25519 · <b>clé</b> caf2…564b", card_rule="Un résultat incomplet ne compte jamais comme réussi.",
-  card_note="Valeurs inventées. Vérificateur en ligne : prévu, pas construit.",
-  door_eye="Par où commencer", door_h="Trois entrées.",
+  card_note="Valeurs inventées. Vérificateur en ligne : construit pour tourner sur votre machine, pas d'instance publique.",
+  solo="Une seule machine ?", solo_link="Commencez ici",
+  door_eye="Pour les équipes et les flottes", door_h="Trois entrées.",
   doors=[("01","Montrer comment une décision d'IA a été prise","Repasser la même entrée, comparer la sortie. Crédit, assurance, santé.",["sparse replay"],""),
          ("02","Payer moins, même réponse","Heures de GPU inutilisées, coût avant un travail, la façon la plus rapide de le lancer.",["sparse waste","sparse budget","sparse accelerate"],""),
          ("03","Contrôler un GPU avant de payer","Limites convenues, un test, un résultat signé. Location, revente, prêts.",["sparse accept"],"ensuite")],
+  you_eye="Pour une seule machine", you_h="Votre propre PC aussi.",
+  you=[("A","Connaître votre PC","Ce qu'il coûte à laisser allumé, sa vitesse réelle, si le louer rapporterait.",["sparse home --open"],"","docs/home.html"),
+       ("B","Acheter ou vendre un GPU avec preuve","Un test signé que le vendeur joint et que l'acheteur vérifie. Pas une garantie.",["sparse passport run","sparse passport verify"],"","docs/used.html"),
+       ("C","Demander à votre agent de code","Aucune commande à taper : votre agent interroge Sparse. Lecture seule, ne signe jamais.",["sparse mcp"],"","docs/agent.html")],
+  you_note="Même outil ouvert, même honnêteté : pas essayé sous Windows ni avec une carte NVIDIA. <a href=\"docs/hosted.html\">Vérificateur hébergé</a> : vérifie un document signé sans compte (vous le lancez vous-même).",
   not_eye="Pas encore montré", not_h="Les limites ouvertes.",
   nots=[("Pas encore de vrai GPU NVIDIA.","Lectures écrites d'après la doc, jamais lancées sur le matériel."),
         ("Pas encore de client.","Construit et mesuré sur un seul portable de 2017."),
@@ -57,7 +69,7 @@ T = {
          ("×31,6","plus rapide que Python pur, résultat identique"),
          ("6,7 s","entre un hub arrêté et la tâche terminée sur le secours")],
   strip_note="MacBook Pro 2017, novembre 2026. Méthodes : <a href=\"docs/results.html\">Résultats</a>.",
-  links_h="Aussi dans la doc", links=[("Planificateur","docs/planner.html"),("Flotte","docs/fleet.html"),("Accélérateurs","docs/accelerators.html"),("Interconnexion","docs/interconnect.html"),("Exploitation","docs/operations.html"),("Cas d'usage","docs/usecases.html"),("Votre propre PC","docs/home.html")],
+  links_h="Aussi dans la doc", links=[("Planificateur","docs/planner.html"),("Flotte","docs/fleet.html"),("Accélérateurs","docs/accelerators.html"),("Interconnexion","docs/interconnect.html"),("Exploitation","docs/operations.html"),("Cas d'usage","docs/usecases.html"),("Acheter ou vendre un GPU","docs/used.html"),("Votre agent de code","docs/agent.html"),("Vérificateur hébergé","docs/hosted.html")],
   band_h="Démarrez en trois minutes.", band_p="Apache-2.0. Le cœur est ouvert.",
   gh="GitHub", lim="Limitations", measured="Mesuré les 14 et 15 novembre 2026 · MacBook Pro 2017 (i7-7660U, 2 cœurs, 16 Go)"),
 }
@@ -79,6 +91,7 @@ def render(lang: str, ctx: dict, version: str) -> str:
 <p class="sub">{t["sub"]}</p>
 <pre class="install" id="inst" tabindex="0"><button class="copy" data-copy="inst" type="button">Copy</button>{E(ctx["INSTALL"])}</pre>
 <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="{start_href}">{t["start"]}</a><a class="btn ghost" href="docs/index.html">{t["docs"]}</a></div>
+<p class="solo">{t["solo"]} <a href="docs/home.html">{t["solo_link"]} →</a></p>
 </div><div class="hr"><div class="rc"><div class="rc-top"><span>{E(t["card_title"])}</span><span class="tag">{E(t["card_tag"])}</span></div>
 <div class="rc-verdict"><span class="stamp">{E(t["card_stamp"])}</span><h3>{E(t["card_verdict"])}</h3></div>
 <div class="rc-rows">{card_rows}</div><div class="heat" aria-hidden="true">{heat}</div>
@@ -89,6 +102,10 @@ def render(lang: str, ctx: dict, version: str) -> str:
         sec = f' <span class="second">{E(second)}</span>' if second else ""
         doors += f'<div class="door"><span class="n">{n}</span><h3>{E(h)}{sec}</h3><p>{E(b)}</p>' + "".join(f"<code>{E(c)}</code>" for c in cmds) + "</div>"
     p.append(f'''<section><div class="wrap"><p class="eyebrow">{t["door_eye"]}</p><h2>{t["door_h"]}</h2><div class="doors">{doors}</div></div></section>''')
+    you = ""
+    for n, h, b, cmds, second, href in t["you"]:
+        you += f'<div class="door"><span class="n">{n}</span><h3><a href="{href}">{E(h)}</a></h3><p>{E(b)}</p>' + "".join(f"<code>{E(c)}</code>" for c in cmds) + "</div>"
+    p.append(f'''<section id="you"><div class="wrap"><p class="eyebrow">{t["you_eye"]}</p><h2>{t["you_h"]}</h2><div class="doors">{you}</div><p class="strip-note">{t["you_note"]}</p></div></section>''')
     cells = "".join(f"<div><b>{E(n)}</b><span>{E(c)}</span></div>" for n, c in t["stats"])
     p.append(f'''<section id="proof"><div class="wrap">
 <p class="eyebrow">{t["eyeproof"]}</p><h2>{t["proof_h"]}</h2>

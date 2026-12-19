@@ -4,16 +4,18 @@ import scaffold as S
 import pages_new
 import pages_console
 import pages_home
+import pages_you
 import pages_trust
 
 NAV_GROUPS = [
-    ("Get started", [("index", "Overview"), ("quickstart", "Quickstart"), ("usecases", "Use cases"), ("home", "Your own PC")]),
+    ("Get started", [("index", "Overview"), ("quickstart", "Quickstart"), ("usecases", "Use cases")]),
+    ("For one machine", [("home", "Your own PC"), ("used", "Buy or sell a GPU"), ("agent", "Your coding agent")]),
     ("Console", [("console", "Console and accounts"), ("api", "REST API")]),
-    ("Engines", [("planner", "Planner"), ("fleet", "Fleet"), ("compute", "Compute Engine"), ("memory", "Tiered memory"), ("runtime", "Runtime Engine"), ("accelerators", "Accelerators"), ("interconnect", "Interconnect"), ("trust", "Trust and verification")]),
+    ("Engines", [("planner", "Planner"), ("fleet", "Fleet"), ("compute", "Compute Engine"), ("memory", "Tiered memory"), ("runtime", "Runtime Engine"), ("accelerators", "Accelerators"), ("interconnect", "Interconnect"), ("trust", "Trust and verification"), ("hosted", "Hosted verifier")]),
     ("Operate", [("operations", "Operations")]),
     ("Reference", [("cli", "Commands"), ("security", "Security"), ("results", "Results"), ("limits", "Limitations"), ("roadmap", "Roadmap"), ("changelog", "Changelog")]),
 ]
-UI = {"nav_label": "Main", "proof": "Proof", "install": "Install", "docs_label": "Documentation", "examples_label": "Examples"}
+UI = {"you": "Your PC", "nav_label": "Main", "proof": "Proof", "install": "Install", "docs_label": "Documentation", "examples_label": "Examples"}
 
 INSTALL = """python3 -m venv .venv && source .venv/bin/activate
 pip install sparse-computing
@@ -40,6 +42,10 @@ def docs():
 <a href="quickstart.html"><b>Quickstart</b><span>From zero to a first job, with the console or the CLI.</span></a>
 <a href="api.html"><b>REST API</b><span>Everything the console does, for scripts.</span></a>
 <a href="usecases.html"><b>Use cases</b><span>Where the same placement mechanism applies, and what is and is not shown.</span></a>
+<a href="home.html"><b>Your own PC</b><span>A local page about one machine: cost to leave on, real speed, idle hours, rent-out estimate, signed passport.</span></a>
+<a href="used.html"><b>Buy or sell a GPU</b><span>A signed test the seller attaches and the buyer checks, and what it does not prove.</span></a>
+<a href="agent.html"><b>Your coding agent</b><span>Let an agent ask Sparse about your machine, read-only.</span></a>
+<a href="hosted.html"><b>Hosted verifier</b><span>Check a signed document with no account; countersigned receipts.</span></a>
 <a href="trust.html"><b>Trust and verification</b><span>Run the same job twice, vote, flag the odd device, sign the result.</span></a>
 <a href="compute.html"><b>Compute Engine</b><span>Detect, monitor, compare strategies, offload.</span></a>
 <a href="memory.html"><b>Tiered memory</b><span>Hot, compressed, far: a priced trade-off, not RAM.</span></a>
@@ -227,6 +233,8 @@ print(st.stats())</code></pre>
 <tr><td><code>sparse fleet status|advise|submit|result --hub H:P --token-file F</code></td><td>See the fleet, get recommendations with their evidence, submit and read tasks</td></tr>
 <tr><td><code>sparse serve hub --master-key-file F [--state-file S] [--peer H:P --name N]</code></td><td>Start the fleet hub; with a state file it survives restarts; with a peer it joins an active/standby pair</td></tr>
 <tr><td><code>sparse home [--open]</code></td><td>A local page about this one machine: what it is, cost to leave on, measured speed, idle hours, rent-it-out estimate, signed passport (127.0.0.1 only)</td></tr>
+<tr><td><code>sparse mcp</code></td><td>Model Context Protocol server so a coding agent can ask about this machine; read-only, never signs, no network</td></tr>
+<tr><td><code>sparse hosted serve|account|stats|verify-receipt [--db F --port P --pricing F --trial-ends DATE]</code></td><td>Online verifier, key registry, countersigned receipts and usage ledger; takes no payment; 127.0.0.1 unless told otherwise</td></tr>
 <tr><td><code>sparse dashboard --hub H:P --token-file F</code></td><td>Read-only fleet dashboard on 127.0.0.1, behind a random key</td></tr>
 <tr><td><code>sparse watch --hub H:P --token-file F [--webhook URL]</code></td><td>Print alerts as they fire and clear</td></tr>
 <tr><td><code>sparse token init|issue --master-key-file F [--name N --scopes S --ttl T --max-ops N --max-bytes B]</code></td><td>Create a master key; issue a scoped, expiring, quota-limited credential</td></tr>
@@ -292,3 +300,4 @@ print(st.stats())</code></pre>
     pages_console.render("en")
     pages_trust.render("en")
     pages_home.render("en")
+    pages_you.render("en")

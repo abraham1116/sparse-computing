@@ -87,6 +87,35 @@ sparse accelerate mes_noyaux.py:score --n 4096 --params '{"signals":64}'      # 
 
 Mesuré sur un MacBook Pro 2017 (2 cœurs, GPU Intel intégré) : le CPU vectorisé est 4 à 8 fois plus rapide que l'ancien, résultat identique. Partager un calcul entre CPU et GPU a gagné 1,6 fois sur un noyau, 1,2 fois sur un autre, et a été plus lent que le GPU seul sur le troisième (`benchmarks/results/coexec.json`) : `accelerate` ne partage que s'il a mesuré un gain. Non mesuré : un PC avec carte graphique séparée, NVIDIA, AMD, Linux. Cela n'accélère pas les programmes qui ne sont pas écrits comme noyaux. Les `sin`/`exp` en virgule flottante diffèrent légèrement entre CPU et GPU : ces noyaux restent sur le CPU sauf avec `--allow-rounding`.
 
+## Votre propre PC : `sparse home`
+
+```bash
+sparse home --open
+```
+
+Une page locale sur une seule machine, la vôtre : ce qu'elle est et sa charge ; ce qu'elle coûte à laisser allumée (vous saisissez la puissance en watts et votre tarif, car la plupart des PC n'ont pas de capteur, et elle dit « non mesuré » dans ce cas) ; sa vitesse réelle sur un calcul, sur le CPU, le GPU et les deux, en écartant tout appareil dont la réponse diffère de celle du CPU ; ses heures d'inactivité observées dans le temps (éteint tant que vous ne cliquez pas) ; si louer votre GPU rapporterait plus que l'électricité (elle lit la liste publique d'offres de Vast.ai quand vous cliquez, rien sur vous n'est envoyé) ; et un passeport signé à montrer à un acheteur.
+
+Elle est servie sur `127.0.0.1` uniquement, derrière une clé aléatoire. Rien ne part ailleurs, sauf cette consultation de prix. Pas essayé : Windows, un PC avec une carte NVIDIA séparée (testé sur un MacBook Pro 2017 avec un GPU Intel intégré). Le passeport demande une clé de signature créée une fois avec `sparse attest init`.
+
+Pour acheter ou vendre un GPU avec preuve : le vendeur lance `sparse passport run --out passport.json` avant l'envoi, l'acheteur lance `sparse passport verify passport.json --pubkey CLÉ`. Cela réduit le risque ; ce n'est pas une garantie : une signature ne dit pas qui est le vendeur, une carte GeForce n'a pas de preuve matérielle d'identité, et un succès ne dit pas que la carte est en bon état.
+
+## Pour votre agent de code : `sparse mcp`
+
+`sparse mcp` est un serveur Model Context Protocol (entrée et sortie standard) : un agent comme Claude Code ou Cursor peut répondre à « mon PC peut-il faire tourner ça ? », « combien coûte-t-il à laisser allumé ? » ou « ce rapport est-il authentique ? » pour quelqu'un qui ne tape pas de commande. Ajoutez-le aux réglages MCP de l'agent avec la commande `sparse` et l'argument `mcp`.
+
+Il est en lecture seule volontairement : sept outils (machine et charge, puissance, coût d'électricité et estimation de location à partir de nombres que vous donnez, jamais devinés, un court test de vitesse, la vérification d'un document signé, les heures inactives d'un fichier d'utilisation). Il ne signe jamais, donc l'agent ne peut pas utiliser votre clé privée ; il n'écrit aucun fichier, ne fait aucune requête réseau et ne lance aucune commande. Pas encore essayé avec un vrai client d'agent.
+
+## Couche hébergée : `sparse hosted`
+
+```bash
+sparse hosted account "mon labo"     # affiche une clé d'API une seule fois
+sparse hosted serve --port 8095
+```
+
+Un petit service pour celui qui ne veut rien installer, et pour l'expéditeur qui veut qu'un tiers atteste qu'un document existait. `POST /v1/verify` contrôle tout document Sparse signé sans compte et ne stocke rien. Un compte peut enregistrer une clé publique avec une étiquette, demander un **reçu** (le service contresigne « ce document exact, signé par cette clé, a été vu à ce moment »), archiver le contenu s'il le souhaite, et lire son usage. Chacun peut récupérer un reçu par hash de rapport et le vérifier hors ligne avec `sparse hosted verify-receipt --file receipt.json --notary-pubkey CLÉ`. Si une clé signe deux rapports différents qui prétendent suivre le même rapport précédent, le reçu le dit.
+
+Un reçu ne prouve pas que la mesure est vraie, à qui est la clé (l'étiquette n'est pas vérifiée), ni que la machine a tourné avec un logiciel non modifié. Le service ne prend aucun paiement. Il écoute sur `127.0.0.1` sauf si vous passez `--host` ; mettez du TLS devant avant de l'exposer. Essayé sur un portable, en local uniquement : pas déployé, pas de trafic réel.
+
 ## Algorithmes avec preuve d'identité
 
 `sparse algos` regroupe des algorithmes qui ont chacun une **référence** simple, une ou plusieurs **variantes** plus rapides (numpy, bibliothèque standard, Numba compilé), et une vérification que chaque variante renvoie exactement le résultat de la référence. Une variante qui diffère d'un seul élément est signalée et jamais choisie.
