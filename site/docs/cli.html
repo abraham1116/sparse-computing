@@ -11,6 +11,8 @@
 <tr><td><code>sparse fleet status|advise|submit|result --hub H:P --token-file F</code></td><td>See the fleet, get recommendations with their evidence, submit and read tasks</td></tr>
 <tr><td><code>sparse serve hub --master-key-file F [--state-file S] [--peer H:P --name N]</code></td><td>Start the fleet hub; with a state file it survives restarts; with a peer it joins an active/standby pair</td></tr>
 <tr><td><code>sparse home [--open]</code></td><td>A local page about this one machine: what it is, cost to leave on, measured speed, idle hours, rent-it-out estimate, signed passport (127.0.0.1 only)</td></tr>
+<tr><td><code>sparse team [--lan]</code></td><td>Start the console and fleet hub for a team in one command and print the line other machines run to join</td></tr>
+<tr><td><code>sparse cool</code>, <code>sparse cool run -- CMD</code></td><td>Why a small machine overheats; run heavy jobs one at a time, at low priority, paused while the system throttles the CPU</td></tr>
 <tr><td><code>sparse mcp</code></td><td>Model Context Protocol server so a coding agent can ask about this machine; read-only, never signs, no network</td></tr>
 <tr><td><code>sparse hosted serve|account|stats|verify-receipt [--db F --port P --pricing F --trial-ends DATE]</code></td><td>Online verifier, key registry, countersigned receipts and usage ledger; takes no payment; 127.0.0.1 unless told otherwise</td></tr>
 <tr><td><code>sparse dashboard --hub H:P --token-file F</code></td><td>Read-only fleet dashboard on 127.0.0.1, behind a random key</td></tr>

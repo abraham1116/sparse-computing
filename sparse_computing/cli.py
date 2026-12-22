@@ -127,6 +127,73 @@ def cmd_platform(a):
     return 0
 
 
+def cmd_team(a):
+    from . import team
+    try:
+        t = team.prepare(a.dir, console_port=a.port, hub_port=a.hub_port, lan=a.lan, ttl_days=a.ttl_days)
+    except (RuntimeError, OSError) as e:
+        print(f"sparse team: {e}", file=sys.stderr)
+        return 2
+    print(team.describe(t), flush=True)
+    if a.dry_run:
+        return 0
+    from .platform import server
+    server.main(t.platform_argv())
+    return 0
+
+
+def cmd_cool(a):
+    from . import cool
+    if sys.platform.startswith("win"):
+        print("sparse cool: Windows is not supported yet (it needs file locks and process groups that Windows does not offer the same way)", file=sys.stderr)
+        return 2
+    if a.action == "status":
+        s = cool.status()
+        print(json.dumps(s, indent=2) if a.json else cool.format_status(s))
+        return 0
+    if a.action == "watch":
+        try:
+            while True:
+                print("\033[2J\033[H" + cool.format_status(cool.status()), flush=True)
+                time.sleep(a.every)
+        except KeyboardInterrupt:
+            return 0
+    if a.action == "wait":
+        ok = cool.wait_until_cool(max_load_per_core=a.max_load, min_speed_pct=a.min_speed, timeout_s=a.timeout,
+                                  say=lambda m: print(m, file=sys.stderr, flush=True))
+        print("cool enough" if ok else "timeout: still hot or overloaded")
+        return 0 if ok else 1
+    cmd = list(a.command)
+    opts = argparse.Namespace(nice=a.nice, pause_below=a.pause_below, max_pause=a.max_pause, queue_timeout=a.queue_timeout, start_timeout=a.start_timeout)
+    if cmd and cmd[0].startswith("--") and cmd[0] != "--":                  # options written after `run` land in the command list; take them back
+        head, sep, tail = (cmd[:cmd.index("--")], True, cmd[cmd.index("--") + 1:]) if "--" in cmd else (cmd, False, [])
+        q = argparse.ArgumentParser(prog="sparse cool run", add_help=False)
+        q.add_argument("--nice", type=int, default=a.nice)
+        q.add_argument("--pause-below", type=int, default=a.pause_below)
+        q.add_argument("--max-pause", type=float, default=a.max_pause)
+        q.add_argument("--queue-timeout", type=float, default=a.queue_timeout)
+        q.add_argument("--start-timeout", type=float, default=a.start_timeout)
+        try:
+            opts, extra = q.parse_known_args(head)
+        except SystemExit:
+            return 2
+        cmd = extra + tail
+        if extra and not sep:
+            print(f"sparse cool run: unknown option {extra[0]}; write the command after --", file=sys.stderr)
+            return 2
+    elif cmd[:1] == ["--"]:
+        cmd = cmd[1:]
+    if not cmd:
+        print("sparse cool run: give the command after --, for example: sparse cool run -- pytest -q", file=sys.stderr)
+        return 2
+    r = cool.run_cooled(cmd, niceness=opts.nice, pause_below_pct=opts.pause_below, max_pause_s=opts.max_pause, lock_timeout_s=opts.queue_timeout, start_timeout_s=opts.start_timeout)
+    if r.get("error"):
+        print(f"sparse cool run: {r['error']}", file=sys.stderr)
+    elif r["paused_s"] or r["waited_s"] > 1:
+        print(f"sparse cool run: waited {r['waited_s']} s before starting, paused {r['paused_s']} s while the machine was hot", file=sys.stderr)
+    return r["returncode"]
+
+
 def cmd_dashboard(a):
     from .fleet.dashboard import Dashboard
     d = Dashboard(a.hub, _read_token(a.token_file), port=a.port, min_severity=a.min_severity, webhook=a.webhook).start()
@@ -932,6 +999,28 @@ def main(argv=None):
     p = sub.add_parser("platform", help="account service: sign up, sign in, apps, API keys, usage, billing (`sparse platform serve --help`)")
     p.add_argument("rest", nargs=argparse.REMAINDER)
     p.set_defaults(fn=cmd_platform)
+    p = sub.add_parser("team", help="one command: start the console and the fleet hub for a team, then print the line other machines run to join")
+    p.add_argument("--dir", help="where the key, tokens and database live (default ~/.sparse/team)")
+    p.add_argument("--port", type=int, default=8090, help="console port (always on 127.0.0.1)")
+    p.add_argument("--hub-port", type=int, default=7700)
+    p.add_argument("--lan", action="store_true", help="let other machines on your local network join (plain TCP, no TLS: trusted networks only)")
+    p.add_argument("--ttl-days", type=float, default=30.0, help="how long the node and dashboard credentials last")
+    p.add_argument("--dry-run", action="store_true", help="create the files and print the instructions, start nothing")
+    p.set_defaults(fn=cmd_team)
+    p = sub.add_parser("cool", help="keep a small machine from overheating: see what heats it, queue heavy jobs one at a time, pause them while it is throttled")
+    p.add_argument("action", nargs="?", default="status", choices=["status", "watch", "wait", "run"])
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--every", type=float, default=5.0, help="watch: seconds between refreshes")
+    p.add_argument("--max-load", type=float, default=1.5, help="wait: runnable tasks per core above which the machine counts as overloaded")
+    p.add_argument("--min-speed", type=int, default=75, help="wait: CPU speed limit (percent) below which the machine counts as hot")
+    p.add_argument("--timeout", type=float, default=600.0, help="wait: give up after this many seconds")
+    p.add_argument("--nice", type=int, default=10, help="run: lower the priority of your command by this much (0 to keep it)")
+    p.add_argument("--pause-below", type=int, default=60, help="run: pause your command while the CPU speed limit is under this percent")
+    p.add_argument("--max-pause", type=float, default=900.0, help="run: stop pausing after this many seconds in total")
+    p.add_argument("--queue-timeout", type=float, default=3600.0, help="run: give up waiting for another heavy job after this many seconds")
+    p.add_argument("--start-timeout", type=float, default=120.0, help="run: wait at most this long for a cool, unloaded machine, then start anyway")
+    p.add_argument("command", nargs=argparse.REMAINDER, help="run: the command, after --")
+    p.set_defaults(fn=cmd_cool)
     p = sub.add_parser("dashboard", help="read-only fleet dashboard in your browser (served on 127.0.0.1 only, behind a random key)")
     p.add_argument("--hub", required=True, help="host:port, or h1:p,h2:p for a hub pair")
     p.add_argument("--token-file", required=True, help="scoped token with fleet:read")

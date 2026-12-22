@@ -73,6 +73,7 @@ AGENT_EN = dict(
 <li><code>sparse_rent_estimate</code>: whether renting a GPU out would pay after electricity, from a price you give. No price lookup is made.</li>
 <li><code>sparse_speed_test</code>: one short calculation on the CPU, the GPU and both.</li>
 <li><code>sparse_verify</code>: whether a signed Sparse document is unchanged and signed by the key you expect.</li>
+<li><code>sparse_heat</code>: whether the machine is hot or overloaded, what uses it most, and what would help. It changes nothing.</li>
 <li><code>sparse_waste</code>: idle hours and their cost from a utilisation file you name.</li>
 </ul>
 <h2>What it will not do</h2>
@@ -94,6 +95,7 @@ AGENT_FR = dict(
 <li><code>sparse_rent_estimate</code> : si louer un GPU rapporterait après l'électricité, à partir d'un prix que vous donnez. Aucune consultation de prix.</li>
 <li><code>sparse_speed_test</code> : un court calcul sur le CPU, le GPU et les deux.</li>
 <li><code>sparse_verify</code> : si un document Sparse signé est intact et signé par la clé attendue.</li>
+<li><code>sparse_heat</code> : si la machine chauffe ou est surchargée, ce qui l'utilise le plus et ce qui aiderait. Il ne change rien.</li>
 <li><code>sparse_waste</code> : heures inactives et leur coût à partir d'un fichier d'utilisation que vous nommez.</li>
 </ul>
 <h2>Ce qu'il ne fera pas</h2>

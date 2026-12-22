@@ -101,11 +101,28 @@ Elle est servie sur `127.0.0.1` uniquement, derrière une clé aléatoire. Rien 
 
 Pour acheter ou vendre un GPU avec preuve : le vendeur lance `sparse passport run --out passport.json` avant l'envoi, l'acheteur lance `sparse passport verify passport.json --pubkey CLÉ`. Cela réduit le risque ; ce n'est pas une garantie : une signature ne dit pas qui est le vendeur, une carte GeForce n'a pas de preuve matérielle d'identité, et un succès ne dit pas que la carte est en bon état.
 
+## Pour une équipe : `sparse team`
+
+`sparse team` démarre la console et le hub de flotte dans un seul processus, crée la clé maître et les identifiants au premier lancement, et affiche la ligne à exécuter sur chaque autre machine (`sparse agent --hub HOTE:7700 --token-file node.token`). Il n'écoute que sur cette machine ; `--lan` ouvre le port du hub à votre réseau local, en TCP simple sans TLS : à réserver à un réseau de confiance. Essayé sur une seule machine, en boucle locale.
+
+## Quand la machine surchauffe : `sparse cool`
+
+Plusieurs tâches lourdes en même temps (suites de tests de deux agents de code, une machine virtuelle, un serveur de développement) peuvent faire passer un portable à deux cœurs en bridage thermique : le système réduit le processeur à une fraction de sa vitesse et tout se bloque.
+
+```
+sparse cool                      # verdict, ce qui utilise le plus la machine, ce qui aiderait (ne change rien)
+sparse cool watch                # idem, rafraîchi
+sparse cool wait                 # attend que la machine soit fraîche et non surchargée
+sparse cool run -- pytest -q     # une tâche lourde à la fois sur cette machine, basse priorité, en pause tant qu'elle est bridée
+```
+
+`run` met en pause uniquement la commande que vous lui avez donnée, jamais un autre processus, et cesse de la mettre en pause après un plafond (`--max-pause`) pour qu'une machine chaude ne bloque pas une tâche indéfiniment. Sur Mac, aucune température n'est lisible sans droits administrateur : le signal de chaleur est la limite de vitesse du processeur donnée par le système ; une limite absente est signalée « aucune limite enregistrée », pas comme « fraîche ». Linux lit les zones thermiques quand elles existent. Non pris en charge sous Windows. Essayé sur un seul MacBook de 2017 à deux cœurs.
+
 ## Pour votre agent de code : `sparse mcp`
 
 `sparse mcp` est un serveur Model Context Protocol (entrée et sortie standard) : un agent comme Claude Code ou Cursor peut répondre à « mon PC peut-il faire tourner ça ? », « combien coûte-t-il à laisser allumé ? » ou « ce rapport est-il authentique ? » pour quelqu'un qui ne tape pas de commande. Ajoutez-le aux réglages MCP de l'agent avec la commande `sparse` et l'argument `mcp`.
 
-Il est en lecture seule volontairement : sept outils (machine et charge, puissance, coût d'électricité et estimation de location à partir de nombres que vous donnez, jamais devinés, un court test de vitesse, la vérification d'un document signé, les heures inactives d'un fichier d'utilisation). Il ne signe jamais, donc l'agent ne peut pas utiliser votre clé privée ; il n'écrit aucun fichier, ne fait aucune requête réseau et ne lance aucune commande. Pas encore essayé avec un vrai client d'agent.
+Il est en lecture seule volontairement : huit outils (machine et charge, chaleur et surcharge, puissance, coût d'électricité et estimation de location à partir de nombres que vous donnez, jamais devinés, un court test de vitesse, la vérification d'un document signé, les heures inactives d'un fichier d'utilisation). Il ne signe jamais, donc l'agent ne peut pas utiliser votre clé privée ; il n'écrit aucun fichier, ne fait aucune requête réseau et ne lance aucune commande que vous fournissez (il lit les informations du système par des appels fixes en lecture seule). Pas encore essayé avec un vrai client d'agent.
 
 ## Couche hébergée : `sparse hosted`
 

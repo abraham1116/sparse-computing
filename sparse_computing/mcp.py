@@ -42,6 +42,11 @@ def t_power(args):
     return home.power()
 
 
+def t_cool(args):
+    from . import cool
+    return cool.status(int(_num(args, "top", 1, 20, 8)))
+
+
 def t_cost(args):
     from . import home
     return home.electricity_month(_num(args, "watts", 0, 5000, required=True), _num(args, "hours_per_day", 0, 24, 24),
@@ -91,6 +96,8 @@ TOOLS = {
                        {**OBJ, "properties": {}}),
     "sparse_power": (t_power, "Power draw of this machine if it has a sensor; says plainly that it is not measured when it has none.",
                      {**OBJ, "properties": {}}),
+    "sparse_heat": (t_cool, "Is this machine hot or overloaded: the system's CPU speed limit, temperature where readable, load, swap, what uses the machine most (grouped by application), and what would help. Reads only; it changes nothing and stops nothing.",
+                    {**OBJ, "properties": {"top": {"type": "integer", "minimum": 1, "maximum": 20}}}),
     "sparse_cost_to_leave_on": (t_cost, "Electricity cost per month from a draw in watts, hours per day and a tariff in USD per kWh. Arithmetic only: it never guesses a missing number.",
                                 {**OBJ, "required": ["watts"], "properties": {"watts": {"type": "number"}, "hours_per_day": {"type": "number"}, "usd_per_kwh": {"type": "number"}}}),
     "sparse_rent_estimate": (t_rent, "Whether renting a GPU out would pay after electricity, from a market price per hour you supply, a utilisation percentage, the load in watts and a tariff. Says 'almost nothing' or 'costs more' when that is the answer. No price lookup is made.",

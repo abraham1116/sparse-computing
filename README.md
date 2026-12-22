@@ -99,11 +99,28 @@ A panel also gives the line that adds Sparse to your AI agent (Claude Code, Curs
 
 It is served on `127.0.0.1` only, behind a random key. Nothing is sent anywhere except that one price lookup. Not tried: Windows, a PC with a separate NVIDIA card (tested on one 2017 MacBook Pro with an integrated Intel GPU, where the price lookup correctly says there is no NVIDIA card to compare). The passport needs a signing key made once with `sparse attest init`.
 
+## For a team: `sparse team`
+
+`sparse team` starts the console and the fleet hub in one process, creates the master key and the credentials on first use, and prints the line to run on each other machine (`sparse agent --hub HOST:7700 --token-file node.token`). It listens on this machine only; `--lan` opens the hub port to your local network, which is plain TCP without TLS, so use it on a network you trust. Tried on one machine over loopback.
+
+## When the machine overheats: `sparse cool`
+
+Several heavy jobs at once (test suites from two coding agents, a virtual machine, a dev server) can push a two-core laptop into thermal throttling, where the system cuts the CPU to a fraction of its speed and everything stalls.
+
+```
+sparse cool                      # verdict, what uses the machine most, what would help (changes nothing)
+sparse cool watch                # the same, refreshed
+sparse cool wait                 # block until the machine is cool and not overloaded
+sparse cool run -- pytest -q     # one heavy job at a time on this machine, low priority, paused while throttled
+```
+
+`run` pauses only the command you gave it, never another process, and stops pausing after a cap (`--max-pause`) so a hot machine cannot hold a job forever. On a Mac no temperature is readable without administrator rights, so the heat signal is the system's own CPU speed limit; a missing limit is reported as "no limit recorded", not as cool. Linux reads the thermal zones when present. Not supported on Windows. Tried on one 2017 two-core MacBook.
+
 ## For your coding agent: `sparse mcp`
 
 `sparse mcp` is a Model Context Protocol server (standard input and output), so an agent such as Claude Code or Cursor can answer "can my PC run this?", "what does it cost to leave on?" or "is this report genuine?" for someone who does not type commands. Add it to the agent's MCP settings with the command `sparse` and the argument `mcp`.
 
-It is read-only on purpose: seven tools for machine and load, power, electricity cost and rent-out estimate (arithmetic on numbers you give it, never guessed), one short speed test, a check of a signed document, and idle hours from a utilisation file. It never signs, so the agent cannot use your private key; it writes no file, makes no network request and runs no command. Not tried with a real agent client yet.
+It is read-only on purpose: eight tools for machine and load, heat and overload, power, electricity cost and rent-out estimate (arithmetic on numbers you give it, never guessed), one short speed test, a check of a signed document, and idle hours from a utilisation file. It never signs, so the agent cannot use your private key; it writes no file, makes no network request and runs no command you supply (it reads system information through fixed read-only calls). Not tried with a real agent client yet.
 
 ## Hosted layer: `sparse hosted`
 

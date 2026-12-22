@@ -236,6 +236,8 @@ print(st.stats())</code></pre>
 <tr><td><code>sparse fleet status|advise|submit|result --hub H:P --token-file F</code></td><td>Voir la flotte, obtenir des recommandations avec leurs preuves, soumettre et lire des tâches</td></tr>
 <tr><td><code>sparse serve hub --master-key-file F [--state-file S] [--peer H:P --name N]</code></td><td>Lance le hub de la flotte ; avec un fichier d'état il survit aux redémarrages ; avec un pair il rejoint une paire actif/secours</td></tr>
 <tr><td><code>sparse home [--open]</code></td><td>Une page locale sur cette seule machine : ce qu'elle est, coût d'usage, vitesse mesurée, heures inactives, estimation de location, passeport signé (127.0.0.1 uniquement)</td></tr>
+<tr><td><code>sparse team [--lan]</code></td><td>Démarre la console et le hub de flotte d'une équipe en une commande et affiche la ligne que les autres machines exécutent pour rejoindre</td></tr>
+<tr><td><code>sparse cool</code>, <code>sparse cool run -- CMD</code></td><td>Pourquoi une petite machine chauffe ; lancer les tâches lourdes une par une, à basse priorité, en pause tant que le système bride le CPU</td></tr>
 <tr><td><code>sparse mcp</code></td><td>Serveur Model Context Protocol pour qu'un agent de code interroge cette machine ; lecture seule, ne signe jamais, aucun réseau</td></tr>
 <tr><td><code>sparse hosted serve|account|stats|verify-receipt [--db F --port P --pricing F --trial-ends DATE]</code></td><td>Vérificateur en ligne, registre de clés, reçus contresignés et compteur d'usage ; ne prend aucun paiement ; 127.0.0.1 sauf instruction contraire</td></tr>
 <tr><td><code>sparse dashboard --hub H:P --token-file F</code></td><td>Tableau de bord en lecture seule sur 127.0.0.1, derrière une clé aléatoire</td></tr>
