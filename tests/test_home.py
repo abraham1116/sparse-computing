@@ -156,3 +156,21 @@ def test_watch_endpoint_starts_stops_and_reports(tmp_path):
         assert get(h.port, f"/api/watch?key={k}", host="evil.example")[0] == 403
     finally:
         h.stop()
+
+
+def test_agent_panel_gives_copyable_strings_and_runs_nothing(server):
+    import base64
+    from urllib.parse import parse_qs, urlparse
+    k = server.key
+    st, body = get(server.port, f"/api/agent?key={k}")
+    a = json.loads(body)
+    assert st == 200 and a["claude_code"].startswith("claude mcp add sparse -- ") and a["claude_code"].endswith(" mcp")
+    srv = a["json"]["mcpServers"]["sparse"]
+    assert srv["args"] == ["mcp"]
+    link = urlparse(a["cursor_link"])
+    assert link.scheme == "cursor" and parse_qs(link.query)["name"] == ["sparse"]
+    assert json.loads(base64.b64decode(parse_qs(link.query)["config"][0])) == srv       # the link carries exactly the JSON shown
+    assert "read-only" in a["note"].lower() and a["asks"]
+    assert get(server.port, f"/api/agent?key={k}", method="POST", headers={"Content-Length": "0"})[0] in (404, 405)
+    st, page = get(server.port, f"/?key={k}")
+    assert b"Connect your AI agent" in page

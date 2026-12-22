@@ -10,6 +10,7 @@ EN = dict(
 <h2>What it shows</h2>
 <ul>
 <li><b>What the machine is.</b> Processor, cores, memory, GPUs, how busy it is right now, and the limits Sparse sees.</li>
+<li><b>Your AI agent.</b> A panel gives the exact line to add Sparse to Claude Code, a link for Cursor (not tried in Cursor yet) and the JSON for any other agent that supports MCP, with examples of what to ask. Afterwards you can just ask your agent instead of reading the page. It is read-only: see <a href="agent.html">Your coding agent</a>.</li>
 <li><b>What it costs to leave on.</b> You type the draw in watts (a wall meter reads it) and your tariff per kWh; it does the arithmetic. Most PCs have no power sensor, and then it says <i>not measured</i>; it never substitutes a rated power.</li>
 <li><b>How fast it really is.</b> One calculation timed on the CPU, the GPU and both. A device whose answer differs from the CPU's is shown and not chosen. One kernel, one machine, one moment: not a general benchmark.</li>
 <li><b>Is it idle?</b> Off until you click. It reads the GPU (or the CPU when there is no readable GPU) every few seconds into a file on this machine and counts only observed time: a pause between sessions is a gap, not idle time. Give a price per hour to see what the idle hours cost.</li>
@@ -32,6 +33,7 @@ FR = dict(
 <h2>Ce qu'elle montre</h2>
 <ul>
 <li><b>Ce qu'est la machine.</b> Processeur, cœurs, mémoire, GPU, sa charge à l'instant, et les limites que Sparse voit.</li>
+<li><b>Votre agent d'IA.</b> Un panneau donne la ligne exacte pour ajouter Sparse à Claude Code, un lien pour Cursor (pas encore essayé dans Cursor) et le JSON pour tout autre agent compatible MCP, avec des exemples de questions. Ensuite, vous pouvez simplement demander à votre agent plutôt que lire la page. Il est en lecture seule : voir <a href="agent.html">Votre agent de code</a>.</li>
 <li><b>Ce qu'elle coûte à laisser allumée.</b> Vous saisissez la puissance en watts (un wattmètre de prise la donne) et votre tarif au kWh ; elle fait le calcul. La plupart des PC n'ont pas de capteur de puissance : elle dit alors <i>non mesuré</i> et ne remplace jamais par une puissance nominale.</li>
 <li><b>Sa vitesse réelle.</b> Un calcul chronométré sur le CPU, le GPU et les deux. Un appareil dont la réponse diffère de celle du CPU est montré et non retenu. Un noyau, une machine, un instant : pas un benchmark général.</li>
 <li><b>Est-elle inactive ?</b> Éteint tant que vous ne cliquez pas. Elle lit le GPU (ou le CPU s'il n'y a pas de GPU lisible) toutes les quelques secondes dans un fichier sur cette machine et ne compte que le temps observé : une pause entre deux sessions est un trou, pas du temps inactif. Donnez un prix par heure pour voir ce que coûtent les heures inactives.</li>

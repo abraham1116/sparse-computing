@@ -16,14 +16,17 @@ Rules, kept on purpose:
 """
 from __future__ import annotations
 
+import base64
 import http.server
 import json
 import re
 import secrets
+import shlex
+import shutil
 import statistics
 import threading
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 HOURS_PER_MONTH = 730.0
 DEFAULT_HOST_SHARE = 0.85          # assumed: the share of the renter's price a host keeps (one unverified source); you can change it
@@ -88,6 +91,19 @@ def machine() -> dict:
     return {"os": node.os, "arch": node.arch, "cpu": cpu.name if cpu else None, "cores": cpu.capacity if cpu else None,
             "ram_total": snap.get("ram_total"), "ram_used_percent": snap.get("ram_used_percent"), "cpu_percent": snap.get("cpu_percent"),
             "gpus": gpus, "idle": underused(snap), "limitations": limitations(node)}
+
+
+def agent_setup() -> dict:
+    """What to type or click to let a coding agent ask Sparse about this machine (`sparse mcp`, read-only). Nothing is run or
+    written here: these are strings to copy. The Cursor link uses Cursor's documented install-link format (name plus a
+    base64 config); it has not been tried in Cursor."""
+    exe = shutil.which("sparse") or "sparse"
+    server = {"command": exe, "args": ["mcp"]}
+    link = "cursor://anysphere.cursor-deeplink/mcp/install?name=sparse&config=" + quote(base64.b64encode(json.dumps(server).encode()).decode(), safe="")
+    return {"claude_code": f"claude mcp add sparse -- {shlex.quote(exe)} mcp", "json": {"mcpServers": {"sparse": server}}, "cursor_link": link,
+            "asks": ["Is my PC idle right now?", "What does it cost to leave my PC on at 60 W with a tariff of 0.20 per kWh?",
+                     "Run a speed test on my CPU and GPU and tell me which is faster.", "Is this signed report genuine? (paste the JSON)"],
+            "note": "Read-only: the agent can look at this machine and do arithmetic. It cannot sign, write files, use the network or run commands."}
 
 
 def devices() -> list[dict]:
@@ -207,13 +223,20 @@ section{background:var(--paper);border:1px solid var(--ink);padding:14px 16px}
 .mute{color:var(--mute)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
 .kpis{display:flex;gap:28px;flex-wrap:wrap}.kpis b{font:400 28px var(--serif);display:block}
 table{border-collapse:collapse}td,th{text-align:left;padding:3px 14px 3px 0}th{color:var(--mute);font-weight:400}
-button{font:inherit;background:var(--mark);color:#12233f;border:1px solid var(--ink);padding:6px 12px;cursor:pointer}button:disabled{opacity:.5}
+button{font:inherit;background:var(--mark);color:#12233f;border:1px solid var(--ink);padding:6px 12px;cursor:pointer}button:disabled{opacity:.5}pre{background:var(--ink);color:var(--paper);padding:8px 10px;overflow:auto;margin:4px 0 10px;white-space:pre-wrap}.agent p{margin:6px 0}
 input{font:inherit;width:90px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:3px 6px}
 label{margin-right:14px;display:inline-block}.out{margin-top:8px}.tag{padding:1px 6px;border:1px solid currentColor}
 </style></head><body>
 <header><h1>My PC</h1><span class="mute">Local page. Served on 127.0.0.1 only. Nothing leaves this machine unless you click "look up the market price".</span></header>
 <main>
 <section><h2>What it is</h2><div class="kpis" id="kpis">reading…</div><p id="gpus"></p><p id="idle" class="mute"></p></section>
+<section><h2>Connect your AI agent</h2>
+<p class="mute">So you can just ask. Your agent (Claude Code, Cursor, or another that supports MCP) can then answer questions about this machine. It is read-only: it cannot sign, write files, use the network or run commands.</p>
+<div class="agent">
+<p><b>Claude Code</b>, in a terminal: <button class="cp" data-from="ag-cc">Copy</button></p><pre id="ag-cc"></pre>
+<p><b>Cursor</b>: <a id="ag-cursor" href="#">Add to Cursor</a> <span class="mute">(not tried in Cursor yet)</span></p>
+<p><b>Any other agent</b>, in its MCP settings: <button class="cp" data-from="ag-json">Copy</button></p><pre id="ag-json"></pre>
+<p class="mute">Then ask, for example: <span id="ag-asks"></span></p></div></section>
 <section><h2>What it costs to leave on</h2>
 <p class="mute" id="powernote"></p>
 <label>draw at idle, watts <input id="w" type="number" min="0" placeholder="e.g. 60"></label>
@@ -254,6 +277,13 @@ async function load(){
  const p=await api("power");$("powernote").textContent=p.measured?("Power sensors found: "+p.sources.join(", ")+". Sparse measures a command's draw with `sparse energy`."):p.note;
  window.GPU0=(m.gpus.find(g=>!g.integrated)||m.gpus[0]||{}).name||"";
 }
+async function agent(){
+ const a=await api("agent");if(a.error)return;
+ $("ag-cc").textContent=a.claude_code;$("ag-json").textContent=JSON.stringify(a.json,null,1);
+ if(a.cursor_link.startsWith("cursor://"))$("ag-cursor").href=a.cursor_link;
+ $("ag-asks").innerHTML=a.asks.map(q=>"“"+esc(q)+"”").join(" · ");
+ for(const b of document.querySelectorAll(".cp"))b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($(b.dataset.from).textContent);b.textContent="Copied"};
+}
 async function cost(){
  for(const id of ["w","h","t","lw","u","hs"])localStorage.setItem("sparse_"+id,$(id).value);
  const c=await api(`cost?w=${num("w")??""}&h=${num("h")??24}&t=${num("t")??""}`);
@@ -288,7 +318,7 @@ $("pp").onclick=async()=>{const b=$("pp");b.disabled=true;$("ppout").textContent
  if(r.status!=="ok"){$("ppout").innerHTML=`<span class="warn">${esc(r.note||r.error)}</span>`;return}
  const url=URL.createObjectURL(new Blob([JSON.stringify(r.signed,null,1)],{type:"application/json"}));
  $("ppout").innerHTML=`verdict: <b class="${r.verdict=="pass"?"ok":"warn"}">${esc(r.verdict.toUpperCase())}</b><br>${r.reasons.map(x=>"· "+esc(x)).join("<br>")}<br>signed by public key ${esc(r.pubkey.slice(0,16))}… · passport ${esc(r.sha.slice(0,16))}…<br><a href="${url}" download="passport.json">download passport.json</a>`};
-load();cost();wshow();
+load();agent();cost();wshow();
 </script></body></html>"""
 
 
@@ -348,6 +378,8 @@ class Home:
                         return self._send(200, {**machine(), "devices": devices()})
                     if path == "/api/power":
                         return self._send(200, power())
+                    if path == "/api/agent":
+                        return self._send(200, agent_setup())
                     if path == "/api/cost":
                         return self._send(200, electricity_month(self._num(q, "w"), self._num(q, "h") if self._num(q, "h") is not None else 24.0, self._num(q, "t")))
                     if path == "/api/watch":

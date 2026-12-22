@@ -95,6 +95,8 @@ sparse home --open
 
 Une page locale sur une seule machine, la vôtre : ce qu'elle est et sa charge ; ce qu'elle coûte à laisser allumée (vous saisissez la puissance en watts et votre tarif, car la plupart des PC n'ont pas de capteur, et elle dit « non mesuré » dans ce cas) ; sa vitesse réelle sur un calcul, sur le CPU, le GPU et les deux, en écartant tout appareil dont la réponse diffère de celle du CPU ; ses heures d'inactivité observées dans le temps (éteint tant que vous ne cliquez pas) ; si louer votre GPU rapporterait plus que l'électricité (elle lit la liste publique d'offres de Vast.ai quand vous cliquez, rien sur vous n'est envoyé) ; et un passeport signé à montrer à un acheteur.
 
+Un panneau donne aussi la ligne qui ajoute Sparse à votre agent d'IA (Claude Code, Cursor ou tout client MCP) pour que vous puissiez simplement lui demander ; voir `sparse mcp` plus bas.
+
 Elle est servie sur `127.0.0.1` uniquement, derrière une clé aléatoire. Rien ne part ailleurs, sauf cette consultation de prix. Pas essayé : Windows, un PC avec une carte NVIDIA séparée (testé sur un MacBook Pro 2017 avec un GPU Intel intégré). Le passeport demande une clé de signature créée une fois avec `sparse attest init`.
 
 Pour acheter ou vendre un GPU avec preuve : le vendeur lance `sparse passport run --out passport.json` avant l'envoi, l'acheteur lance `sparse passport verify passport.json --pubkey CLÉ`. Cela réduit le risque ; ce n'est pas une garantie : une signature ne dit pas qui est le vendeur, une carte GeForce n'a pas de preuve matérielle d'identité, et un succès ne dit pas que la carte est en bon état.

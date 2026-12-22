@@ -4,6 +4,7 @@
 <h2>What it shows</h2>
 <ul>
 <li><b>What the machine is.</b> Processor, cores, memory, GPUs, how busy it is right now, and the limits Sparse sees.</li>
+<li><b>Your AI agent.</b> A panel gives the exact line to add Sparse to Claude Code, a link for Cursor (not tried in Cursor yet) and the JSON for any other agent that supports MCP, with examples of what to ask. Afterwards you can just ask your agent instead of reading the page. It is read-only: see <a href="agent.html">Your coding agent</a>.</li>
 <li><b>What it costs to leave on.</b> You type the draw in watts (a wall meter reads it) and your tariff per kWh; it does the arithmetic. Most PCs have no power sensor, and then it says <i>not measured</i>; it never substitutes a rated power.</li>
 <li><b>How fast it really is.</b> One calculation timed on the CPU, the GPU and both. A device whose answer differs from the CPU's is shown and not chosen. One kernel, one machine, one moment: not a general benchmark.</li>
 <li><b>Is it idle?</b> Off until you click. It reads the GPU (or the CPU when there is no readable GPU) every few seconds into a file on this machine and counts only observed time: a pause between sessions is a gap, not idle time. Give a price per hour to see what the idle hours cost.</li>
