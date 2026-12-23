@@ -12,7 +12,10 @@ T = {
   eyebrow="The toolbox for your compute · v{v} · open source",
   h1a="Get more from your compute.", h1b="Know what you got.",
   sub="One free toolbox. It measures what your GPUs and servers really deliver, finds what you waste, and signs the proof so anyone can check it. Start on your own PC in one command, or point it at a team's machines. Early stage: one 2017 laptop, no customers yet.",
-  start="Get started", docs="Read the docs", solo="Only one PC?", solo_link="Start here",
+  start="Open your PC page", docs="Read the docs", solo="Only one PC?", solo_link="Start here",
+  assure=["Nothing leaves your machine unless you click","Read-only: nothing is signed without you","No account · free · Apache-2.0"],
+  shot_title="sparse home · running on your own machine", shot_alt="The sparse home page: this computer, its heat status, how busy it is and what it costs to leave on",
+  shot_note="A real screenshot of sparse home on the one 2017 laptop this was built on, at a moment when it was getting warm.",
   card_title="Acceptance report · sparse-acceptance/1", card_tag="EXAMPLE, MADE UP", card_stamp="INCOMPLETE", card_verdict="2 of 3 limits met, 1 not measurable",
   card_rows=[("duration ≥ 3600 s","3600 s","p","PASS"),("gpu_count = 1","1 found","p","PASS"),("max_temp ≤ 85 °C","no sensor","w","NOT MEASURED"),("uncorrected ECC = 0","0 errors","p","PASS")],
   card_sig="<b>spec</b> sha256 9c1e…a47f · <b>signed</b> Ed25519 · <b>key</b> caf2…564b", card_rule="An incomplete result never counts as a pass.",
@@ -24,9 +27,9 @@ T = {
        ["sparse waste","sparse accept"],[("Console","docs/console.html"),("Fleet","docs/fleet.html"),("Operations","docs/operations.html")])],
   kit_eye="The toolbox", kit_h="Four jobs, one set of tools.",
   kit=[("Prove",[("sparse accept","check a GPU against limits agreed in advance"),("sparse replay","re-run an AI decision and compare"),("sparse passport","a signed record of one machine"),("sparse hosted","check a signed report online")]),
-       ("Find waste",[("sparse waste","idle GPU hours and what they cost"),("sparse budget","forecast a job, check an invoice"),("sparse energy","electricity a command used")]),
+       ("Find waste",[("sparse waste","idle GPU hours and what they cost"),("sparse budget","forecast a job, check an invoice"),("sparse energy","electricity a command used"),("sparse cool","why a PC overheats; one heavy job at a time")]),
        ("Run faster",[("sparse accelerate","CPU, GPU or both, only if faster"),("sparse algos","fast algorithms, same result"),("sparse optimize","the cheapest way to run a job")]),
-       ("Use it your way",[("sparse home","a page about your PC"),("sparse mcp","let your AI agent ask"),("sparse platform","accounts, API keys, usage")])],
+       ("Use it your way",[("sparse home","a page about your PC"),("sparse mcp","let your AI agent ask"),("sparse team","one command for a small team"),("sparse platform","accounts, API keys, usage")])],
   not_eye="Not shown yet", not_h="The open limits.",
   nots=[("No real NVIDIA GPU yet.","Readings written from the docs, never run on hardware."),
         ("No customer yet.","Built and measured on one 2017 laptop."),
@@ -45,7 +48,10 @@ T = {
   eyebrow="La boîte à outils de votre calcul · v{v} · open source",
   h1a="Tirez plus de votre calcul.", h1b="Sachez ce que vous avez reçu.",
   sub="Une seule boîte à outils, libre et gratuite. Elle mesure ce que vos GPU et serveurs livrent vraiment, trouve ce que vous gaspillez et signe la preuve pour que chacun puisse la vérifier. Commencez sur votre PC en une commande, ou branchez-la sur les machines d'une équipe. Stade précoce : un portable de 2017, aucun client.",
-  start="Commencer", docs="Lire la documentation", solo="Une seule machine ?", solo_link="Commencez ici",
+  start="Ouvrir la page de votre PC", docs="Lire la documentation", solo="Une seule machine ?", solo_link="Commencez ici",
+  assure=["Rien ne quitte votre machine sans votre clic","Lecture seule : rien n'est signé sans vous","Sans compte · gratuit · Apache-2.0"],
+  shot_title="sparse home · sur votre propre machine", shot_alt="La page sparse home : cet ordinateur, son état de chaleur, sa charge et ce qu'il coûte à laisser allumé",
+  shot_note="Une vraie capture de sparse home sur le seul portable de 2017 qui a servi à tout construire, à un moment où il chauffait.",
   card_title="Rapport d'acceptation · sparse-acceptance/1", card_tag="EXEMPLE, VALEURS INVENTÉES", card_stamp="INCOMPLET", card_verdict="2 limites sur 3 respectées, 1 non mesurable",
   card_rows=[("duration ≥ 3600 s","3600 s","p","RÉUSSI"),("gpu_count = 1","1 trouvé","p","RÉUSSI"),("max_temp ≤ 85 °C","pas de capteur","w","NON MESURÉ"),("uncorrected ECC = 0","0 erreur","p","RÉUSSI")],
   card_sig="<b>spec</b> sha256 9c1e…a47f · <b>signé</b> Ed25519 · <b>clé</b> caf2…564b", card_rule="Un résultat incomplet ne compte jamais comme réussi.",
@@ -57,9 +63,9 @@ T = {
        ["sparse waste","sparse accept"],[("Console","docs/console.html"),("Flotte","docs/fleet.html"),("Exploitation","docs/operations.html")])],
   kit_eye="La boîte à outils", kit_h="Quatre métiers, un seul jeu d'outils.",
   kit=[("Prouver",[("sparse accept","contrôler un GPU selon des limites convenues"),("sparse replay","repasser une décision d'IA et comparer"),("sparse passport","un dossier signé d'une machine"),("sparse hosted","vérifier un rapport signé en ligne")]),
-       ("Trouver le gaspillage",[("sparse waste","heures de GPU inutilisées et leur coût"),("sparse budget","prévoir un travail, contrôler une facture"),("sparse energy","électricité d'une commande")]),
+       ("Trouver le gaspillage",[("sparse waste","heures de GPU inutilisées et leur coût"),("sparse budget","prévoir un travail, contrôler une facture"),("sparse energy","électricité d'une commande"),("sparse cool","pourquoi un PC chauffe ; un seul gros travail à la fois")]),
        ("Aller plus vite",[("sparse accelerate","CPU, GPU ou les deux, si c'est plus rapide"),("sparse algos","algorithmes rapides, même résultat"),("sparse optimize","la façon la moins chère de lancer un travail")]),
-       ("À votre façon",[("sparse home","une page sur votre PC"),("sparse mcp","laisser votre agent d'IA demander"),("sparse platform","comptes, clés d'API, usage")])],
+       ("À votre façon",[("sparse home","une page sur votre PC"),("sparse mcp","laisser votre agent d'IA demander"),("sparse team","une commande pour une petite équipe"),("sparse platform","comptes, clés d'API, usage")])],
   not_eye="Pas encore montré", not_h="Les limites ouvertes.",
   nots=[("Pas encore de vrai GPU NVIDIA.","Lectures écrites d'après la doc, jamais lancées sur le matériel."),
         ("Pas encore de client.","Construit et mesuré sur un seul portable de 2017."),
@@ -93,11 +99,16 @@ def render(lang: str, ctx: dict, version: str) -> str:
 <p class="sub">{t["sub"]}</p>
 <pre class="install" id="inst" tabindex="0"><button class="copy" data-copy="inst" type="button">Copy</button>{E(START_CMDS)}</pre>
 <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="{start_href}">{t["start"]}</a><a class="btn ghost" href="docs/index.html">{t["docs"]}</a></div>
+<p class="assure">{"".join("<span>" + E(a) + "</span>" for a in t["assure"])}</p>
 </div><div class="hr"><div class="rc"><div class="rc-top"><span>{E(t["card_title"])}</span><span class="tag">{E(t["card_tag"])}</span></div>
 <div class="rc-verdict"><span class="stamp">{E(t["card_stamp"])}</span><h3>{E(t["card_verdict"])}</h3></div>
 <div class="rc-rows">{card_rows}</div><div class="heat" aria-hidden="true">{heat}</div>
 <div class="rc-sig">{t["card_sig"]}</div><div class="rc-rule">{E(t["card_rule"])}</div></div>
 <p class="rc-note">{E(t["card_note"])}</p></div></div></div>''')
+    cells = "".join(f"<div><b>{E(n)}</b><span>{E(c)}</span></div>" for n, c in t["stats"])
+    p.append(f'''<section class="see" id="proof"><div class="wrap"><div class="shotframe"><div class="bar"><i></i><i></i><i></i><span>{E(t["shot_title"])}</span></div>
+<img src="{pre}assets/home-hero.png" alt="{E(t["shot_alt"])}" width="1568" height="633" loading="lazy"></div><p class="shot-note">{E(t["shot_note"])}</p>
+<p class="eyebrow" style="margin-top:44px">{t["eyeproof"]}</p><div class="strip">{cells}</div><p class="strip-note">{t["strip_note"]}</p></div></section>''')
     cards = ""
     for n, (h, b, cmds, links) in enumerate(t["go"], 1):
         lk = " · ".join(f'<a href="{href}">{E(name)}</a>' for name, href in links)
@@ -108,11 +119,6 @@ def render(lang: str, ctx: dict, version: str) -> str:
     for verb, tools in t["kit"]:
         kit += f'<div class="kitcol"><h3>{E(verb)}</h3>' + "".join(f'<p><code>{E(c)}</code><span>{E(d)}</span></p>' for c, d in tools) + "</div>"
     p.append(f'''<section id="toolbox"><div class="wrap"><p class="eyebrow">{t["kit_eye"]}</p><h2>{t["kit_h"]}</h2><div class="kit">{kit}</div></div></section>''')
-    cells = "".join(f"<div><b>{E(n)}</b><span>{E(c)}</span></div>" for n, c in t["stats"])
-    p.append(f'''<section id="proof"><div class="wrap">
-<p class="eyebrow">{t["eyeproof"]}</p><h2>{t["proof_h"]}</h2>
-<div class="strip">{cells}</div><p class="strip-note">{t["strip_note"]}</p>
-</div></section>''')
     nots = "".join(f"<div><b>{E(a)}</b><br>{E(b)}</div>" for a, b in t["nots"])
     p.append(f'''<section class="honest"><div class="wrap"><p class="eyebrow">{t["not_eye"]}</p><h2>{t["not_h"]}</h2><div class="limits">{nots}</div></div></section>''')
     links = " · ".join(f'<a href="{h}">{E(n)}</a>' for n, h in t["links"])

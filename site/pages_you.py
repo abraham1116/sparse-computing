@@ -150,7 +150,56 @@ sparse hosted serve --port 8095    # 127.0.0.1 sauf si vous passez --host</pre>
           ("Vérifier un reçu", '<span class="k">$ sparse hosted verify-receipt\n  --file receipt.json\n  --notary-pubkey CLÉ</span>')],
 )
 
-PAGES = {"used": (USED_EN, USED_FR), "agent": (AGENT_EN, AGENT_FR), "hosted": (HOSTED_EN, HOSTED_FR)}
+COOL_EN = dict(
+    title="Keep a hot PC working",
+    lead="<code>sparse cool</code> tells you why your computer is slow or hot, and runs heavy jobs one at a time, gently, so several tasks stop fighting each other.",
+    body='''<div class="callout warn"><b>Early software</b>Tried on one 2017 MacBook Pro. In one trial with two jobs, queueing them lowered the load; it did not prove a lower temperature, because that machine did not throttle during the trial and a Mac gives no temperature without admin rights. Not tried on Windows (not supported) or on a server.</div>
+<h2>See what is wrong</h2>
+<p><code>sparse cool</code> reads the processor speed limit the system has set (a throttled Mac may run at a quarter of its speed), the load, the swap in use, and which apps use the most. It says <i>ok</i>, <i>warm</i> or <i>hot</i> and gives reasons. A missing reading is shown as "no limit recorded", never as "cool".</p>
+<h2>Run one heavy job at a time</h2>
+<pre>sparse cool run -- pytest
+sparse cool run --nice 10 -- ./build.sh</pre>
+<ul>
+<li>A lock file in <code>~/.sparse</code> makes terminals and agents wait their turn.</li>
+<li>The job starts only when the machine has cooled, at a lower priority.</li>
+<li>If the speed limit falls under 60&nbsp;% (or a temperature reads 90&nbsp;°C or more), the job is paused, never killed, for at most 15 minutes, then resumed.</li>
+</ul>
+<h2>Other commands</h2>
+<ul>
+<li><code>sparse cool watch</code> refreshes the reading; <code>sparse cool wait</code> blocks until the machine is cool.</li>
+<li><code>sparse cool --json</code> for scripts. Your agent can ask the same thing through <code>sparse mcp</code> (the <code>sparse_heat</code> tool), and <a href="home.html">sparse home</a> shows it as a panel.</li>
+</ul>
+<h2>What it does not do</h2>
+<p>It never closes an app or changes a setting: it only suggests. It pauses only the job it started. It does not cool the hardware, and it cannot tell you the temperature when the system does not give it.</p>''',
+    rail=[("Look", '<span class="k">$ sparse cool</span>'),
+          ("Queue a job", '<span class="k">$ sparse cool run -- pytest</span>')],
+)
+COOL_FR = dict(
+    title="Garder un PC chaud au travail",
+    lead="<code>sparse cool</code> dit pourquoi votre ordinateur est lent ou chaud, et lance les gros travaux un par un, doucement, pour que plusieurs tâches cessent de se gêner.",
+    body='''<div class="callout warn"><b>Logiciel jeune</b>Essayé sur un seul MacBook Pro 2017. Dans un essai avec deux travaux, la mise en file a baissé la charge ; cela n'a pas prouvé une température plus basse, car cette machine n'a pas ralenti pendant l'essai et un Mac ne donne pas la température sans droits d'administrateur. Pas essayé sous Windows (non pris en charge) ni sur un serveur.</div>
+<h2>Voir ce qui ne va pas</h2>
+<p><code>sparse cool</code> lit la limite de vitesse du processeur fixée par le système (un Mac bridé peut tourner au quart de sa vitesse), la charge, le swap utilisé et les applications qui consomment le plus. Il répond <i>ok</i>, <i>tiède</i> ou <i>chaud</i> avec les raisons. Une mesure absente s'affiche « aucune limite relevée », jamais « frais ».</p>
+<h2>Lancer un gros travail à la fois</h2>
+<pre>sparse cool run -- pytest
+sparse cool run --nice 10 -- ./build.sh</pre>
+<ul>
+<li>Un fichier verrou dans <code>~/.sparse</code> fait attendre son tour aux terminaux et aux agents.</li>
+<li>Le travail ne démarre que lorsque la machine a refroidi, avec une priorité plus basse.</li>
+<li>Si la limite de vitesse tombe sous 60&nbsp;% (ou si une température atteint 90&nbsp;°C), le travail est mis en pause, jamais tué, au plus 15 minutes, puis repris.</li>
+</ul>
+<h2>Autres commandes</h2>
+<ul>
+<li><code>sparse cool watch</code> rafraîchit la mesure ; <code>sparse cool wait</code> bloque jusqu'à ce que la machine soit fraîche.</li>
+<li><code>sparse cool --json</code> pour les scripts. Votre agent peut poser la même question via <code>sparse mcp</code> (l'outil <code>sparse_heat</code>), et <a href="home.html">sparse home</a> l'affiche dans un panneau.</li>
+</ul>
+<h2>Ce qu'il ne fait pas</h2>
+<p>Il ne ferme jamais une application ni ne change un réglage : il suggère seulement. Il ne met en pause que le travail qu'il a lancé. Il ne refroidit pas le matériel, et ne peut pas donner la température quand le système ne la fournit pas.</p>''',
+    rail=[("Regarder", '<span class="k">$ sparse cool</span>'),
+          ("Mettre en file", '<span class="k">$ sparse cool run -- pytest</span>')],
+)
+
+PAGES = {"used": (USED_EN, USED_FR), "agent": (AGENT_EN, AGENT_FR), "hosted": (HOSTED_EN, HOSTED_FR), "cool": (COOL_EN, COOL_FR)}
 
 
 def render(lang: str) -> None:

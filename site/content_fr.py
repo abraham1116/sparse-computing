@@ -10,7 +10,7 @@ import pages_trust
 
 NAV_GROUPS = [
     ("Démarrer", [("index", "Vue d'ensemble"), ("quickstart", "Démarrage rapide"), ("usecases", "Cas d'usage")]),
-    ("Pour une machine", [("home", "Votre propre PC"), ("used", "Acheter ou vendre un GPU"), ("agent", "Votre agent de code")]),
+    ("Pour une machine", [("home", "Votre propre PC"), ("cool", "Un PC qui chauffe"), ("used", "Acheter ou vendre un GPU"), ("agent", "Votre agent de code")]),
     ("Console", [("console", "Console et comptes"), ("api", "API REST")]),
     ("Moteurs", [("planner", "Planificateur"), ("fleet", "Flotte"), ("compute", "Compute Engine"), ("memory", "Mémoire à étages"), ("runtime", "Runtime Engine"), ("accelerators", "Accélérateurs"), ("interconnect", "Interconnexion"), ("trust", "Confiance et vérification"), ("hosted", "Vérificateur hébergé")]),
     ("Exploitation", [("operations", "Exploitation")]),
@@ -46,6 +46,7 @@ def docs():
 <a href="api.html"><b>API REST</b><span>Tout ce que fait la console, pour les scripts.</span></a>
 <a href="usecases.html"><b>Cas d'usage</b><span>Où le même mécanisme de placement s'applique, et ce qui est montré ou non.</span></a>
 <a href="home.html"><b>Votre propre PC</b><span>Une page locale sur une machine : coût d'usage, vitesse réelle, heures inactives, estimation de location, passeport signé.</span></a>
+<a href="cool.html"><b>Un PC qui chauffe</b><span>Voir pourquoi il est lent ou chaud, et lancer les gros travaux un par un.</span></a>
 <a href="used.html"><b>Acheter ou vendre un GPU</b><span>Un test signé que le vendeur joint et que l'acheteur vérifie, et ce qu'il ne prouve pas.</span></a>
 <a href="agent.html"><b>Votre agent de code</b><span>Laissez un agent interroger Sparse sur votre machine, en lecture seule.</span></a>
 <a href="hosted.html"><b>Vérificateur hébergé</b><span>Vérifier un document signé sans compte ; reçus contresignés.</span></a>

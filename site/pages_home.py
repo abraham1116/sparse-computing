@@ -10,6 +10,7 @@ EN = dict(
 <h2>What it shows</h2>
 <ul>
 <li><b>What the machine is.</b> Processor, cores, memory, GPUs, how busy it is right now, and the limits Sparse sees.</li>
+<li><b>Why it is slow or hot.</b> A status at the top (looks fine, getting warm, too hot or overloaded) with the reasons, the apps using the most, and suggestions you carry out yourself. Read-only; <a href="cool.html">sparse cool</a> does the same from the terminal.</li>
 <li><b>Your AI agent.</b> A panel gives the exact line to add Sparse to Claude Code, a link for Cursor (not tried in Cursor yet) and the JSON for any other agent that supports MCP, with examples of what to ask. Afterwards you can just ask your agent instead of reading the page. It is read-only: see <a href="agent.html">Your coding agent</a>.</li>
 <li><b>What it costs to leave on.</b> You type the draw in watts (a wall meter reads it) and your tariff per kWh; it does the arithmetic. Most PCs have no power sensor, and then it says <i>not measured</i>; it never substitutes a rated power.</li>
 <li><b>How fast it really is.</b> One calculation timed on the CPU, the GPU and both. A device whose answer differs from the CPU's is shown and not chosen. One kernel, one machine, one moment: not a general benchmark.</li>
@@ -33,6 +34,7 @@ FR = dict(
 <h2>Ce qu'elle montre</h2>
 <ul>
 <li><b>Ce qu'est la machine.</b> Processeur, cœurs, mémoire, GPU, sa charge à l'instant, et les limites que Sparse voit.</li>
+<li><b>Pourquoi elle est lente ou chaude.</b> Un état en haut (tout va bien, elle chauffe, trop chaude ou surchargée) avec les raisons, les applications les plus gourmandes et des suggestions que vous appliquez vous-même. Lecture seule ; <a href="cool.html">sparse cool</a> fait de même depuis le terminal.</li>
 <li><b>Votre agent d'IA.</b> Un panneau donne la ligne exacte pour ajouter Sparse à Claude Code, un lien pour Cursor (pas encore essayé dans Cursor) et le JSON pour tout autre agent compatible MCP, avec des exemples de questions. Ensuite, vous pouvez simplement demander à votre agent plutôt que lire la page. Il est en lecture seule : voir <a href="agent.html">Votre agent de code</a>.</li>
 <li><b>Ce qu'elle coûte à laisser allumée.</b> Vous saisissez la puissance en watts (un wattmètre de prise la donne) et votre tarif au kWh ; elle fait le calcul. La plupart des PC n'ont pas de capteur de puissance : elle dit alors <i>non mesuré</i> et ne remplace jamais par une puissance nominale.</li>
 <li><b>Sa vitesse réelle.</b> Un calcul chronométré sur le CPU, le GPU et les deux. Un appareil dont la réponse diffère de celle du CPU est montré et non retenu. Un noyau, une machine, un instant : pas un benchmark général.</li>

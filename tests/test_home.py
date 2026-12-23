@@ -174,3 +174,12 @@ def test_agent_panel_gives_copyable_strings_and_runs_nothing(server):
     assert get(server.port, f"/api/agent?key={k}", method="POST", headers={"Content-Length": "0"})[0] in (404, 405)
     st, page = get(server.port, f"/?key={k}")
     assert b"Connect your AI agent" in page
+
+
+def test_heat_endpoint_reads_only_and_returns_a_verdict(server):
+    k = server.key
+    st, body = get(server.port, f"/api/heat?key={k}")
+    body = json.loads(body)
+    assert st == 200 and body["verdict"] in ("ok", "warm", "hot") and "using_the_machine" in body and "advice" in body
+    assert get(server.port, f"/api/heat?key={k}", headers={"Origin": "http://evil.example"})[0] == 403
+    assert get(server.port, f"/api/heat?key={k}", method="POST", headers={"Content-Length": "0"})[0] in (404, 405)

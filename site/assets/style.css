@@ -224,3 +224,42 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .kitcol p{margin:0 0 12px}.kitcol code{font:500 12px var(--mono);background:var(--ink);color:var(--paper);padding:3px 7px;display:inline-block;margin-bottom:3px}
 .kitcol span{display:block;color:var(--mute);font-size:14px}
 @media(max-width:900px){.doors.two,.kit{grid-template-columns:1fr}.kitcol{border-right:0;border-bottom:1px solid var(--ink)}}
+
+/* research-driven additions: product first, objections beside the button, a folding docs menu */
+.assure{display:flex;gap:6px 18px;flex-wrap:wrap;margin:18px 0 0;font:400 12.5px var(--mono);color:var(--mute)}
+.assure span::before{content:"✓ ";color:var(--ink);font-weight:500}
+.see{padding-top:56px}
+.shotframe{border:1.5px solid var(--ink);background:var(--paper);box-shadow:8px 8px 0 var(--mark);max-width:980px;margin:0 auto}
+.shotframe .bar{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--ink);font:400 11px var(--mono);color:var(--mute);align-items:center}
+.shotframe .bar i{width:9px;height:9px;border:1px solid var(--mute);border-radius:50%;display:block}
+.shotframe .bar span{margin-left:8px}
+.shotframe img{display:block;width:100%;height:auto}
+.see .shot-note{font:400 12px var(--mono);color:var(--mute);margin:18px auto 0;max-width:980px}
+.side summary{display:none}
+@media (max-width:860px){
+  .side summary{display:block;cursor:pointer;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:6px 0;list-style:none}
+  .side summary::after{content:" +"}
+  .side details[open] summary::after{content:" −"}
+}
+.see .strip{grid-template-columns:repeat(3,1fr)}
+.shotframe{box-shadow:none}
+@media (max-width:900px){.see .strip{grid-template-columns:1fr}.see .strip>div{border-right:0;border-bottom:1px solid var(--ink)}.see .strip>div:last-child{border-bottom:0}}
+
+/* Motion: small, short, once. Everything is visible by default; the rules below apply only when the browser
+   does not ask for reduced motion and the script has set html.motion. Durations stay under 500 ms. */
+@media (prefers-reduced-motion:no-preference){
+  .btn,.copy,.kitcol p,.doors>*,.paths a{transition:background .12s,color .12s,transform .12s,box-shadow .12s,border-color .12s}
+  .btn:active,.copy:active{transform:scale(.98)}
+  .kitcol p:hover{transform:translateX(3px)}
+  .paths a:hover,.doors>a:hover{transform:translateY(-2px)}
+  .motion .rv{opacity:0;transform:translateY(24px);transition:opacity .45s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i,0)*60ms)}
+  .motion .rv.in{opacity:1;transform:none}
+  .motion .lp-hero .hl>*{animation:rise .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*70ms)}
+  .motion .lp-hero .rc{animation:rise .55s cubic-bezier(.16,1,.3,1) .15s both}
+  .motion .rc-row{animation:rise .4s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.35s + var(--i,0)*70ms)}
+  .motion .rc .stamp{animation:stamp .35s cubic-bezier(.2,1.4,.4,1) .3s both}
+  .motion .heat i{animation:cell .3s ease-out both;animation-delay:calc(.6s + var(--i,0)*12ms)}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes stamp{from{opacity:0;transform:rotate(-2deg) scale(1.5)}to{opacity:1;transform:rotate(-2deg) scale(1)}}
+  @keyframes cell{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+}

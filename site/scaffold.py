@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 REPO = "https://github.com/abraham1116/sparse-computing"
-TEST_COUNT = 502   # checked against pytest's collected total by tests/test_site_claims.py
+TEST_COUNT = 506   # checked against pytest's collected total by tests/test_site_claims.py
 E = html.escape
 
 OUT: dict[str, str] = {}
@@ -82,7 +82,7 @@ def doc(key, title, lead, body, panels):
         f'<a href="{k}.html"' + (' aria-current="page"' if k == key else "") + f'>{t}</a>' for k, t in items) for g, items in groups)
     alt = alt_url(True, key)
     page = head(f"{title} — Sparse Computing docs", lead, "../", alt) + "<body>" + nav("../", "docs", alt)
-    page += (f'<div class="docs"><aside class="side" aria-label="{CFG["ui"]["docs_label"]}">{side}</aside>'
+    page += (f'<div class="docs"><aside class="side" aria-label="{CFG["ui"]["docs_label"]}"><details open><summary>{CFG["ui"]["docs_label"]}</summary>{side}</details></aside>'
              f'<main class="main"><h1>{title}</h1><p class="lead" style="margin-bottom:8px">{lead}</p>{body}<div class="pager">{prev}{nxt}</div></main>'
              f'<aside class="rail" aria-label="{CFG["ui"]["examples_label"]}">{rail(panels)}</aside></div>'
              f'<script src="{CFG["prefix"]}../assets/app.js"></script></body></html>')

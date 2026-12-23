@@ -9,7 +9,7 @@ import pages_trust
 
 NAV_GROUPS = [
     ("Get started", [("index", "Overview"), ("quickstart", "Quickstart"), ("usecases", "Use cases")]),
-    ("For one machine", [("home", "Your own PC"), ("used", "Buy or sell a GPU"), ("agent", "Your coding agent")]),
+    ("For one machine", [("home", "Your own PC"), ("cool", "A PC that runs hot"), ("used", "Buy or sell a GPU"), ("agent", "Your coding agent")]),
     ("Console", [("console", "Console and accounts"), ("api", "REST API")]),
     ("Engines", [("planner", "Planner"), ("fleet", "Fleet"), ("compute", "Compute Engine"), ("memory", "Tiered memory"), ("runtime", "Runtime Engine"), ("accelerators", "Accelerators"), ("interconnect", "Interconnect"), ("trust", "Trust and verification"), ("hosted", "Hosted verifier")]),
     ("Operate", [("operations", "Operations")]),
@@ -43,6 +43,7 @@ def docs():
 <a href="api.html"><b>REST API</b><span>Everything the console does, for scripts.</span></a>
 <a href="usecases.html"><b>Use cases</b><span>Where the same placement mechanism applies, and what is and is not shown.</span></a>
 <a href="home.html"><b>Your own PC</b><span>A local page about one machine: cost to leave on, real speed, idle hours, rent-out estimate, signed passport.</span></a>
+<a href="cool.html"><b>A PC that runs hot</b><span>See why it is slow or hot, and run heavy jobs one at a time.</span></a>
 <a href="used.html"><b>Buy or sell a GPU</b><span>A signed test the seller attaches and the buyer checks, and what it does not prove.</span></a>
 <a href="agent.html"><b>Your coding agent</b><span>Let an agent ask Sparse about your machine, read-only.</span></a>
 <a href="hosted.html"><b>Hosted verifier</b><span>Check a signed document with no account; countersigned receipts.</span></a>

@@ -28,6 +28,8 @@ import threading
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
+from . import theme
+
 HOURS_PER_MONTH = 730.0
 DEFAULT_HOST_SHARE = 0.85          # assumed: the share of the renter's price a host keeps (one unverified source); you can change it
 
@@ -211,54 +213,92 @@ class Watcher:
 # ---------------------------------------------------------------- the page
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sparse · My PC</title><style>
-:root{--paper:#f6f4ec;--ink:#12233f;--mute:#4f5f7a;--mark:#ffd84a;--ok:#2f8f3a;--bad:#c0392b;--warn:#b7791f;--grid:#12233f14;
---serif:"Instrument Serif",Georgia,serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root{--paper:#0e1a30;--ink:#f6f4ec;--mute:#9fb0cc;--grid:#f6f4ec14;--ok:#b8f171;--bad:#ff8a7a;--warn:#ffd84a}}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 var(--mono);
-background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
-header{padding:18px 24px;border-bottom:1px solid var(--ink);background:var(--paper)}
-h1{font:400 34px var(--serif);margin:0}h2{font:400 24px var(--serif);margin:0 0 6px}
-main{max-width:1000px;margin:0 auto;padding:16px 24px;display:grid;gap:16px}
-section{background:var(--paper);border:1px solid var(--ink);padding:14px 16px}
-.mute{color:var(--mute)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
-.kpis{display:flex;gap:28px;flex-wrap:wrap}.kpis b{font:400 28px var(--serif);display:block}
-table{border-collapse:collapse}td,th{text-align:left;padding:3px 14px 3px 0}th{color:var(--mute);font-weight:400}
-button{font:inherit;background:var(--mark);color:#12233f;border:1px solid var(--ink);padding:6px 12px;cursor:pointer}button:disabled{opacity:.5}pre{background:var(--ink);color:var(--paper);padding:8px 10px;overflow:auto;margin:4px 0 10px;white-space:pre-wrap}.agent p{margin:6px 0}
-input{font:inherit;width:90px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:3px 6px}
-label{margin-right:14px;display:inline-block}.out{margin-top:8px}.tag{padding:1px 6px;border:1px solid currentColor}
+/*THEME*/
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1.5px solid var(--ink)}
+.top div{max-width:1040px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:500 14px var(--mono);letter-spacing:.14em;text-transform:uppercase}.dot{width:12px;height:12px;background:var(--ink);box-shadow:3px 3px 0 var(--mark)}
+.scope{font:400 12px var(--mono);color:var(--mute)}
+main{max-width:1040px;margin:0 auto;padding:28px 24px 72px;display:grid;gap:20px}
+.card{background:var(--paper);border:1.5px solid var(--ink)}
+.hero{padding:26px 28px;display:grid;gap:10px;box-shadow:8px 8px 0 var(--mark)}
+.hero h1{font-size:clamp(30px,4.4vw,48px)}.hero p{margin:0}.hero .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0;border:1.5px solid var(--ink);background:var(--paper)}
+.tile{padding:18px 20px;display:flex;flex-direction:column;gap:4px;min-height:118px;border-right:1px solid var(--ink)}.tile:last-child{border-right:0}
+.tile b{font:400 34px/1.05 var(--serif)}.tile span{color:var(--mute);font-size:13.5px}.tile small{color:var(--mute);font:400 12px var(--mono);margin-top:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.panel{padding:22px 24px;display:flex;flex-direction:column;gap:10px}
+.panel h2{font-size:28px}.panel p{margin:0}.panel.wide{grid-column:1/-1}
+label{display:inline-flex;flex-direction:column;gap:4px;font:400 12px var(--mono);color:var(--mute);margin:0 14px 10px 0}
+input{font:400 14px var(--mono);width:130px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);padding:7px 9px}
+pre{background:var(--code-bg);color:var(--code-ink);padding:12px 14px;overflow:auto;margin:2px 0 8px;white-space:pre-wrap;font-size:12.5px}
+code{font-size:12.5px;background:#12233f14;padding:1px 5px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid #12233f33}th{color:var(--mute);font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+details summary{cursor:pointer;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase}details[open] summary{margin-bottom:8px}
+ul.adv{margin:6px 0 0;padding-left:18px}ul.adv li{margin:0 0 8px}
+.out{margin-top:2px;min-height:1.4em}.agent p{margin:6px 0}
+.foot{color:var(--mute);font:400 12px var(--mono);text-align:center}
+@media (prefers-reduced-motion:no-preference){
+.btn,.chip{transition:background .12s,color .12s,transform .1s}.btn:active{transform:scale(.98)}
+main>*{animation:rise .5s cubic-bezier(.16,1,.3,1) both}
+main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(4){animation-delay:.18s}main>*:nth-child(n+5){animation-delay:.24s}
+.tile b.skel,#hero-name.skel{color:transparent;background:linear-gradient(90deg,#12233f14,#12233f29,#12233f14);background-size:200% 100%;animation:shimmer 1.2s linear infinite;border-radius:2px}
+.flash{animation:flash .9s ease-out}
+.chip.ok::before,.chip.warn::before,.chip.bad::before{animation:beat 2.4s ease-in-out infinite}
+.out:not(:empty),#heatlist tr,.adv li{animation:rise .35s cubic-bezier(.16,1,.3,1) both}
+#heatlist tr:nth-child(2){animation-delay:.04s}#heatlist tr:nth-child(3){animation-delay:.08s}#heatlist tr:nth-child(n+4){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes flash{from{background:var(--mark)}to{background:transparent}}
+@keyframes beat{50%{opacity:.35}}
+}
 </style></head><body>
-<header><h1>My PC</h1><span class="mute">Local page. Served on 127.0.0.1 only. Nothing leaves this machine unless you click "look up the market price".</span></header>
+<header class="top"><div><span class="brand"><span class="dot"></span>Sparse Computing · My PC</span>
+<span class="scope">This machine only · nothing leaves it unless you click "look up the market price"</span></div></header>
 <main>
-<section><h2>What it is</h2><div class="kpis" id="kpis">reading…</div><p id="gpus"></p><p id="idle" class="mute"></p></section>
-<section><h2>Connect your AI agent</h2>
+<section class="card hero"><div class="row"><span id="heatchip" class="chip">checking…</span><span id="gpus"></span></div>
+<h1 id="hero-name" class="skel">Reading this computer…</h1><p class="mute" id="hero-sub"></p><p class="mute" id="heatwhy"></p><p class="mute" id="idle"></p></section>
+<div class="tiles">
+<div class="card tile" id="t-heat"><b class="skel">…</b><span>heat</span></div>
+<div class="card tile" id="t-load"><b class="skel">…</b><span>load</span></div>
+<div class="card tile" id="t-cost"><b class="skel">…</b><span>cost</span></div>
+</div>
+<div class="grid">
+<section class="card panel wide"><h2>What is using this computer</h2>
+<p class="mute">Grouped by application. Read only: nothing is stopped for you. <button class="btn ghost" id="heatrefresh" style="padding:4px 10px;margin-left:8px">Refresh</button></p>
+<table><thead><tr><th>application</th><th>CPU</th><th>memory</th><th>processes</th></tr></thead><tbody id="heatlist"></tbody></table>
+<details><summary>What would help</summary><ul class="adv" id="heatadvice"></ul></details><p class="mute" id="heatnote"></p></section>
+<section class="card panel"><h2>What it costs to leave on</h2>
+<p class="mute" id="powernote"></p>
+<div><label>draw at idle, watts <input id="w" type="number" min="0" placeholder="e.g. 60"></label>
+<label>hours on per day <input id="h" type="number" min="0" max="24" value="24"></label>
+<label>your tariff, per kWh <input id="t" type="number" min="0" step="0.01" placeholder="e.g. 0.20"></label></div>
+<div class="out" id="cost">type your numbers: they stay in this browser.</div></section>
+<section class="card panel"><h2>How fast it really is</h2>
+<p class="mute">Same calculation on the CPU, the GPU and both. A device whose answer differs from the CPU's is not used.</p>
+<div><button class="btn accent" id="speed">Run the speed test</button></div><div class="out" id="speedout"></div></section>
+<section class="card panel"><h2>Is it worth renting out?</h2>
+<p class="mute">Looks up the public Vast.ai offer list for your GPU (nothing about you is sent). An estimate, not a promise.</p>
+<div><label>draw under load, watts <input id="lw" type="number" min="0" placeholder="e.g. 300"></label>
+<label>share of the time rented, % <input id="u" type="number" min="0" max="100" value="30"></label>
+<label>share of the price you keep, % <input id="hs" type="number" min="1" max="100" value="85"></label></div>
+<div><button class="btn accent" id="mk">Look up the market price</button></div><div class="out" id="mkout"></div></section>
+<section class="card panel"><h2>Is it idle? Watched over time</h2>
+<p class="mute">Reads the GPU (or the CPU when there is no readable GPU) every few seconds while you ask it to, into a file on this machine. Only observed time is counted; a pause is a gap, not idle time.</p>
+<div><label>price of an hour of it, $ (optional) <input id="wp" type="number" min="0" step="0.01" placeholder="e.g. 0.30"></label></div>
+<div><button class="btn accent" id="wt">Start watching</button></div><div class="out" id="wout">not watching.</div></section>
+<section class="card panel"><h2>Prove its state</h2>
+<p class="mute">A signed passport: your GPUs, tests with a known answer, a verdict. Show it to a buyer; they check it with <code>sparse passport verify</code>.</p>
+<div><button class="btn accent" id="pp">Make my passport</button></div><div class="out" id="ppout"></div></section>
+<section class="card panel wide"><h2>Connect your AI agent</h2>
 <p class="mute">So you can just ask. Your agent (Claude Code, Cursor, or another that supports MCP) can then answer questions about this machine. It is read-only: it cannot sign, write files, use the network or run commands.</p>
 <div class="agent">
-<p><b>Claude Code</b>, in a terminal: <button class="cp" data-from="ag-cc">Copy</button></p><pre id="ag-cc"></pre>
+<p><b>Claude Code</b>, in a terminal: <button class="btn ghost cp" data-from="ag-cc" style="padding:3px 10px">Copy</button></p><pre id="ag-cc"></pre>
 <p><b>Cursor</b>: <a id="ag-cursor" href="#">Add to Cursor</a> <span class="mute">(not tried in Cursor yet)</span></p>
-<p><b>Any other agent</b>, in its MCP settings: <button class="cp" data-from="ag-json">Copy</button></p><pre id="ag-json"></pre>
+<p><b>Any other agent</b>, in its MCP settings: <button class="btn ghost cp" data-from="ag-json" style="padding:3px 10px">Copy</button></p><pre id="ag-json"></pre>
 <p class="mute">Then ask, for example: <span id="ag-asks"></span></p></div></section>
-<section><h2>What it costs to leave on</h2>
-<p class="mute" id="powernote"></p>
-<label>draw at idle, watts <input id="w" type="number" min="0" placeholder="e.g. 60"></label>
-<label>hours on per day <input id="h" type="number" min="0" max="24" value="24"></label>
-<label>your tariff, per kWh <input id="t" type="number" min="0" step="0.01" placeholder="e.g. 0.20"></label>
-<div class="out" id="cost">type your numbers: they stay in this browser.</div></section>
-<section><h2>How fast it really is (measured)</h2>
-<p class="mute">Same calculation on the CPU, the GPU and both. A device whose answer differs from the CPU's is not used.</p>
-<button id="speed">Run the speed test</button><div class="out" id="speedout"></div></section>
-<section><h2>Is it worth renting out?</h2>
-<p class="mute">Looks up the public Vast.ai offer list for your GPU (nothing about you is sent). The result is an estimate, not a promise.</p>
-<label>draw under load, watts <input id="lw" type="number" min="0" placeholder="e.g. 300"></label>
-<label>share of the time rented, % <input id="u" type="number" min="0" max="100" value="30"></label>
-<label>share of the price you keep, % <input id="hs" type="number" min="1" max="100" value="85"></label>
-<button id="mk">Look up the market price</button><div class="out" id="mkout"></div></section>
-<section><h2>Is it idle? (watched over time)</h2>
-<p class="mute">Reads the GPU (or the CPU when there is no readable GPU) every few seconds while you ask it to, into a file on this machine. Leave it running through a normal day: only observed time is counted, and a pause is a gap, not idle time.</p>
-<label>price of an hour of it, $ (optional) <input id="wp" type="number" min="0" step="0.01" placeholder="e.g. 0.30"></label>
-<button id="wt">Start watching</button><div class="out" id="wout">not watching.</div></section>
-<section><h2>Prove its state</h2>
-<p class="mute">A signed passport: your GPUs, tests with a known answer, a verdict. Show it to a buyer; they check it with <code>sparse passport verify</code>.</p>
-<button id="pp">Make my passport</button><div class="out" id="ppout"></div></section>
+</div>
+<p class="foot">Sparse Computing · local page on 127.0.0.1 · every figure comes from this machine or from numbers you type</p>
 </main>
 <script>
 const key=new URLSearchParams(location.search).get("key")||"";
@@ -269,10 +309,12 @@ const money=v=>v==null?"-":v.toFixed(2);
 for(const id of ["w","h","t","lw","u","hs"]){const v=localStorage.getItem("sparse_"+id);if(v!==null)$(id).value=v}
 async function load(){
  const m=await api("machine");
- if(m.error){$("kpis").textContent="could not read the machine: "+m.error;return}
+ if(m.error){$("hero-name").classList.remove("skel");$("hero-name").textContent="Could not read the machine";$("hero-sub").textContent=m.error;return}
  const gb=m.ram_total?(m.ram_total/2**30).toFixed(0)+" GiB":"-";
- $("kpis").innerHTML=[["cpu",m.cpu||"-"],["cores",m.cores??"-"],["RAM",gb],["CPU busy",m.cpu_percent==null?"-":m.cpu_percent+"%"],["RAM used",m.ram_used_percent==null?"-":m.ram_used_percent+"%"],["system",esc(m.os)+" · "+esc(m.arch)]].map(([k,v])=>`<div><b>${esc(v)}</b>${k}</div>`).join("");
- $("gpus").innerHTML=m.gpus.length?m.gpus.map(g=>`GPU: ${esc(g.name)}${g.vram?" · "+esc(g.vram):""}${g.integrated?" · integrated":""}`).join("<br>"):"no GPU found";
+ $("hero-name").textContent=m.cpu||"This computer";$("hero-name").classList.remove("skel");
+ $("hero-sub").textContent=[m.os,m.arch,(m.cores!=null?m.cores+" cores":null),gb+" RAM"].filter(Boolean).join(" · ");
+ $("t-load").innerHTML=`<b>${m.cpu_percent==null?"-":Math.round(m.cpu_percent)+"%"}</b><span>processor busy right now</span><small>${m.ram_used_percent==null?"":"memory "+Math.round(m.ram_used_percent)+"% used"}</small>`;
+ $("gpus").innerHTML=m.gpus.length?m.gpus.map(g=>`<span class="chip">GPU · ${esc(g.name)}${g.vram?" · "+esc(g.vram):""}${g.integrated?" · integrated":""}</span>`).join(" "):`<span class="chip">no GPU found</span>`;
  $("idle").textContent=(m.idle||[]).join(" · ");
  const p=await api("power");$("powernote").textContent=p.measured?("Power sensors found: "+p.sources.join(", ")+". Sparse measures a command's draw with `sparse energy`."):p.note;
  window.GPU0=(m.gpus.find(g=>!g.integrated)||m.gpus[0]||{}).name||"";
@@ -288,6 +330,7 @@ async function cost(){
  for(const id of ["w","h","t","lw","u","hs"])localStorage.setItem("sparse_"+id,$(id).value);
  const c=await api(`cost?w=${num("w")??""}&h=${num("h")??24}&t=${num("t")??""}`);
  $("cost").innerHTML=c.kwh==null?esc(c.note):`${c.kwh.toFixed(1)} kWh per month`+(c.cost==null?" (add your tariff for the cost)":` · about <b>${money(c.cost)}</b> per month`)+` <span class="mute">(${esc(c.note)})</span>`;
+ $("t-cost").innerHTML=c.kwh==null?`<b>-</b><span>to leave on, per month</span><small>fill in the cost card below</small>`:`<b>${c.cost==null?c.kwh.toFixed(1)+" kWh":money(c.cost)}</b><span>${c.cost==null?"per month, add your tariff for the cost":"to leave on, per month"}</span><small>from the numbers you typed</small>`;
 }
 for(const id of ["w","h","t"])$(id).addEventListener("input",cost);
 $("speed").onclick=async()=>{const b=$("speed");b.disabled=true;$("speedout").textContent="measuring…";
@@ -301,6 +344,22 @@ $("mk").onclick=async()=>{cost();const b=$("mk");b.disabled=true;$("mkout").text
  const e=await api(`rent?price=${r.median}&u=${num("u")??30}&w=${num("lw")??""}&t=${num("t")??""}&s=${(num("hs")??85)/100}`);
  $("mkout").innerHTML=`${esc(r.term)}: ${r.offers} offers, cheapest ${money(r.cheapest)} $/h, median ${money(r.median)} $/h <span class="mute">(${esc(r.source)})</span><br>`+
   `At the median price, rented ${num("u")??30}% of the time and keeping ${num("hs")??85}% of it: income about <b>${money(e.gross)}</b> $/month`+(e.electricity==null?"":`, electricity about ${money(e.electricity)}, net about <b>${money(e.net)}</b>`)+`.<br><b>${esc(e.verdict)}.</b>`};
+
+const lastSeen={};
+function flashIfChanged(id,val){const el=$(id);if(lastSeen[id]!==undefined&&lastSeen[id]!==val){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}lastSeen[id]=val}
+async function heat(){
+ const h=await api("heat");
+ if(h.error){$("t-heat").innerHTML=`<b>?</b><span>could not read heat</span><small>${esc(h.error)}</small>`;return}
+ const cls={ok:"ok",warm:"warn",hot:"bad"}[h.verdict]||"", words={ok:"Looks fine",warm:"Getting warm",hot:"Too hot or overloaded"}[h.verdict]||h.verdict;
+ $("heatchip").className="chip "+cls;$("heatchip").textContent=words;flashIfChanged("heatchip",words);
+ $("heatwhy").textContent=h.reasons.join(" · ");flashIfChanged("heatwhy",h.reasons.join(" · "));
+ const sp=h.signals.speed_limit_pct;
+ $("t-heat").innerHTML=`<b>${esc(words)}</b><span>${sp==null?"no CPU speed limit recorded":"CPU held to "+sp+"% of its speed"}</span><small>load ${h.signals.load1==null?"-":h.signals.load1.toFixed(1)} on ${h.signals.cores_logical} threads</small>`;
+ $("heatlist").innerHTML=h.using_the_machine.map(g=>`<tr><td>${esc(g.name)}</td><td>${g.cpu_pct.toFixed(0)}%</td><td>${g.ram_mib} MiB</td><td>${g.processes}</td></tr>`).join("");
+ $("heatadvice").innerHTML=h.advice.length?h.advice.map(a=>`<li>${esc(a.why)}<br><code>${esc(a.do)}</code></li>`).join(""):"<li>Nothing to fix.</li>";
+ $("heatnote").textContent=h.verdict==="ok"&&h.signals.speed_limit_pct==null?"No temperature can be read on this machine, and no CPU limit is recorded. That is not proof it is cool.":"";
+}
+$("heatrefresh").onclick=heat;
 let wtimer=null;
 async function wshow(){
  const w=await api("watch?p="+(num("wp")??""));
@@ -318,8 +377,9 @@ $("pp").onclick=async()=>{const b=$("pp");b.disabled=true;$("ppout").textContent
  if(r.status!=="ok"){$("ppout").innerHTML=`<span class="warn">${esc(r.note||r.error)}</span>`;return}
  const url=URL.createObjectURL(new Blob([JSON.stringify(r.signed,null,1)],{type:"application/json"}));
  $("ppout").innerHTML=`verdict: <b class="${r.verdict=="pass"?"ok":"warn"}">${esc(r.verdict.toUpperCase())}</b><br>${r.reasons.map(x=>"· "+esc(x)).join("<br>")}<br>signed by public key ${esc(r.pubkey.slice(0,16))}… · passport ${esc(r.sha.slice(0,16))}…<br><a href="${url}" download="passport.json">download passport.json</a>`};
-load();agent();cost();wshow();
+load();heat();agent();cost();wshow();
 </script></body></html>"""
+PAGE = PAGE.replace("/*THEME*/", theme.css())
 
 
 class Home:
@@ -380,6 +440,9 @@ class Home:
                         return self._send(200, power())
                     if path == "/api/agent":
                         return self._send(200, agent_setup())
+                    if path == "/api/heat":
+                        from . import cool
+                        return self._send(200, cool.status(6))
                     if path == "/api/cost":
                         return self._send(200, electricity_month(self._num(q, "w"), self._num(q, "h") if self._num(q, "h") is not None else 24.0, self._num(q, "t")))
                     if path == "/api/watch":
