@@ -3,9 +3,10 @@ Sparse Computing: first time you open it
 1. Drag "Sparse Computing" onto "Applications".
 2. macOS will say it cannot verify the developer. That is expected: this app is not signed
    with an Apple Developer ID (that costs the project 99 USD a year and has not been bought yet).
-3. To open it anyway, once:
-   - Right-click (or Control-click) "Sparse Computing" in Applications, choose Open, then Open again.
-   - Or: System Settings > Privacy & Security > scroll down > "Open Anyway".
+3. To open it anyway, once: open System Settings > Privacy & Security, scroll down and choose "Open Anyway"
+   (on older macOS you can also right-click the app, choose Open, then Open again).
+   To avoid the message completely, install from Terminal instead (the file is checked against its SHA-256 first, no password):
+   curl -fsSL https://sparse-computing.vercel.app/install-macos.sh | sh
 4. After that it opens like any other app. It starts a page about your computer on 127.0.0.1 only.
    Quit it from its icon in the Dock.
 

@@ -18,4 +18,4 @@ Not signed: macOS will say the developer cannot be verified and Windows SmartScr
 
 ## Installers
 
-The workflow builds a `.dmg` (macOS) and a `Setup.exe` (Windows, Inno Setup, `sparse.iss`). The `.dmg` also carries `FIRST-OPEN-macOS.txt`, because the app is not signed and macOS says the developer cannot be verified. Removing that message needs an Apple Developer ID and notarization, which belong to the project owner.
+The workflow builds a `.dmg` (macOS) and a `Setup.exe` (Windows, Inno Setup, `sparse.iss`). The `.dmg` also carries `FIRST-OPEN-macOS.txt`, because the app is not signed and macOS says the developer cannot be verified. `site/install-macos.sh` is a Terminal installer that checks the SHA-256 and copies the app; a file fetched by curl carries no quarantine mark, so macOS does not block it. Removing that message needs an Apple Developer ID and notarization, which belong to the project owner.

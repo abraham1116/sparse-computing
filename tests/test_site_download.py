@@ -31,3 +31,16 @@ def test_docs_search_index_lists_sparse_cool_in_both_languages():
         index = json.loads((SITE / "assets" / f"docs-index-{lang}.json").read_text())
         assert any("sparse cool" in entry["k"] for entry in index), lang
         assert all({"t", "h", "g", "k"} <= set(entry) for entry in index)
+
+
+def test_macos_installer_script_is_safe_and_matches_the_release():
+    import subprocess
+    script = SITE / "install-macos.sh"
+    text = script.read_text()
+    assert subprocess.run(["sh", "-n", str(script)]).returncode == 0
+    assert "set -eu" in text and "sha256" in text.lower() and "Nothing was installed" in text      # verifies before it copies
+    for banned in ("sudo", "xattr", "spctl", "| sh", "| bash"):                                      # no password, no removing marks, no nested pipes
+        assert banned not in text, banned
+    assert text.startswith("#!/bin/sh") and RELEASE_PREFIX.rsplit("releases/", 1)[0] in text
+    for lang_page in (SITE / "download.html", SITE / "fr" / "download.html"):
+        assert "install-macos.sh" in lang_page.read_text()
