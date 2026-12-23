@@ -49,7 +49,7 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           set -e
-          mkdir stage && cp -R "dist/Sparse Computing.app" stage/ && ln -s /Applications stage/Applications
+          mkdir stage && cp -R "dist/Sparse Computing.app" stage/ && ln -s /Applications stage/Applications && cp packaging/app/FIRST-OPEN-macOS.txt "stage/Read me first.txt"
           hdiutil create -volname "Sparse Computing" -srcfolder stage -ov -format UDZO "SparseComputing-$VERSION-${{ matrix.name }}.dmg"
           hdiutil attach -nobrowse -readonly "SparseComputing-$VERSION-${{ matrix.name }}.dmg"
           "/Volumes/Sparse Computing/Sparse Computing.app/Contents/MacOS/sparse" --help | head -1
