@@ -46,6 +46,7 @@ def make_handler(pf: Platform, secure_cookies: bool):
     route("POST", "/api/password/reset", "reset_confirm", auth=False, csrf=False)
     route("POST", "/api/billing/webhook", "webhook", auth=False, csrf=False)
     route("GET", "/api/health", "health", auth=False)
+    route("GET", "/api/toolbox", "toolbox", auth=False)
     route("GET", "/api/me", "me", auth=False)
     route("POST", "/api/logout", "logout", auth=False, csrf=False)
     route("POST", "/api/password/change", "change_password", cookie_only=True)
@@ -242,6 +243,10 @@ def make_handler(pf: Platform, secure_cookies: bool):
         # ---------------------------------------------------------------- handlers: (groups, url, session)
         def h_health(self, g, u, s):
             self._json(200, {"ok": True})
+
+        def h_toolbox(self, g, u, s):
+            from ..toolbox import toolbox
+            self._json(200, toolbox())
 
         def h_me(self, g, u, s):
             user, csrf = s

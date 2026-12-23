@@ -287,29 +287,24 @@ const TOOLBOX = [
     ["See your fleet", "The machines that joined with your node keys: up or down, load, price.", null, {label: "Open Fleet", href: "#/fleet"}, "fleet"],
     ["Invite a teammate", "Roles and invitations for your organisation.", null, {label: "Open Team", href: "#/team"}, "console"],
     ["Use the REST API", "Everything above, from scripts.", null, null, "api"]]],
-  ["On your own computer", "These run in a terminal on the machine you choose: copy the command.", [
-    ["Connect a machine", "Adds a computer to your fleet. Needs a node key from API keys.", () => "sparse agent --hub " + (S.hub || "HUB:7700") + " --token-file node.tok", null, "agent"],
-    ["Pick the cheapest way to run a job", "Prices each way to do a job, picks the cheapest, can run and check it.", () => "sparse optimize --help", null, "planner"],
-    ["Is this machine hot or overloaded?", "Reads its own heat and load signals. Changes nothing.", () => "sparse cool", null, "cool"],
-    ["Test a GPU machine you rent or buy", "Checks it against limits agreed in advance; the result is signed.", () => "sparse accept --help", null, "used"],
-    ["Check a signed passport", "A buyer checks a seller's signed record of a machine.", () => "sparse passport verify --help", null, "trust"],
-    ["Count idle GPU hours", "The hours you paid for and nobody used, and their cost.", () => "sparse waste --help", null, "cli"],
-    ["Forecast and reconcile cost", "Predicts what a job will cost and compares an invoice with the jobs you ran.", () => "sparse budget --help", null, "cli"],
-    ["Replay an AI decision", "Runs the same input again: same output, or not.", () => "sparse replay --help", null, "trust"],
-    ["Start a team console", "The console and the hub on one machine, and the line others run to join.", () => "sparse team", null, "console"],
-    ["Let your AI agent ask", "A read-only MCP server for Claude Code, Cursor or another agent.", () => "sparse mcp", null, "agent"]]],
 ];
 async function toolsView() {
-  return shell("tools", pageTop("Toolbox", "What you can do, how, and a button where the console can do it for you."),
-    TOOLBOX.map(([title, lead, items]) => h("div", {},
+  let list = [];
+  try { list = await api("GET", "/api/toolbox"); } catch (err) { list = []; }
+  const groups = [...new Set(list.map(x => x.group))];
+  const card = (name, does, cmd, act, docs) => h("div", {class: "card tool"}, h("h3", {}, name), h("p", {class: "mute"}, does),
+    cmd ? h("pre", {class: "code"}, cmd) : null,
+    h("div", {class: "acts"}, act ? (act.href ? h("a", {class: "btn sm", href: act.href}, act.label) : h("button", {class: "btn sm", type: "button", onclick: act.run}, act.label)) : null,
+      cmd ? h("button", {class: "btn ghost sm", type: "button", onclick: () => copy(cmd)}, "Copy command") : null,
+      h("a", {class: "dl", href: docs, target: "_blank", rel: "noopener"}, "Docs ↗")));
+  const docs = d => S.docs.replace(/index\.html.*$/, "") + d + ".html";
+  return shell("tools", pageTop("Toolbox", "Every tool, what it does, how to use it, and a button where the console can do it for you."),
+    ...TOOLBOX.map(([title, lead, items]) => h("div", {},
       h("div", {class: "tgrp"}, title), h("p", {class: "mute small tlead"}, lead),
-      h("div", {class: "tools"}, items.map(([name, does, cmd, act, doc]) => h("div", {class: "card tool"}, h("h3", {}, name), h("p", {class: "mute"}, does),
-        cmd ? h("pre", {class: "code"}, cmd()) : null,
-        h("div", {class: "acts"},
-          act ? (act.href ? h("a", {class: "btn sm", href: act.href}, act.label) : h("button", {class: "btn sm", type: "button", onclick: act.run}, act.label)) : null,
-          cmd ? h("button", {class: "btn ghost sm", type: "button", onclick: () => copy(cmd())}, "Copy command") : null,
-          h("a", {class: "dl", href: S.docs.replace(/index\.html.*$/, "") + doc + ".html", target: "_blank", rel: "noopener"}, "Docs ↗")))))))
-  );
+      h("div", {class: "tools"}, items.map(([name, does, cmd, act, doc]) => card(name, does, cmd ? cmd() : null, act, docs(doc)))))),
+    list.length ? h("div", {class: "tgrp"}, "On your own computer: copy the command and run it in a terminal on the machine you choose") : null,
+    ...groups.map(g => h("div", {}, h("div", {class: "tgrp sub"}, g),
+      h("div", {class: "tools"}, list.filter(x => x.group === g).map(x => card(x.name, x.does, x.id === "agent" && S.hub ? "sparse agent --hub " + S.hub + " --token-file node.tok" : x.how, null, x.docs))))));
 }
 async function jobsView() { return shell("jobs", pageTop("Jobs", "Submit work to your fleet and follow it."), await jobsPanel(null)); }
 
