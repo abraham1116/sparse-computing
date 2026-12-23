@@ -141,7 +141,10 @@ def render(lang: str, ctx: dict, version: str) -> str:
 <div class="win-tiles"><div><b class="rv-val">Getting warm</b><span>CPU held to 100% of its speed</span><small>load 10.7 on 4 threads</small></div>
 <div><b class="rv-val">28%</b><span>processor busy right now</span><small>memory 62% used</small></div>
 <div><b class="rv-val">-</b><span>to leave on, per month</span><small>fill in the cost card below</small></div></div></div></div>'''
-    p.append(f'''<div class="lp-hero"><div class="wrap"><div class="hero-c">
+    spots = [(10, 12), (16, 30), (9, 50), (18, 68), (11, 84), (24, 92), (76, 8), (86, 24), (80, 44), (90, 60), (74, 76), (86, 90), (24, 5), (66, 94)]
+    names = [c for _verb, tools in t["kit"] for c, _d in tools]
+    chips = "".join(f'<span style="--x:{x}%;--y:{y}%;--d:{(i * 7) % 11 * -0.9:.1f}s;--t:{9 + (i * 5) % 6}s;--g:{i % 4}">{E(names[i % len(names)])}</span>' for i, (x, y) in enumerate(spots))
+    p.append(f'''<div class="lp-hero"><div class="bg-tools" aria-hidden="true">{chips}</div><div class="wrap"><div class="hero-c">
 <p class="eyebrow">{t["eyebrow"].format(v=version)}</p>
 <h1>{t["h1a"]} <em>{t["h1b"]}</em></h1>
 <p class="sub">{t["sub"]}</p>

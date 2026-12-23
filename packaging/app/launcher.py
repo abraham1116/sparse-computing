@@ -8,7 +8,19 @@ import multiprocessing
 import sys
 
 
+def _quiet_streams() -> None:
+    """A windowed macOS app has no stdout or stderr; give them a log file so nothing crashes on print."""
+    if sys.stdout is None or sys.stderr is None:
+        import os
+        folder = os.path.join(os.path.expanduser("~"), ".sparse")
+        os.makedirs(folder, exist_ok=True)
+        log = open(os.path.join(folder, "app.log"), "a", buffering=1)
+        sys.stdout = sys.stdout or log
+        sys.stderr = sys.stderr or log
+
+
 def run() -> int:
+    _quiet_streams()
     from sparse_computing.cli import main
     argv = sys.argv[1:]
     if not argv:

@@ -444,3 +444,51 @@ kbd{font:500 11px var(--mono);border:1px solid var(--bd);border-radius:5px;paddi
 .dl-table td,.dl-table th{border-left:0;border-right:0;border-top:0;border-bottom:1px solid var(--line)}
 .dl-table tr:last-child td,.dl-table tr:last-child th{border-bottom:0}
 .dl-table tbody th{font:600 14px var(--sans)}
+
+/* download: the three-step flow and real download buttons */
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.step .vis{position:relative;height:130px;border-radius:12px;background:var(--paper);border:1px solid var(--line);margin-bottom:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.step b{font:600 15px var(--sans)}.step span{color:var(--mute);font-size:14px}
+.vbtn{background:var(--mark);color:#12233f;border-radius:99px;padding:9px 20px;font:500 14px var(--sans)}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:84%;padding:8px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);font:400 12px var(--mono);margin:3px 0}
+.vrow.dim{opacity:.5}
+.vrow em,.vwin em{display:block;width:70px;height:6px;border-radius:9px;background:var(--soft);overflow:hidden}
+.vwin em{width:78%;margin:12px 0 8px}
+.vrow em u,.vwin em u{display:block;height:100%;width:100%;background:var(--mark);text-decoration:none;transform-origin:left}
+.v2{display:flex;flex-direction:column;align-items:center;width:100%}
+.vwin{width:80%;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;align-items:flex-start;font:400 12px var(--mono)}
+.vok{color:var(--ok);font-weight:500;opacity:1}
+html:not([data-theme="dark"]) .vok{color:#2f8f4e}
+.cursor{position:absolute;width:14px;height:14px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(135deg);right:34%;bottom:26%}
+.dl-btns{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.dl-btns .btn{text-align:center}.dlmeta{font:400 11px var(--mono);color:var(--mute);margin:-2px 0 6px}
+@media (max-width:900px){.flow{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){
+  .motion .flow .step .vbtn{animation:press 6s ease-in-out infinite}
+  .motion .flow .step .cursor{animation:point 6s ease-in-out infinite}
+  .motion .flow .v2 .vrow em u{animation:fill 6s ease-in-out infinite}
+  .motion .flow .v3 em u{animation:fill 6s ease-in-out infinite}
+  .motion .flow .vok{animation:ok 6s ease-in-out infinite}
+  .motion .flow .v2 .vrow:first-child{animation:pop 6s ease-in-out infinite}
+  @keyframes press{0%,18%,100%{transform:none}22%{transform:scale(.94)}28%{transform:none}}
+  @keyframes point{0%{transform:rotate(135deg) translate(40px,40px);opacity:0}15%{opacity:1}22%{transform:rotate(135deg) translate(0,0)}28%,100%{transform:rotate(135deg) translate(0,0);opacity:1}}
+  @keyframes fill{0%,10%{transform:scaleX(0)}70%,100%{transform:scaleX(1)}}
+  @keyframes ok{0%,70%{opacity:0}78%,100%{opacity:1}}
+  @keyframes pop{0%,5%{transform:translateY(8px);opacity:0}15%,100%{transform:none;opacity:1}}
+}
+
+/* the toolbox in the background of the hero: the real command names drift slowly; decorative, hidden from screen readers, off for reduced motion */
+.bg-tools{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-tools span{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);font:500 12px var(--mono);padding:6px 12px 6px 22px;border:1px solid var(--bd);border-radius:99px;background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--mute);white-space:nowrap;opacity:.7}
+.bg-tools span::before{content:"";position:absolute;left:9px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ink)}
+.bg-tools span[style*="--g:1"]::before{background:var(--mark)}
+.bg-tools span[style*="--g:2"]::before{background:#2f8f4e}
+.bg-tools span[style*="--g:3"]::before{background:var(--mute)}
+@media (max-width:1100px){.bg-tools span:nth-child(n+8){display:none}.bg-tools span{opacity:.45}}
+@media (max-width:700px){.bg-tools{display:none}}
+@media (prefers-reduced-motion:no-preference){
+  .bg-tools span{animation:drift var(--t) ease-in-out infinite,appear .8s ease-out both;animation-delay:var(--d),calc(var(--g) * .12s)}
+  @keyframes drift{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(calc(-50% + 10px),calc(-50% - 16px))}}
+  @keyframes appear{from{opacity:0}to{opacity:.7}}
+}

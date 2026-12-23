@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 REPO = "https://github.com/abraham1116/sparse-computing"
-TEST_COUNT = 508   # checked against pytest's collected total by tests/test_site_claims.py
+TEST_COUNT = 509   # checked against pytest's collected total by tests/test_site_claims.py
 E = html.escape
 
 OUT: dict[str, str] = {}

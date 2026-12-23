@@ -1,7 +1,8 @@
 name: app
-# Builds the downloadable app (a PyInstaller folder around packaging/app/launcher.py) for macOS and Windows,
-# smoke-tests each build, and attaches the zips to a DRAFT release only when every test passed.
-# It runs by hand or when a version tag is pushed. A draft release is not public until its owner publishes it.
+# Builds the installers people download: a .dmg for macOS (Apple silicon) and a Setup.exe for Windows. Each build is smoke-tested
+# (help, hardware audit, MCP handshake, a speed test) before it is packed, and the installers go to a DRAFT release only when every
+# test passed. It runs by hand or when a version tag is pushed. A draft release is not public until its owner publishes it.
+# The installers are not signed: macOS will say the developer cannot be verified and Windows SmartScreen will warn.
 on:
   workflow_dispatch:
   push:
@@ -13,8 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: macos-latest, name: macos-apple-silicon}
-          - {os: windows-latest, name: windows}
+          - {os: macos-latest, name: macOS-arm64}
+          - {os: windows-latest, name: Windows-x64}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -22,16 +23,21 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install
+        shell: bash
         run: |
           python -m pip install --upgrade pip
-          pip install . pyinstaller
+          pip install . pyinstaller pillow
+          echo "VERSION=$(python -c 'import sparse_computing;print(sparse_computing.__version__)')" >> "$GITHUB_ENV"
+      - name: Windows icon from the logo
+        if: runner.os == 'Windows'
+        run: python -c "from PIL import Image; Image.open('packaging/app/icon.png').convert('RGBA').save('packaging/app/icon.ico', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])"
       - name: Build
         run: pyinstaller --noconfirm packaging/app/sparse.spec
       - name: Smoke test, the built program with no Python on its path
         shell: bash
         run: |
           set -e
-          EXE=dist/sparse/sparse
+          EXE="dist/Sparse Computing.app/Contents/MacOS/sparse"
           [ -f dist/sparse/sparse.exe ] && EXE=dist/sparse/sparse.exe
           "$EXE" --help | head -3
           "$EXE" audit | head -3
@@ -39,15 +45,27 @@ jobs:
           printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"sparse_speed_test","arguments":{"n":128}}}' | "$EXE" mcp > speed.out
           python -c "import json;l=[json.loads(x) for x in open('speed.out')];r=l[1]['result'];assert not r.get('isError'), r;print('speed test ok')"
           python -c "import json;l=[json.loads(x) for x in open('mcp.out')];assert l[0]['result']['serverInfo']['name']=='sparse';names=[t['name'] for t in l[1]['result']['tools']];assert 'sparse_machine' in names and len(names)>=8, names;print('mcp ok', len(names), 'tools')"
-      - name: Zip
-        shell: bash
+      - name: Pack the macOS disk image
+        if: runner.os == 'macOS'
         run: |
-          cd dist
-          python -c "import shutil;shutil.make_archive('../sparse-${{ matrix.name }}','zip','.','sparse')"
+          set -e
+          mkdir stage && cp -R "dist/Sparse Computing.app" stage/ && ln -s /Applications stage/Applications
+          hdiutil create -volname "Sparse Computing" -srcfolder stage -ov -format UDZO "SparseComputing-$VERSION-${{ matrix.name }}.dmg"
+          hdiutil attach -nobrowse -readonly "SparseComputing-$VERSION-${{ matrix.name }}.dmg"
+          "/Volumes/Sparse Computing/Sparse Computing.app/Contents/MacOS/sparse" --help | head -1
+          hdiutil detach "/Volumes/Sparse Computing"
+      - name: Pack the Windows installer
+        if: runner.os == 'Windows'
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DVersion=$env:VERSION" packaging\app\sparse.iss
+          Move-Item "dist-installer\SparseComputing-$env:VERSION-Windows-x64-Setup.exe" .
       - uses: actions/upload-artifact@v4
         with:
-          name: sparse-${{ matrix.name }}
-          path: sparse-${{ matrix.name }}.zip
+          name: installer-${{ matrix.name }}
+          path: |
+            SparseComputing-*.dmg
+            SparseComputing-*-Setup.exe
 
   draft-release:
     needs: build
@@ -60,10 +78,12 @@ jobs:
         with:
           path: assets
           merge-multiple: true
-      - name: Create a draft release with the builds
+      - name: Checksums
+        run: cd assets && sha256sum SparseComputing-* > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Create a draft release with the installers
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ github.ref_name }}" assets/*.zip --repo "${{ github.repository }}" --draft \
-            --title "Sparse Computing ${{ github.ref_name }}: unsigned app builds (not tried on every system)" \
-            --notes "Unsigned builds of the app. macOS will say the developer cannot be verified; Windows SmartScreen will warn. Each build passed a smoke test on its own system in CI (help, hardware audit, MCP handshake), nothing more. Not tried by the authors on Windows or Apple silicon by hand. The Python package on PyPI is the supported way to install."
+          gh release create "${{ github.ref_name }}" assets/* --repo "${{ github.repository }}" --draft \
+            --title "Sparse Computing ${{ github.ref_name }}: unsigned installers" \
+            --notes "Unsigned installers. macOS will say the developer cannot be verified (open it with right-click, Open); Windows SmartScreen will warn (More info, Run anyway). Each build passed a smoke test on its own system in CI (help, hardware audit, MCP handshake, a speed test), nothing more. Not tried by hand on Windows or Apple silicon. The Python package on PyPI is the tested way to install. Check a download against SHA256SUMS.txt."

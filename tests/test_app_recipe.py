@@ -21,3 +21,14 @@ def test_workflow_only_makes_a_draft_after_smoke_tests_and_never_signs_or_upload
     for word in ("codesign", "notarytool", "signtool", "PYPI", "secrets."):
         assert word not in wf, word                                  # no signing identity, no token: the builds are unsigned and say so
     assert "unsigned" in wf.lower()
+
+
+def test_installer_recipes_exist_for_macos_and_windows():
+    spec = (ROOT / "packaging" / "app" / "sparse.spec").read_text()
+    assert "BUNDLE(" in spec and "Sparse Computing.app" in spec            # macOS: a real .app, packed into a .dmg by the workflow
+    iss = (ROOT / "packaging" / "app" / "sparse.iss").read_text()
+    assert "PrivilegesRequired=lowest" in iss and "[Run]" in iss           # Windows: a wizard that needs no administrator and offers to open the app
+    wf = (ROOT / ".github" / "workflows" / "app.yml").read_text()
+    assert "hdiutil create" in wf and "ISCC.exe" in wf and "SHA256SUMS" in wf
+    for icon in ("icon.png", "icon.icns"):
+        assert (ROOT / "packaging" / "app" / icon).exists(), icon

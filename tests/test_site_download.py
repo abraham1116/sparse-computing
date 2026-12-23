@@ -7,12 +7,23 @@ SITE = Path(__file__).resolve().parent.parent / "site"
 INSTALLERS = re.compile(r'href="[^"]*\.(dmg|exe|msi|zip|pkg|deb|rpm|appimage|mcpb)"', re.I)
 
 
-def test_download_page_links_no_installer_that_is_not_published():
+RELEASE_PREFIX = "https://github.com/abraham1116/sparse-computing/releases/download/"
+
+
+def test_download_page_links_only_installers_listed_as_published():
+    manifest = json.loads((SITE / "releases.json").read_text())["assets"]
+    for a in manifest:                                              # a published installer needs a release URL, a size and a checksum
+        assert a["url"].startswith(RELEASE_PREFIX) and a["url"].endswith(a["file"])
+        assert re.fullmatch(r"[0-9a-f]{64}", a["sha256"]) and a["size_mb"] > 0
+    allowed = {a["url"] for a in manifest}
     for page, word in ((SITE / "download.html", "Not published yet"), (SITE / "fr" / "download.html", "Pas encore publiée")):
         html = page.read_text()
-        assert not INSTALLERS.search(html), f"{page} links an installer file that nobody has published"
-        assert word in html
+        for m in INSTALLERS.finditer(html):
+            assert m.group(0).split('"')[1] in allowed, f"{page} links an installer file that is not in releases.json"
+        if not manifest:
+            assert word in html
         assert "pip install sparse-computing" in html          # the one way that works today
+        assert "flow" in html                                  # the click, open, install illustration
 
 
 def test_docs_search_index_lists_sparse_cool_in_both_languages():

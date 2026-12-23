@@ -1,7 +1,12 @@
 """The download page, English and French. It follows the pattern of good developer-tool download pages (one surface per card,
 the visitor's system picked out, a copyable command, a table per system) but states plainly what exists today: the Python package
 works now; the desktop app and the Claude Desktop extension are built but not published, so they have no download button."""
+import json
+from pathlib import Path
+
 from scaffold import CFG, E, REPO, head, nav
+
+ASSETS = json.loads((Path(__file__).parent / "releases.json").read_text())["assets"]   # installers that really are published; empty until a release exists
 
 PYPI = "https://pypi.org/project/sparse-computing/"
 
@@ -13,7 +18,10 @@ T = {
          ("Desktop app", "soon", "Not published yet", "A folder you unzip and double-click: no Python needed. Built once by hand on one Intel Mac (233 MB), unsigned, so macOS and Windows will warn you. The automatic build has never run.", "none", ""),
          ("Claude Desktop extension", "soon", "Not published yet", "A 2 kB bundle that adds Sparse's eight read-only tools to Claude Desktop. Validated and unpacked by hand; never tried inside Claude Desktop.", "none", "")],
   other_h="Other ways in", other=[("uvx --from sparse-computing sparse home --open", "Without installing anything (needs uv)"), ("pipx install sparse-computing", "In its own isolated environment")],
-  build="Build it yourself from the recipe →", copy="Copy", pick="Your system", detected="Detected: {os}",
+  build="Build it yourself from the recipe →", dl_for="Download for {os}", dl_names={"mac-arm64": "macOS (Apple silicon)", "mac-x64": "macOS (Intel)", "win-x64": "Windows"}, size="{mb} MB", sha="SHA-256",
+  flow_h="What happens when you click", flow=[("Click", "The file starts downloading."), ("Open the file", "Double-click it in your Downloads."), ("The installer starts", "Follow the steps, then open the app.")],
+  flow_note="An illustration of the three steps. Until an installer is published, no file is offered.", warn_h="If your system warns you",
+  warn=["<b>macOS</b>: the installer is not signed, so it says the developer cannot be verified. Right-click the app, choose Open, then Open again.", "<b>Windows</b>: SmartScreen warns about unsigned programs. Choose More info, then Run anyway.", "Check the file you downloaded against its SHA-256 on this page before you open it."], copy="Copy", pick="Your system", detected="Detected: {os}",
   table_h="What exists for each system", cols=("System", "Python package", "Desktop app"),
   rows=[("mac", "macOS · Apple silicon", "Tested on every change (macOS runner, Python 3.12)", "Not published. The recipe was never run on this chip"),
         ("macmi", "macOS · Intel", "Used every day by the authors (one 2017 MacBook Pro)", "Built once by hand. Not published"),
@@ -28,7 +36,10 @@ T = {
          ("Application de bureau", "soon", "Pas encore publiée", "Un dossier à décompresser puis à ouvrir d'un double-clic : sans Python. Construit une fois à la main sur un seul Mac Intel (233 Mo), non signé : macOS et Windows vous avertiront. La construction automatique n'a jamais tourné.", "none", ""),
          ("Extension Claude Desktop", "soon", "Pas encore publiée", "Un paquet de 2 ko qui ajoute les huit outils en lecture seule de Sparse à Claude Desktop. Validé et déballé à la main ; jamais essayé dans Claude Desktop.", "none", "")],
   other_h="Autres façons", other=[("uvx --from sparse-computing sparse home --open", "Sans rien installer (demande uv)"), ("pipx install sparse-computing", "Dans son propre environnement isolé")],
-  build="Le construire vous-même avec la recette →", copy="Copier", pick="Votre système", detected="Détecté : {os}",
+  build="Le construire vous-même avec la recette →", dl_for="Télécharger pour {os}", dl_names={"mac-arm64": "macOS (Apple silicon)", "mac-x64": "macOS (Intel)", "win-x64": "Windows"}, size="{mb} Mo", sha="SHA-256",
+  flow_h="Ce qui se passe quand vous cliquez", flow=[("Cliquer", "Le fichier se télécharge."), ("Ouvrir le fichier", "Double-clic dans vos Téléchargements."), ("L'installeur démarre", "Suivez les étapes, puis ouvrez l'application.")],
+  flow_note="Une illustration des trois étapes. Tant qu'aucun installeur n'est publié, aucun fichier n'est proposé.", warn_h="Si votre système vous avertit",
+  warn=["<b>macOS</b> : l'installeur n'est pas signé, le système dit donc que le développeur ne peut pas être vérifié. Clic droit sur l'application, Ouvrir, puis Ouvrir encore.", "<b>Windows</b> : SmartScreen avertit pour les programmes non signés. Choisissez Informations complémentaires, puis Exécuter quand même.", "Comparez le fichier téléchargé avec son SHA-256 indiqué sur cette page avant de l'ouvrir."], copy="Copier", pick="Votre système", detected="Détecté : {os}",
   table_h="Ce qui existe pour chaque système", cols=("Système", "Paquet Python", "Application de bureau"),
   rows=[("mac", "macOS · Apple silicon", "Testé à chaque changement (machine macOS, Python 3.12)", "Pas publiée. La recette n'a jamais tourné sur cette puce"),
         ("macmi", "macOS · Intel", "Utilisé chaque jour par les auteurs (un MacBook Pro 2017)", "Construite une fois à la main. Pas publiée"),
@@ -39,24 +50,40 @@ T = {
 }
 
 
+FLOW_VIS = [
+    '<div class="v1"><span class="vbtn">Download ↓</span><i class="cursor"></i></div>',
+    '<div class="v2"><div class="vrow"><span>SparseComputing.dmg</span><em><u></u></em></div><div class="vrow dim"><span>notes.txt</span></div><i class="cursor"></i></div>',
+    '<div class="v3"><div class="vwin"><b>Install Sparse Computing</b><em><u></u></em><span class="vok">Installed ✓</span></div></div>',
+]
+
+
 def render(lang: str, version: str) -> None:
     t = T[lang]
     pre = CFG["prefix"]
     alt = "fr/download.html" if lang == "en" else "../download.html"
     cards = ""
     for n, (h, state, badge, body, kind, cmd) in enumerate(t["cards"]):
+        if n == 1 and ASSETS:
+            btns = "".join(f'<a class="btn dlbtn" data-key="{E(a["os"] + "-" + a["arch"])}" href="{E(a["url"])}" download>{E(t["dl_for"].format(os=t["dl_names"].get(a["os"] + "-" + a["arch"], a["os"])))} ↓</a>'
+                           f'<span class="dlmeta">{E(a["file"])} · {E(t["size"].format(mb=a["size_mb"]))} · {t["sha"]} {E(a["sha256"][:16])}…</span>' for a in ASSETS)
+            cards += f'<div class="dl-card available"><span class="dl-badge available">{E("Available now" if lang == "en" else "Disponible")}</span><h3>{E(h)}</h3><p>{E(body)}</p><div class="dl-btns">{btns}</div></div>'
+            continue
         action = (f'<pre class="cmd" id="c{n}" tabindex="0"><button class="copy" data-copy="c{n}" type="button">{t["copy"]}</button>{E(cmd)}</pre>'
                   if kind == "install" else f'<a class="dl-build" href="{REPO}/tree/main/packaging/{"app" if n == 1 else "mcpb"}" rel="noopener">{t["build"]}</a>')
         cards += f'<div class="dl-card {state}"><span class="dl-badge {state}">{E(badge)}</span><h3>{E(h)}</h3><p>{E(body)}</p>{action}</div>'
     other = "".join(f'<div><pre class="cmd" id="o{n}" tabindex="0"><button class="copy" data-copy="o{n}" type="button">{t["copy"]}</button>{E(c)}</pre><span>{E(d)}</span></div>' for n, (c, d) in enumerate(t["other"]))
     rows = "".join(f'<tr data-os="{k}"><th scope="row">{E(a)}</th><td>{E(b)}</td><td>{E(c)}</td></tr>' for k, a, b, c in t["rows"])
+    flow = '<div class="flow" id="flow">' + "".join(f'<div class="step s{n}"><div class="vis">{vis}</div><b>{n}. {E(h)}</b><span>{E(b)}</span></div>' for n, ((h, b), vis) in enumerate(zip(t["flow"], FLOW_VIS), 1)) + "</div>"
+    warn = "".join(f"<li>{x}</li>" for x in t["warn"])
     notes = "".join(f"<li>{x}</li>" for x in t["notes"])
     body = f'''{head(t["title"], t["desc"], "", alt)}<body>{nav("", "dl", alt)}<main>
 <div class="dl-hero"><div class="wrap"><p class="eyebrow">{t["eyebrow"].format(v=version)}</p><h1>{t["h1"]}</h1><p class="sub">{t["sub"]}</p>
 <p class="dl-os" id="dl-os" hidden></p></div></div>
 <section class="dl-main"><div class="wrap"><div class="dl-cards">{cards}</div>
+<h2>{t["flow_h"]}</h2>{flow}<p class="lab-note">{t["flow_note"]}</p>
 <h2>{t["other_h"]}</h2><div class="dl-other">{other}</div>
 <h2>{t["table_h"]}</h2><table class="dl-table"><thead><tr><th>{t["cols"][0]}</th><th>{t["cols"][1]}</th><th>{t["cols"][2]}</th></tr></thead><tbody>{rows}</tbody></table>
+<h2>{t["warn_h"]}</h2><ul class="dl-notes">{warn}</ul>
 <h2>{t["notes_h"]}</h2><ul class="dl-notes">{notes}</ul></div></section></main>
 <footer><div class="wrap"><span>Sparse Computing · v{version} · Apache-2.0 · <a href="docs/limits.html">Limitations</a></span></div></footer>
 <script id="dl-i18n" type="application/json">{{"detected": {__import__("json").dumps(t["detected"])}, "names": {{"mac": "macOS", "macmi": "macOS", "win": "Windows", "lin": "Linux"}}}}</script>

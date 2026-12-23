@@ -1,0 +1,1 @@
+{"version": "0.36.0", "note": "Fill assets only after a GitHub release is published: one entry per installer with os (mac, win), arch, file, url, size_mb and sha256.", "assets": []}
