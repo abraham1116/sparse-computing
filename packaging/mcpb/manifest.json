@@ -1,0 +1,82 @@
+{
+  "manifest_version": "0.4",
+  "name": "sparse-computing",
+  "display_name": "Sparse Computing",
+  "version": "0.36.0",
+  "description": "Ask your AI assistant about this computer: what it is, what it costs to leave on, how fast it is, whether a used-GPU report is genuine. Read-only.",
+  "long_description": "Eight read-only tools. They measure and read; they never sign anything, write files, use the network or run commands you supply. Needs no account. The server is the open-source sparse-computing package, installed by Claude Desktop with uv. This bundle has not yet been tried in Claude Desktop by its authors.",
+  "author": {
+    "name": "Sparse Computing",
+    "url": "https://sparse-computing.vercel.app"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abraham1116/sparse-computing"
+  },
+  "homepage": "https://sparse-computing.vercel.app",
+  "license": "Apache-2.0",
+  "keywords": [
+    "hardware",
+    "gpu",
+    "energy",
+    "verification"
+  ],
+  "server": {
+    "type": "uv",
+    "entry_point": "src/server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "${__dirname}",
+        "python",
+        "${__dirname}/src/server.py"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "sparse_machine",
+      "description": "What this machine is and how busy it is right now: CPU, RAM, GPUs, and whether it looks idle. Read-only."
+    },
+    {
+      "name": "sparse_power",
+      "description": "Power draw of this machine if it has a sensor; says plainly that it is not measured when it has none."
+    },
+    {
+      "name": "sparse_heat",
+      "description": "Is this machine hot or overloaded: the system's CPU speed limit, temperature where readable, load, swap, what uses the machine most (grouped by application), and what would help. Reads only; it changes nothing and stops nothing."
+    },
+    {
+      "name": "sparse_cost_to_leave_on",
+      "description": "Electricity cost per month from a draw in watts, hours per day and a tariff in USD per kWh. Arithmetic only: it never guesses a missing number."
+    },
+    {
+      "name": "sparse_rent_estimate",
+      "description": "Whether renting a GPU out would pay after electricity, from a market price per hour you supply, a utilisation percentage, the load in watts and a tariff. Says 'almost nothing' or 'costs more' when that is the answer. No price lookup is made."
+    },
+    {
+      "name": "sparse_speed_test",
+      "description": "Run one short calculation on the CPU, the GPU and both, and report which was fastest and whether every device gave the same answer. Uses the machine for a few seconds."
+    },
+    {
+      "name": "sparse_verify",
+      "description": "Check a signed Sparse document (attestation, passport, acceptance, replay): is the signature valid and the content unchanged. A valid signature shows integrity, not who signed; pass expected_pubkey to pin the signer."
+    },
+    {
+      "name": "sparse_waste",
+      "description": "Idle hours and their cost from a GPU or CPU utilisation file (JSON lines) on this machine. Only observed time is counted."
+    }
+  ],
+  "tools_generated": false,
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  }
+}

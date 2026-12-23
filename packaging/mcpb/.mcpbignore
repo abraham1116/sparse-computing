@@ -1,0 +1,6 @@
+.venv/
+server/lib/
+server/venv/
+__pycache__/
+*.pyc
+README.md
