@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.36.2 (2026-12-23)
+- **Easier flow in both dashboards**, from what usability research says (short primary navigation, empty states that name the next action, plain-language status). `sparse home`: four main views and a collapsed "More"; one plain sentence under the status ("Your computer is getting warm: heavy jobs may slow down.") with a link to what uses it; the set-up list highlights the single next step; the four cards link to their detail view. Console: six main entries and a collapsed "More"; an empty Fleet shows three numbered steps with a copy button and the `sparse team` shortcut. No usability test with real users has been done yet.
+- The installers are rebuilt from this version (0.36.1 on PyPI had no installers of its own: the Apple-silicon build never got a runner).
+
 ## 0.36.1 (2026-12-23)
 - **`sparse home` is now an app**: a sidebar of eight views shown one at a time (keys 1 to 8), a thin top bar, meters on the heat, processor and memory cards, the busiest applications, a set-up list (its ticks only record clicks made in this browser), a light/dark switch and a French interface (the detailed notes the machine reports stay in English). Same palette and logo as the site; no outside request. `tests/test_home.py` checks every view and the theme switch.
 - **A Toolbox in both dashboards**: all 34 commands (33 cards) with what each does, how to use it and a button, from one list (`sparse_computing/toolbox.py`) that `tests/test_toolbox.py` checks against the command line, so a new command cannot be left out. In `sparse home` the five read-only ones (`cool`, `audit`, `status`, `devices`, `algos --list`) run from the page with fixed arguments and show their output; the others open their view or show the command to copy, with a link to the docs. In the console, the Toolbox page has buttons for what the console can do (create an app or a key, open Jobs, Fleet, Team) and commands to copy for what runs on your own computer. `tests/test_home.py` checks that nothing but the fixed list can be run.

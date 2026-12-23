@@ -164,11 +164,11 @@ function shell(active, ...content) {
   const unverified = S.requireVerified && !S.me.email_verified && !S.me.is_admin;
   return h("div", {class: "shell"},
     h("aside", {class: "side"}, h("div", {class: "logo"}, h("img", {src: "/logo.svg", alt: ""}), h("span", {}, "Sparse Computing", h("small", {}, "Console"))), orgSwitcher(),
-      h("div", {class: "grp"}, "Workspace"), link("#/", "Overview", "overview"), link("#/tools", "Toolbox", "tools"), link("#/apps", "Apps", "apps"), link("#/jobs", "Jobs", "jobs"), link("#/fleet", "Fleet", "fleet"),
-      h("div", {class: "grp"}, "Access"), link("#/keys", "API keys", "keys"), link("#/team", "Team", "team"),
-      h("div", {class: "grp"}, "Account"), can("billing.read") ? link("#/billing", "Usage & billing", "billing") : null, link("#/settings", "Settings", "settings"),
-      S.me.is_admin ? link("#/admin", "Admin", "admin") : null,
-      h("a", {class: "nav ext", href: S.docs, target: "_blank", rel: "noopener"}, ico("docs"), "Documentation ↗"),
+      link("#/", "Overview", "overview"), link("#/tools", "Toolbox", "tools"), link("#/apps", "Apps", "apps"), link("#/keys", "API keys", "keys"), link("#/jobs", "Jobs", "jobs"), link("#/fleet", "Fleet", "fleet"),
+      h("details", {class: "more", open: ["team", "billing", "settings", "admin"].includes(active) || null}, h("summary", {}, "More"),
+        link("#/team", "Team", "team"), can("billing.read") ? link("#/billing", "Usage & billing", "billing") : null, link("#/settings", "Settings", "settings"),
+        S.me.is_admin ? link("#/admin", "Admin", "admin") : null,
+        h("a", {class: "nav ext", href: S.docs, target: "_blank", rel: "noopener"}, ico("docs"), "Documentation ↗")),
       h("div", {class: "grow"}), h("div", {class: "me"}, h("b", {}, S.me.name), h("span", {}, S.me.email),
         h("span", {class: "mebtns"}, h("button", {class: "btn ghost sm", type: "button", onclick: toggleTheme}, "Theme"),
           h("a", {class: "btn ghost sm", href: "#/", onclick: async ev => { ev.preventDefault(); await api("POST", "/api/logout"); S.me = null; location.hash = "#/login"; }}, "Sign out")))),
@@ -318,7 +318,11 @@ async function fleetView() {
     h("div", {class: "kpis"}, kpi(fl.reachable ? "reachable" : "unreachable", "hub " + hub), kpi(fl.nodes.filter(n => n.alive).length + " / " + fl.nodes.length, "nodes up"), kpi(c.queued || 0, "queued"), kpi(c.running || 0, "running"), kpi(c.done || 0, "done"), kpi(c.failed || 0, "failed")),
     h("div", {class: "card"}, h("h2", {}, "Nodes"), fl.nodes.length ? h("table", {}, th(["Node (key)", "App", "Status", "Cores", "CPU", "RAM free", "GPUs"]),
       h("tbody", {}, fl.nodes.map(n => h("tr", {}, h("td", {class: "mono small"}, n.node), h("td", {}, h("a", {href: "#/apps/" + n.app_id}, n.app)), h("td", {}, n.alive ? tag("up", "ok") : tag("down", "bad")), h("td", {}, n.cores), h("td", {}, n.cpu_percent === null ? "-" : n.cpu_percent.toFixed(0) + "%"), h("td", {}, n.ram_free_percent === null ? "-" : n.ram_free_percent.toFixed(0) + "%"), h("td", {}, n.gpus)))))
-      : empty("No machine yet", "Create a node key, then run the agent on a machine.", h("pre", {class: "code"}, `sparse agent --hub ${hub} --token-file node.tok`))),
+      : h("div", {class: "empty"}, h("h3", {}, "No machine yet: three steps"),
+          h("ol", {class: "how"}, h("li", {}, h("b", {}, "Create a node key. "), h("button", {class: "btn sm", onclick: () => newKeyDialog(a.apps)}, "New node key")),
+            h("li", {}, h("b", {}, "On the machine you want to add, run: "), h("pre", {class: "code"}, `sparse agent --hub ${hub} --token-file node.tok`), h("button", {class: "btn ghost sm", onclick: () => copy(`sparse agent --hub ${hub} --token-file node.tok`)}, "Copy")),
+            h("li", {}, h("b", {}, "It appears here within seconds.")), ),
+          h("p", {class: "small mute"}, "No spare machine? ", h("code", {}, "sparse team"), " on this one starts the console and a hub and prints the line to run."))),
     h("div", {class: "card"}, h("h2", {}, "Recent jobs"), jobsTable(fl.queue.recent.slice(0, 10)), h("p", {class: "small mute"}, h("a", {href: "#/jobs"}, "All jobs →"), "  ·  ", docLink("docs/fleet.html", "How placement works"), "  ·  ", docLink("docs/operations.html", "Failover, persistence, scale"))));
 }
 

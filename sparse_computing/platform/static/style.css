@@ -148,3 +148,9 @@ img.qr{border-radius:8px}.pill{border-radius:99px;border-color:var(--bd)}
 .tool .code{margin:0;padding:8px 10px;font-size:12px;border-radius:8px}.tool .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;align-items:center}
 .tool .acts .dl{margin-left:auto;font:500 12.5px var(--sans);color:var(--mute);text-decoration:none}.tool .acts .dl:hover{color:var(--ink)}
 .tgrp.sub{margin:14px 0 8px;opacity:.85;letter-spacing:.08em}
+
+.side details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:8px;color:var(--mute);font:500 14px var(--sans)}
+.side details.more>summary::-webkit-details-marker{display:none}.side details.more>summary::before{content:"›";width:16px;text-align:center;transition:transform .15s}
+.side details.more[open]>summary::before{transform:rotate(90deg)}.side details.more>summary:hover{background:var(--soft);color:var(--ink)}.side details.more a.nav{padding-left:35px}
+ol.how{text-align:left;max-width:560px;margin:10px auto;padding-left:20px}ol.how li{margin:0 0 12px}ol.how pre{margin:6px 0}
+@media (max-width:860px){.side details.more{width:100%}}
