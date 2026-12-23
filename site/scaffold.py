@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 REPO = "https://github.com/abraham1116/sparse-computing"
-TEST_COUNT = 506   # checked against pytest's collected total by tests/test_site_claims.py
+TEST_COUNT = 508   # checked against pytest's collected total by tests/test_site_claims.py
 E = html.escape
 
 OUT: dict[str, str] = {}
@@ -42,7 +42,8 @@ def head(title, desc, base, alt):
     return (f'<!doctype html><html lang="{CFG["lang"]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{E(title)}</title><meta name="description" content="{E(desc)}">'
             f'<link rel="alternate" hreflang="{other}" href="{alt}">'
-            f'<link rel="icon" href="{p}assets/logo.svg" type="image/svg+xml">{FONTS}<link rel="stylesheet" href="{p}assets/style.css"></head>')
+            f'<link rel="icon" href="{p}assets/logo.svg" type="image/svg+xml">{FONTS}<link rel="stylesheet" href="{p}assets/style.css">'
+            f'<script>try{{var t=localStorage.getItem("sparse-theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script></head>')
 
 
 def nav(base, active, alt):
@@ -57,9 +58,9 @@ def nav(base, active, alt):
             f'<nav aria-label="{ui["nav_label"]}">{a("docs/index.html", "Docs", "docs")}{a("docs/home.html", ui.get("you", "Your PC"), "you", "hide-sm")}{a("index.html#proof", ui["proof"], "p", "hide-sm")}'
             f'<a class="hide-sm" href="{REPO}" rel="noopener">GitHub</a>'
             + (f'<a class="hide-sm" href="{os.environ["CONSOLE_URL"]}">{ui.get("signin", "Sign in")}</a>' if os.environ.get("CONSOLE_URL") else "") +
+            f'<button class="theme" type="button" id="theme" aria-label="{"Thème clair ou sombre" if CFG["lang"] == "fr" else "Light or dark theme"}" title="{"Thème clair ou sombre" if CFG["lang"] == "fr" else "Light or dark theme"}">◐</button>'
             f'<a class="lang" href="{alt}" hreflang="{other.lower()}" lang="{other.lower()}" title="{other_name}">{other}</a>'
-            + (f'<a class="btn" href="{os.environ["CONSOLE_URL"].rstrip("/")}/#/signup">{ui.get("start", "Get started")}</a>' if os.environ.get("CONSOLE_URL")
-             else f'<a class="btn" href="{base}docs/quickstart.html">{ui["install"]}</a>') + '</nav></div></header>')
+            + f'<a class="btn" href="{base}download.html">{ui.get("dl", "Download")}</a>' + '</nav></div></header>')
 
 
 def out_block(key, n=None):
@@ -73,19 +74,31 @@ def rail(items):
     return "".join(f'<h5>{E(t)}</h5><pre>{c}</pre>' for t, c in items)
 
 
+SEARCH: list = []          # one entry per docs page, written by build.py as assets/docs-index-<lang>.json
+
+
 def doc(key, title, lead, body, panels):
+    import re as _re
     order, titles, groups = CFG["order"], CFG["titles"], CFG["nav_groups"]
     i = order.index(key)
     prev = f'<a href="{order[i-1]}.html">← {titles[order[i-1]]}</a>' if i > 0 else "<span></span>"
     nxt = f'<a href="{order[i+1]}.html">{titles[order[i+1]]} →</a>' if i < len(order) - 1 else "<span></span>"
-    side = "".join(f'<h4>{g}</h4>' + "".join(
-        f'<a href="{k}.html"' + (' aria-current="page"' if k == key else "") + f'>{t}</a>' for k, t in items) for g, items in groups)
+    import json as _json
+    side = "".join(
+        f'<details class="grp"' + (" open" if any(k == key for k, _ in items) else "") + f'><summary>{g}</summary>' + "".join(
+            f'<a href="{k}.html"' + (' aria-current="page"' if k == key else "") + f'>{t}</a>' for k, t in items) + '</details>' for g, items in groups)
+    group_of = next(g for g, items in groups if any(k == key for k, _ in items))
+    idx = _json.dumps([{"t": t, "h": f"{k}.html", "g": g} for g, items in groups for k, t in items], ensure_ascii=False).replace("</", "<\\/")
+    ph = "Rechercher dans la documentation" if CFG["lang"] == "fr" else "Search the documentation"
+    searchbtn = f'<button class="sbtn" type="button" id="sbtn"><span>{ph}</span><kbd>⌘K</kbd></button>'
+    text = _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", " ", lead + " " + body))[:2500]
+    SEARCH.append({"t": title, "h": f"{key}.html", "g": group_of, "k": text})
     alt = alt_url(True, key)
     page = head(f"{title} — Sparse Computing docs", lead, "../", alt) + "<body>" + nav("../", "docs", alt)
-    page += (f'<div class="docs"><aside class="side" aria-label="{CFG["ui"]["docs_label"]}"><details open><summary>{CFG["ui"]["docs_label"]}</summary>{side}</details></aside>'
-             f'<main class="main"><h1>{title}</h1><p class="lead" style="margin-bottom:8px">{lead}</p>{body}<div class="pager">{prev}{nxt}</div></main>'
+    page += (f'<div class="docs"><aside class="side" aria-label="{CFG["ui"]["docs_label"]}"><details open><summary>{CFG["ui"]["docs_label"]}</summary>{searchbtn}{side}</details></aside>'
+             f'<main class="main"><p class="crumb"><a href="index.html">{CFG["ui"]["docs_label"]}</a> <span>›</span> {group_of}</p><h1>{title}</h1><p class="lead" style="margin-bottom:8px">{lead}</p>{body}<div class="pager">{prev}{nxt}</div></main>'
              f'<aside class="rail" aria-label="{CFG["ui"]["examples_label"]}">{rail(panels)}</aside></div>'
-             f'<script src="{CFG["prefix"]}../assets/app.js"></script></body></html>')
+             f'<script id="docs-index" type="application/json" data-src="{CFG["prefix"]}../assets/docs-index-{CFG["lang"]}.json">{idx}</script><script src="{CFG["prefix"]}../assets/app.js"></script></body></html>')
     out = CFG["out"] / "docs"
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{key}.html").write_text(page)

@@ -16,7 +16,7 @@ NAV_GROUPS = [
     ("Exploitation", [("operations", "Exploitation")]),
     ("Référence", [("cli", "Commandes"), ("security", "Sécurité"), ("results", "Résultats"), ("limits", "Limitations"), ("roadmap", "Feuille de route"), ("changelog", "Versions")]),
 ]
-UI = {"you": "Votre PC", "start": "Commencer", "signin": "Connexion", "nav_label": "Principal", "proof": "Preuves", "install": "Installer", "docs_label": "Documentation", "examples_label": "Exemples"}
+UI = {"dl": "Télécharger", "you": "Votre PC", "start": "Commencer", "signin": "Connexion", "nav_label": "Principal", "proof": "Preuves", "install": "Installer", "docs_label": "Documentation", "examples_label": "Exemples"}
 
 # ---------------------------------------------------------------- landing
 INSTALL = """python3 -m venv .venv && source .venv/bin/activate

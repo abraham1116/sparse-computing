@@ -238,6 +238,24 @@ details summary{cursor:pointer;font:500 12px var(--mono);letter-spacing:.06em;te
 ul.adv{margin:6px 0 0;padding-left:18px}ul.adv li{margin:0 0 8px}
 .out{margin-top:2px;min-height:1.4em}.agent p{margin:6px 0}
 .foot{color:var(--mute);font:400 12px var(--mono);text-align:center}
+
+:root{--bd:#12233f;--card:#fffdf7;--soft:#12233f12}
+@media (prefers-color-scheme:dark){:root{--soft:#ffffff12}}
+@media (prefers-color-scheme:dark){:root{--bd:#2a3d5e;--card:#101d33}}
+.top{border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--paper) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.dot{box-shadow:none;border-radius:3px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px}
+.hero{box-shadow:0 30px 60px -40px #ffd84a;border-color:var(--bd)}
+.tiles{border:1px solid var(--bd);border-radius:14px;overflow:hidden;gap:0}
+.tiles .card{border:0;border-radius:0;border-right:1px solid var(--bd)}.tiles .card:last-child{border-right:0}
+.rail{display:none}
+@media (min-width:1240px){
+ .rail{display:flex;flex-direction:column;gap:2px;position:fixed;left:max(16px,calc(50% - 520px - 170px));top:96px;width:150px}
+ .rail a{font:500 12px var(--mono);letter-spacing:.04em;color:var(--mute);text-decoration:none;padding:7px 10px;border-left:2px solid transparent;border-radius:0 8px 8px 0}
+ .rail a:hover{color:var(--ink);background:var(--soft)}
+ .rail a[aria-current]{color:var(--ink);border-left-color:var(--mark);background:var(--soft)}
+}
+html{scroll-behavior:smooth}section[id]{scroll-margin-top:84px}
 @media (prefers-reduced-motion:no-preference){
 .btn,.chip{transition:background .12s,color .12s,transform .1s}.btn:active{transform:scale(.98)}
 main>*{animation:rise .5s cubic-bezier(.16,1,.3,1) both}
@@ -255,8 +273,9 @@ main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12
 </style></head><body>
 <header class="top"><div><span class="brand"><span class="dot"></span>Sparse Computing · My PC</span>
 <span class="scope">This machine only · nothing leaves it unless you click "look up the market price"</span></div></header>
+<nav class="rail" aria-label="Sections"><a href="#s-now">Now</a><a href="#s-using">Using it</a><a href="#s-cost">Cost</a><a href="#s-speed">Speed</a><a href="#s-rent">Rent</a><a href="#s-idle">Idle</a><a href="#s-passport">Passport</a><a href="#s-agent">Agent</a></nav>
 <main>
-<section class="card hero"><div class="row"><span id="heatchip" class="chip">checking…</span><span id="gpus"></span></div>
+<section class="card hero" id="s-now"><div class="row"><span id="heatchip" class="chip">checking…</span><span id="gpus"></span></div>
 <h1 id="hero-name" class="skel">Reading this computer…</h1><p class="mute" id="hero-sub"></p><p class="mute" id="heatwhy"></p><p class="mute" id="idle"></p></section>
 <div class="tiles">
 <div class="card tile" id="t-heat"><b class="skel">…</b><span>heat</span></div>
@@ -264,33 +283,33 @@ main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12
 <div class="card tile" id="t-cost"><b class="skel">…</b><span>cost</span></div>
 </div>
 <div class="grid">
-<section class="card panel wide"><h2>What is using this computer</h2>
+<section id="s-using" class="card panel wide"><h2>What is using this computer</h2>
 <p class="mute">Grouped by application. Read only: nothing is stopped for you. <button class="btn ghost" id="heatrefresh" style="padding:4px 10px;margin-left:8px">Refresh</button></p>
 <table><thead><tr><th>application</th><th>CPU</th><th>memory</th><th>processes</th></tr></thead><tbody id="heatlist"></tbody></table>
 <details><summary>What would help</summary><ul class="adv" id="heatadvice"></ul></details><p class="mute" id="heatnote"></p></section>
-<section class="card panel"><h2>What it costs to leave on</h2>
+<section id="s-cost" class="card panel"><h2>What it costs to leave on</h2>
 <p class="mute" id="powernote"></p>
 <div><label>draw at idle, watts <input id="w" type="number" min="0" placeholder="e.g. 60"></label>
 <label>hours on per day <input id="h" type="number" min="0" max="24" value="24"></label>
 <label>your tariff, per kWh <input id="t" type="number" min="0" step="0.01" placeholder="e.g. 0.20"></label></div>
 <div class="out" id="cost">type your numbers: they stay in this browser.</div></section>
-<section class="card panel"><h2>How fast it really is</h2>
+<section id="s-speed" class="card panel"><h2>How fast it really is</h2>
 <p class="mute">Same calculation on the CPU, the GPU and both. A device whose answer differs from the CPU's is not used.</p>
 <div><button class="btn accent" id="speed">Run the speed test</button></div><div class="out" id="speedout"></div></section>
-<section class="card panel"><h2>Is it worth renting out?</h2>
+<section id="s-rent" class="card panel"><h2>Is it worth renting out?</h2>
 <p class="mute">Looks up the public Vast.ai offer list for your GPU (nothing about you is sent). An estimate, not a promise.</p>
 <div><label>draw under load, watts <input id="lw" type="number" min="0" placeholder="e.g. 300"></label>
 <label>share of the time rented, % <input id="u" type="number" min="0" max="100" value="30"></label>
 <label>share of the price you keep, % <input id="hs" type="number" min="1" max="100" value="85"></label></div>
 <div><button class="btn accent" id="mk">Look up the market price</button></div><div class="out" id="mkout"></div></section>
-<section class="card panel"><h2>Is it idle? Watched over time</h2>
+<section id="s-idle" class="card panel"><h2>Is it idle? Watched over time</h2>
 <p class="mute">Reads the GPU (or the CPU when there is no readable GPU) every few seconds while you ask it to, into a file on this machine. Only observed time is counted; a pause is a gap, not idle time.</p>
 <div><label>price of an hour of it, $ (optional) <input id="wp" type="number" min="0" step="0.01" placeholder="e.g. 0.30"></label></div>
 <div><button class="btn accent" id="wt">Start watching</button></div><div class="out" id="wout">not watching.</div></section>
-<section class="card panel"><h2>Prove its state</h2>
+<section id="s-passport" class="card panel"><h2>Prove its state</h2>
 <p class="mute">A signed passport: your GPUs, tests with a known answer, a verdict. Show it to a buyer; they check it with <code>sparse passport verify</code>.</p>
 <div><button class="btn accent" id="pp">Make my passport</button></div><div class="out" id="ppout"></div></section>
-<section class="card panel wide"><h2>Connect your AI agent</h2>
+<section id="s-agent" class="card panel wide"><h2>Connect your AI agent</h2>
 <p class="mute">So you can just ask. Your agent (Claude Code, Cursor, or another that supports MCP) can then answer questions about this machine. It is read-only: it cannot sign, write files, use the network or run commands.</p>
 <div class="agent">
 <p><b>Claude Code</b>, in a terminal: <button class="btn ghost cp" data-from="ag-cc" style="padding:3px 10px">Copy</button></p><pre id="ag-cc"></pre>
@@ -378,6 +397,11 @@ $("pp").onclick=async()=>{const b=$("pp");b.disabled=true;$("ppout").textContent
  const url=URL.createObjectURL(new Blob([JSON.stringify(r.signed,null,1)],{type:"application/json"}));
  $("ppout").innerHTML=`verdict: <b class="${r.verdict=="pass"?"ok":"warn"}">${esc(r.verdict.toUpperCase())}</b><br>${r.reasons.map(x=>"· "+esc(x)).join("<br>")}<br>signed by public key ${esc(r.pubkey.slice(0,16))}… · passport ${esc(r.sha.slice(0,16))}…<br><a href="${url}" download="passport.json">download passport.json</a>`};
 load();heat();agent();cost();wshow();
+
+(function(){const links=[...document.querySelectorAll(".rail a")];if(!links.length||!("IntersectionObserver" in window))return;
+ const by={};links.forEach(a=>by[a.getAttribute("href").slice(1)]=a);
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.removeAttribute("aria-current"));by[e.target.id].setAttribute("aria-current","true")}})},{rootMargin:"-20% 0px -65% 0px"});
+ Object.keys(by).forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)})})();
 </script></body></html>"""
 PAGE = PAGE.replace("/*THEME*/", theme.css())
 

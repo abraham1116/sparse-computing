@@ -15,7 +15,7 @@ NAV_GROUPS = [
     ("Operate", [("operations", "Operations")]),
     ("Reference", [("cli", "Commands"), ("security", "Security"), ("results", "Results"), ("limits", "Limitations"), ("roadmap", "Roadmap"), ("changelog", "Changelog")]),
 ]
-UI = {"you": "Your PC", "nav_label": "Main", "proof": "Proof", "install": "Install", "docs_label": "Documentation", "examples_label": "Examples"}
+UI = {"dl": "Download", "you": "Your PC", "nav_label": "Main", "proof": "Proof", "install": "Install", "docs_label": "Documentation", "examples_label": "Examples"}
 
 INSTALL = """python3 -m venv .venv && source .venv/bin/activate
 pip install sparse-computing

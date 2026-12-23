@@ -17,8 +17,14 @@ def build(lang: str, mod, out, prefix: str):
         order=[k for _, items in nav_groups for k, _ in items],
         titles={k: t for _, items in nav_groups for k, t in items},
     )
+    scaffold.SEARCH.clear()
     mod.landing()
     mod.docs()
+    import json
+    (ROOT / "assets" / f"docs-index-{lang}.json").write_text(json.dumps(scaffold.SEARCH, ensure_ascii=False))
+    import download_page
+    from sparse_computing import __version__
+    download_page.render(lang, __version__)
 
 
 if __name__ == "__main__":

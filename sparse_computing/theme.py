@@ -26,8 +26,8 @@ a{color:inherit}
 a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--mark);outline-offset:2px;box-shadow:0 0 0 5px var(--ink)}
 h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0;line-height:1.05}
 code,pre{font-family:var(--mono)}
-.btn{display:inline-block;font:500 13px var(--mono);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;padding:10px 16px;border:1.5px solid var(--ink);background:var(--mark);color:#12233f;cursor:pointer}
-.btn:hover{background:var(--ink);color:var(--mark)}.btn:disabled{opacity:.5;cursor:default}
+.btn{display:inline-block;font:500 14px var(--sans);text-transform:none;text-decoration:none;padding:9px 20px;border-radius:999px;border:1px solid var(--bd,var(--ink));background:var(--mark);color:#12233f;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--paper)}.btn:disabled{opacity:.5;cursor:default}
 .btn.ghost{background:transparent;color:var(--ink)}.btn.ghost:hover{background:var(--ink);color:var(--paper)}
 .chip{display:inline-flex;align-items:center;gap:7px;font:500 12px var(--mono);padding:3px 10px;border:1.5px solid currentColor;border-radius:99px;white-space:nowrap}
 .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}

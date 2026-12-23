@@ -80,6 +80,49 @@ T = {
   gh="GitHub", lim="Limitations", measured="Mesuré les 14 et 15 novembre 2026 · MacBook Pro 2017 (i7-7660U, 2 cœurs, 16 Go)"),
 }
 
+DEMOS = [
+ ("sparse cool", {"en": "why a PC is slow or hot", "fr": "pourquoi un PC est lent ou chaud"}, "sparse cool",
+  """Machine heat: OK
+  - no sign of heat or overload in the readings
+Load 2.9 on 4 logical cores
+CPU speed limit set by the system: 100 %
+RAM 16384 MiB, swap in use 1092 MiB
+Using the machine most (grouped by application):
+  Visual Studio Code    21.9 % CPU    3600 MiB   24 process(es)
+  Google Chrome          6.6 % CPU    3297 MiB   20 process(es)
+  claude                 6.1 % CPU     841 MiB    5 process(es)"""),
+ ("sparse accept", {"en": "check a GPU against agreed limits", "fr": "contrôler un GPU selon des limites convenues"}, "sparse accept run --spec spec.json --key KEY --out report.json",
+  """pass         probes_exact         needed 0 wrong, saw 0 18 rounds
+pass         duration_s           needed >= 2, saw 2.1
+not_measured gpu_count            needed 1, saw None no GPU telemetry
+not_measured max_temp_c           needed <= 85, saw None no temperature reported
+INCOMPLETE
+  - gpu_count: not measured (no GPU telemetry)
+  - max_temp_c: not measured (no temperature reported)
+signed by public key 1f9d666f…2a71; report 03fe33e5e14642b6"""),
+ ("sparse algos", {"en": "fast algorithms, same result", "fr": "algorithmes rapides, même résultat"}, "sparse algos prefix_sum popcount sha256 --repeats 1",
+  """algorithm              n  reference  variant          time    vs ref   vs library  result
+prefix_sum        200000    0.0264s  numpy         0.00088s     29.9x            -  identical
+prefix_sum        200000    0.0264s  numba         0.00021s    123.2x         4.1x  identical
+popcount          200000    0.1184s  numpy         0.00966s     12.3x            -  identical
+popcount          200000    0.1184s  numba         0.00021s    563.2x        46.0x  identical
+sha256             60000    0.1734s  hashlib       0.00012s   1458.3x            -  identical"""),
+ ("sparse passport", {"en": "check a signed record", "fr": "vérifier un dossier signé"}, "sparse passport verify passport.json",
+  """OK: valid signature; signer identity NOT established (pin the public key)"""),
+ ("sparse waste", {"en": "idle hours and what they cost", "fr": "heures inutilisées et leur coût"}, "sparse waste report util.jsonl --usd-per-hour 2",
+  """cpu        observed 0.003 h, 100 % idle, mean use 3 %, idle hours cost 0.01 $
+total      observed 0.003 h, idle 0.003 h, idle hours cost 0.01 $ of 0.01 $"""),
+]
+
+T["en"].update(
+  win_title="sparse home · running on your own machine", win_tag="A real reading, replayed",
+  win_note="Values from sparse home on the one 2017 laptop this was built on, while it was getting warm. The loading is replayed for the demo; the numbers are not changed.",
+  lab_label="Try a tool", lab_note="Real output from the same laptop, trimmed to fit. File names and the key are shortened. Each command is typed again when you pick it.")
+T["fr"].update(
+  win_title="sparse home · sur votre propre machine", win_tag="Une vraie mesure, rejouée",
+  win_note="Valeurs de sparse home sur le seul portable de 2017 qui a servi à tout construire, pendant qu'il chauffait. Le chargement est rejoué pour la démonstration ; les chiffres ne sont pas modifiés.",
+  lab_label="Essayer un outil", lab_note="Sorties réelles du même portable, raccourcies pour tenir. Les noms de fichiers et la clé sont abrégés. Chaque commande est retapée quand vous la choisissez.")
+
 START_CMDS = "pip install sparse-computing\nsparse home --open"
 
 
@@ -92,22 +135,21 @@ def render(lang: str, ctx: dict, version: str) -> str:
     p = [head(t["title"], t["desc"], "", alt), "<body>" + nav("", "home", alt), "<main>"]
     heat = "".join('<i class="%s"></i>' % c for c in "".join(
         "b" if (i * 7 + i // 5) % 4 < 2 else ("a" if (i * 3) % 5 < 3 else ("c" if i % 11 == 7 else "")) for i in range(72)))
-    card_rows = "".join(f'<div class="rc-row"><span>{E(a)}</span><span>{E(b)}</span><span class="chip {c}">{E(d)}</span></div>' for a, b, c, d in t["card_rows"])
-    p.append(f'''<div class="lp-hero grid-bg"><div class="wrap hero2"><div class="hl">
+    win = f'''<div class="win loading" id="win"><div class="win-bar"><i></i><i></i><i></i><span>{E(t["win_title"])}</span><span class="tag">{E(t["win_tag"])}</span></div>
+<div class="win-body"><div><div class="row"><span class="chip warn rv-val">Getting warm</span><span class="chip plain">GPU · Intel Iris Plus Graphics 640 · 1536 MB · integrated</span></div>
+<h3 class="rv-val">Intel(R) Core(TM) i7-7660U CPU @ 2.50GHz</h3><p class="mute">macOS 13.7.8 · x86_64 · 2 cores · 16 GiB RAM</p><p class="mute">load is 2.67 runnable tasks per core</p></div>
+<div class="win-tiles"><div><b class="rv-val">Getting warm</b><span>CPU held to 100% of its speed</span><small>load 10.7 on 4 threads</small></div>
+<div><b class="rv-val">28%</b><span>processor busy right now</span><small>memory 62% used</small></div>
+<div><b class="rv-val">-</b><span>to leave on, per month</span><small>fill in the cost card below</small></div></div></div></div>'''
+    p.append(f'''<div class="lp-hero"><div class="wrap"><div class="hero-c">
 <p class="eyebrow">{t["eyebrow"].format(v=version)}</p>
 <h1>{t["h1a"]} <em>{t["h1b"]}</em></h1>
 <p class="sub">{t["sub"]}</p>
+<div class="cta"><a class="btn" href="{start_href}">{t["start"]}</a><a class="btn ghost" href="docs/index.html">{t["docs"]}</a></div>
 <pre class="install" id="inst" tabindex="0"><button class="copy" data-copy="inst" type="button">Copy</button>{E(START_CMDS)}</pre>
-<div class="cta" style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="{start_href}">{t["start"]}</a><a class="btn ghost" href="docs/index.html">{t["docs"]}</a></div>
-<p class="assure">{"".join("<span>" + E(a) + "</span>" for a in t["assure"])}</p>
-</div><div class="hr"><div class="rc"><div class="rc-top"><span>{E(t["card_title"])}</span><span class="tag">{E(t["card_tag"])}</span></div>
-<div class="rc-verdict"><span class="stamp">{E(t["card_stamp"])}</span><h3>{E(t["card_verdict"])}</h3></div>
-<div class="rc-rows">{card_rows}</div><div class="heat" aria-hidden="true">{heat}</div>
-<div class="rc-sig">{t["card_sig"]}</div><div class="rc-rule">{E(t["card_rule"])}</div></div>
-<p class="rc-note">{E(t["card_note"])}</p></div></div></div>''')
+<p class="assure">{"".join("<span>" + E(a) + "</span>" for a in t["assure"])}</p></div>{win}</div></div>''')
     cells = "".join(f"<div><b>{E(n)}</b><span>{E(c)}</span></div>" for n, c in t["stats"])
-    p.append(f'''<section class="see" id="proof"><div class="wrap"><div class="shotframe"><div class="bar"><i></i><i></i><i></i><span>{E(t["shot_title"])}</span></div>
-<img src="{pre}assets/home-hero.png" alt="{E(t["shot_alt"])}" width="1568" height="633" loading="lazy"></div><p class="shot-note">{E(t["shot_note"])}</p>
+    p.append(f'''<section class="see" id="proof"><div class="wrap"><p class="shot-note" style="margin-top:0">{E(t["win_note"])}</p>
 <p class="eyebrow" style="margin-top:44px">{t["eyeproof"]}</p><div class="strip">{cells}</div><p class="strip-note">{t["strip_note"]}</p></div></section>''')
     cards = ""
     for n, (h, b, cmds, links) in enumerate(t["go"], 1):
@@ -118,7 +160,14 @@ def render(lang: str, ctx: dict, version: str) -> str:
     kit = ""
     for verb, tools in t["kit"]:
         kit += f'<div class="kitcol"><h3>{E(verb)}</h3>' + "".join(f'<p><code>{E(c)}</code><span>{E(d)}</span></p>' for c, d in tools) + "</div>"
-    p.append(f'''<section id="toolbox"><div class="wrap"><p class="eyebrow">{t["kit_eye"]}</p><h2>{t["kit_h"]}</h2><div class="kit">{kit}</div></div></section>''')
+    import json as _json
+    tabs = "".join(f'<button type="button" role="tab" aria-selected="{"true" if n == 0 else "false"}" data-i="{n}"><code>{E(c)}</code><span>{E(d[lang])}</span></button>' for n, (c, d, _cmd, _out) in enumerate(DEMOS))
+    first = DEMOS[0]
+    data = _json.dumps([{"cmd": cmd, "out": out} for _c, _d, cmd, out in DEMOS]).replace("</", "<\\/")
+    lab = (f'''<div class="lab" id="lab"><div class="lab-tabs" role="tablist" aria-label="{E(t["lab_label"])}">{tabs}</div>
+<div class="lab-term"><div class="win-bar"><i></i><i></i><i></i><span>terminal · 2017 MacBook Pro</span></div><pre id="lab-out" aria-live="polite"><span class="p">$ </span>{E(first[2])}\n{E(first[3])}</pre></div></div>
+<p class="lab-note">{E(t["lab_note"])}</p><script type="application/json" id="lab-data">{data}</script>''')
+    p.append(f'''<section id="toolbox"><div class="wrap"><p class="eyebrow">{t["kit_eye"]}</p><h2>{t["kit_h"]}</h2>{lab}<div class="kit" style="margin-top:36px">{kit}</div></div></section>''')
     nots = "".join(f"<div><b>{E(a)}</b><br>{E(b)}</div>" for a, b in t["nots"])
     p.append(f'''<section class="honest"><div class="wrap"><p class="eyebrow">{t["not_eye"]}</p><h2>{t["not_h"]}</h2><div class="limits">{nots}</div></div></section>''')
     links = " · ".join(f'<a href="{h}">{E(n)}</a>' for n, h in t["links"])
