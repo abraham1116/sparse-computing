@@ -3,12 +3,16 @@ from __future__ import annotations
 
 import os
 import re
-import resource
 import subprocess
 import sys
 import time
 
 import psutil
+
+try:
+    import resource                      # Unix only: Windows has no such module
+except ImportError:                       # pragma: no cover - exercised by tests/test_monitor_windows.py
+    resource = None
 
 from ..core import energy
 from ..core.model import Measurement
@@ -40,7 +44,7 @@ def snapshot() -> dict:
     snap = {
         "ts": time.time(),
         "cpu_percent": psutil.cpu_percent(interval=0.3),
-        "load1": os.getloadavg()[0],
+        "load1": psutil.getloadavg()[0],                       # works on Windows too (psutil emulates it there)
         "ram_total": vm.total, "ram_available": vm.available, "ram_used_percent": vm.percent,
         "swap_used": sw.used, "swap_total": sw.total,
     }
@@ -74,6 +78,9 @@ def underused(snap: dict) -> list[str]:
 
 
 def _peak_rss() -> int:
+    if resource is None:                                  # Windows: psutil reports the peak working set
+        info = psutil.Process().memory_info()
+        return int(getattr(info, "peak_wset", info.rss))
     r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return r if sys.platform == "darwin" else r * 1024   # bytes on macOS, KiB on Linux
 
