@@ -151,17 +151,26 @@ function orgSwitcher() {
     S.orgs.map(o => h("option", {value: o.id, selected: o.id === S.org}, (o.personal ? "Personal: " : "") + o.name)), h("option", {value: "new"}, "+ New organization"));
   return sel;
 }
+const ICONS = {
+  overview: "M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z", apps: "M2 4h12M2 8h12M2 12h8", jobs: "M3 3h10v10H3zM6 6.5l1.5 1.5L6 9.5M9 10h2",
+  fleet: "M2 4h12v4H2zM2 10h12v4H2zM4.5 6h.01M4.5 12h.01", keys: "M10.5 5.5a3 3 0 1 1-2.1 5.1L3 16v-2.5H5V12H6.5l1.4-1.4", team: "M5.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM1.5 13c0-2.2 1.8-4 4-4s4 1.8 4 4M11 7.5a1.7 1.7 0 1 0 0-3.4M12 9.2c1.600.3 2.800 1.700 2.800 3.800",
+  billing: "M2 4.5h12v8H2zM2 7.5h12", settings: "M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8 1.500v1.700M8 12.800v1.700M1.500 8h1.700M12.800 8h1.700", admin: "M8 1.500 2.500 4v4c0 3 2.300 5.200 5.500 6.500 3.200-1.300 5.500-3.500 5.500-6.500V4z", docs: "M4 2h6l3 3v9H4zM10 2v3h3",
+};
+const ico = k => svg("svg", {viewBox: "0 0 16 16", class: "ico", "aria-hidden": "true"}, svg("path", {d: ICONS[k] || ICONS.apps}));
+function toggleTheme() { const d = document.documentElement, cur = d.dataset.theme || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"), nx = cur === "dark" ? "light" : "dark"; d.dataset.theme = nx; try { localStorage.setItem("sparse-theme", nx); } catch (e) { /* private mode */ } }
 function shell(active, ...content) {
-  const link = (href, label, key) => h("a", {class: "nav" + (active === key ? " on" : ""), href}, label);
+  const link = (href, label, key) => h("a", {class: "nav" + (active === key ? " on" : ""), href, "aria-current": active === key ? "page" : null}, ico(key), label);
   const unverified = S.requireVerified && !S.me.email_verified && !S.me.is_admin;
   return h("div", {class: "shell"},
-    h("aside", {class: "side"}, h("div", {class: "logo"}, h("img", {src: "/logo.svg", alt: ""}), "Console"), orgSwitcher(),
-      link("#/", "Overview", "overview"), link("#/apps", "Apps", "apps"), link("#/jobs", "Jobs", "jobs"), link("#/fleet", "Fleet", "fleet"),
-      link("#/keys", "API keys", "keys"), link("#/team", "Team", "team"), can("billing.read") ? link("#/billing", "Usage & billing", "billing") : null, link("#/settings", "Settings", "settings"),
+    h("aside", {class: "side"}, h("div", {class: "logo"}, h("img", {src: "/logo.svg", alt: ""}), h("span", {}, "Sparse Computing", h("small", {}, "Console"))), orgSwitcher(),
+      h("div", {class: "grp"}, "Workspace"), link("#/", "Overview", "overview"), link("#/apps", "Apps", "apps"), link("#/jobs", "Jobs", "jobs"), link("#/fleet", "Fleet", "fleet"),
+      h("div", {class: "grp"}, "Access"), link("#/keys", "API keys", "keys"), link("#/team", "Team", "team"),
+      h("div", {class: "grp"}, "Account"), can("billing.read") ? link("#/billing", "Usage & billing", "billing") : null, link("#/settings", "Settings", "settings"),
       S.me.is_admin ? link("#/admin", "Admin", "admin") : null,
-      h("a", {class: "nav ext", href: S.docs, target: "_blank", rel: "noopener"}, "Documentation ↗"),
-      h("div", {class: "grow"}), h("div", {class: "me"}, S.me.name, h("br"), S.me.email),
-      h("a", {class: "nav", href: "#/", onclick: async ev => { ev.preventDefault(); await api("POST", "/api/logout"); S.me = null; location.hash = "#/login"; }}, "Sign out")),
+      h("a", {class: "nav ext", href: S.docs, target: "_blank", rel: "noopener"}, ico("docs"), "Documentation ↗"),
+      h("div", {class: "grow"}), h("div", {class: "me"}, h("b", {}, S.me.name), h("span", {}, S.me.email),
+        h("span", {class: "mebtns"}, h("button", {class: "btn ghost sm", type: "button", onclick: toggleTheme}, "Theme"),
+          h("a", {class: "btn ghost sm", href: "#/", onclick: async ev => { ev.preventDefault(); await api("POST", "/api/logout"); S.me = null; location.hash = "#/login"; }}, "Sign out")))),
     h("main", {class: "main"}, unverified ? h("div", {class: "notice"}, "Confirm your e-mail address to create API keys and run jobs: open the link we sent you. ",
       h("button", {class: "btn ghost sm", onclick: async () => { try { await api("POST", "/api/verify/resend"); toast("Sent again"); } catch (e) { toast(e.message); } }}, "Send it again")) : null, ...content));
 }

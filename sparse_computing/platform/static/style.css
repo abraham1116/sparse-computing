@@ -80,3 +80,56 @@ tfoot td{border-bottom:0;padding-top:10px}
 textarea{resize:vertical}
 img.qr{width:200px;height:200px;border:1px solid var(--ink);image-rendering:pixelated;background:#fff}
 .ssorow{margin-top:16px}.pill{display:inline-block;font:400 11px var(--mono);border:1px solid var(--ink);padding:0 6px;margin:2px 4px 2px 0}.perms{display:grid;grid-template-columns:1fr;gap:4px;margin:10px 0}
+/* v5: the console as an app, not a document. Same palette and logo; quiet cards, sans type, one yellow accent. */
+:root{--bd:#12233f1f;--card:#fffdf7;--soft:#12233f0d;--side:#f1eee3;--r:10px}
+@media (prefers-color-scheme:dark){:root{--bd:#ffffff1f;--card:#101d33;--soft:#ffffff10;--side:#0b1527}}
+html[data-theme=light]{--paper:#f6f4ec;--ink:#12233f;--mute:#4f5f7a;--line:#12233f;--grid:#12233f14;--code-bg:#12233f;--ok:#2f8f3a;--bad:#c0392b;--warn:#b7791f;--bd:#12233f1f;--card:#fffdf7;--soft:#12233f0d;--side:#f1eee3;color-scheme:light}
+html[data-theme=dark]{--paper:#0e1a30;--ink:#f6f4ec;--mute:#9fb0cc;--line:#f6f4ec;--grid:#f6f4ec14;--code-bg:#071125;--ok:#b8f171;--bad:#ff8a7a;--warn:#ffd84a;--bd:#ffffff1f;--card:#101d33;--soft:#ffffff10;--side:#0b1527;color-scheme:dark}
+body{font:14px/1.55 var(--sans)}
+h1,h2,h3{font-family:var(--sans);font-weight:600;letter-spacing:-.015em}h1{font-size:22px;line-height:1.2;margin:0 0 4px}h2{font-size:15px;line-height:1.3}h3{font-size:15px}
+.btn{font:500 13px var(--sans);letter-spacing:0;text-transform:none;padding:8px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink)}
+.btn:hover{background:var(--soft);color:var(--ink)}
+.btn:not(.ghost):not(.danger):not(.sm),.top .btn:not(.ghost):not(.danger),.cardhead .btn:not(.ghost):not(.danger){background:var(--mark);color:#12233f;border-color:#12233f33}
+.btn:not(.ghost):not(.danger):not(.sm):hover,.top .btn:not(.ghost):not(.danger):hover{background:var(--mark);filter:brightness(.95);color:#12233f}
+.btn.sm{padding:5px 10px;font-size:12px;background:var(--card);color:var(--ink)}.btn.sm:hover{background:var(--soft);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink)}.btn.ghost:hover{background:var(--soft);color:var(--ink)}
+.btn.danger{border-color:var(--bad);color:var(--bad);background:transparent}.btn.danger:hover{background:var(--bad);color:#fff}
+input,select,textarea{border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:9px 11px;font-size:14px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--mark);outline-offset:1px}
+label{font:500 12.5px var(--sans);letter-spacing:0;text-transform:none;margin:14px 0 6px}
+.auth .brand{background-image:none;background:linear-gradient(160deg,#0e1a30,#12233f)}
+.auth .brand .logo{font:600 14px var(--sans);letter-spacing:0;text-transform:none}
+.auth .brand h2{font:600 clamp(30px,3.6vw,46px)/1.08 var(--sans);letter-spacing:-.03em}
+.auth .brand .stats b{font:600 30px var(--sans)}.auth form h1{font-size:28px}
+.shell{grid-template-columns:244px minmax(0,1fr)}
+.side{background:var(--side);background-image:none;border-right:1px solid var(--bd);padding:14px 10px;gap:2px;overflow:auto}
+.side .logo{font:600 14px/1.2 var(--sans);letter-spacing:0;text-transform:none;padding:6px 8px 12px}.side .logo small{display:block;font:400 11.5px var(--mono);color:var(--mute);margin-top:2px}
+.side .grp{font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:14px 8px 4px}
+.side a.nav{display:flex;align-items:center;gap:10px;padding:7px 9px;border:0;border-radius:8px;color:var(--mute);font:500 14px var(--sans)}
+.side a.nav .ico{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.side a.nav:hover{background:var(--soft);color:var(--ink);border:0}.side a.nav.on{background:var(--soft);color:var(--ink);box-shadow:inset 2px 0 0 var(--mark);border:0}
+.side .me{display:grid;gap:2px;padding:12px 8px 2px;border-top:1px solid var(--bd);font:400 12px var(--mono)}.side .me b{font:600 13px var(--sans);color:var(--ink)}
+.side .me .mebtns{display:flex;gap:6px;margin-top:8px}
+.orgsel{border:1px solid var(--bd);border-radius:8px;background:var(--card);font:500 13px var(--sans);padding:8px 9px;margin:0 0 6px}
+.main{padding:28px 32px 72px;max-width:1120px}
+.top{margin-bottom:20px}.top .mute{margin:0}
+.card{border:1px solid var(--bd);border-radius:var(--r);background:var(--card);padding:18px 20px;margin-bottom:16px}
+.card.mark{box-shadow:none;border-color:var(--bd)}
+.kpis{border:0;gap:12px;margin-bottom:16px}
+.kpis>div{border:1px solid var(--bd);border-radius:var(--r);background:var(--card);padding:14px 16px;display:flex;flex-direction:column-reverse;gap:3px}
+.kpis b{font:600 26px/1.15 var(--sans);letter-spacing:-.02em}.kpis span{font:500 12.5px var(--sans);color:var(--mute)}
+.kpis>div:last-child{border-right:1px solid var(--bd)}
+th,td{border-bottom:1px solid var(--bd);padding:10px 14px 10px 0}tbody tr:last-child td{border-bottom:0}
+.tag{border-radius:99px;padding:1px 9px;border-width:1px}
+.code{border-radius:8px}.reveal{border-radius:10px;border-width:1px}
+.empty{border:1px dashed var(--bd);border-radius:var(--r);background:var(--soft)}
+.tabs{border-bottom:1px solid var(--bd)}.tabs a{font:500 13.5px var(--sans);border-radius:8px 8px 0 0}.tabs a:hover{border-color:transparent;background:var(--soft)}.tabs a.on{border-color:transparent;background:transparent;box-shadow:inset 0 -2px 0 var(--mark)}
+.steps li{border-bottom:1px solid var(--bd)}
+dialog.modal{border:1px solid var(--bd);border-radius:14px;box-shadow:0 30px 80px -20px #0008;background:var(--card)}
+.toast{border-radius:10px;font:500 13px var(--sans)}.notice{border-radius:10px;border-width:1px}
+img.qr{border-radius:8px}.pill{border-radius:99px;border-color:var(--bd)}
+@media (prefers-reduced-motion:no-preference){
+.main>*{animation:crise .45s cubic-bezier(.16,1,.3,1) both}.main>*:nth-child(2){animation-delay:.05s}.main>*:nth-child(3){animation-delay:.1s}.main>*:nth-child(n+4){animation-delay:.15s}
+.btn,.side a.nav{transition:background .12s,color .12s,transform .1s}.btn:active{transform:scale(.98)}
+@keyframes crise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
+@media (max-width:860px){.side{padding:10px;flex-direction:row;flex-wrap:wrap}.side .grp{display:none}.side .logo{width:100%}.main{padding:18px 16px 56px}}

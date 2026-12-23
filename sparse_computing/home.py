@@ -212,113 +212,155 @@ class Watcher:
 
 # ---------------------------------------------------------------- the page
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sparse · My PC</title><style>
+<title>Sparse · My PC</title>
+<script>try{var t=localStorage.getItem("sparse_theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
 /*THEME*/
-.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1.5px solid var(--ink)}
-.top div{max-width:1040px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font:500 14px var(--mono);letter-spacing:.14em;text-transform:uppercase}.dot{width:12px;height:12px;background:var(--ink);box-shadow:3px 3px 0 var(--mark)}
-.scope{font:400 12px var(--mono);color:var(--mute)}
-main{max-width:1040px;margin:0 auto;padding:28px 24px 72px;display:grid;gap:20px}
-.card{background:var(--paper);border:1.5px solid var(--ink)}
-.hero{padding:26px 28px;display:grid;gap:10px;box-shadow:8px 8px 0 var(--mark)}
-.hero h1{font-size:clamp(30px,4.4vw,48px)}.hero p{margin:0}.hero .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0;border:1.5px solid var(--ink);background:var(--paper)}
-.tile{padding:18px 20px;display:flex;flex-direction:column;gap:4px;min-height:118px;border-right:1px solid var(--ink)}.tile:last-child{border-right:0}
-.tile b{font:400 34px/1.05 var(--serif)}.tile span{color:var(--mute);font-size:13.5px}.tile small{color:var(--mute);font:400 12px var(--mono);margin-top:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
-.panel{padding:22px 24px;display:flex;flex-direction:column;gap:10px}
-.panel h2{font-size:28px}.panel p{margin:0}.panel.wide{grid-column:1/-1}
-label{display:inline-flex;flex-direction:column;gap:4px;font:400 12px var(--mono);color:var(--mute);margin:0 14px 10px 0}
-input{font:400 14px var(--mono);width:130px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);padding:7px 9px}
-pre{background:var(--code-bg);color:var(--code-ink);padding:12px 14px;overflow:auto;margin:2px 0 8px;white-space:pre-wrap;font-size:12.5px}
-code{font-size:12.5px;background:#12233f14;padding:1px 5px}
-table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid #12233f33}th{color:var(--mute);font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+/* App shell: a sidebar of views, one view at a time, a thin top bar, quiet cards. Same palette and logo as the site. */
+:root{--bd:#12233f1f;--card:#fffdf7;--soft:#12233f0d;--side:#f1eee3;--r:10px}
+@media (prefers-color-scheme:dark){:root{--bd:#ffffff1f;--card:#101d33;--soft:#ffffff10;--side:#0b1527}}
+html[data-theme=light]{--paper:#f6f4ec;--ink:#12233f;--mute:#4f5f7a;--ok:#2f8f4e;--warn:#b7791f;--bad:#b3342b;--bd:#12233f1f;--card:#fffdf7;--soft:#12233f0d;--side:#f1eee3;--code-bg:#12233f;color-scheme:light}
+html[data-theme=dark]{--paper:#0e1a30;--ink:#f6f4ec;--mute:#9fb0cc;--ok:#b8f171;--warn:#ffd84a;--bad:#ff8a7a;--bd:#ffffff1f;--card:#101d33;--soft:#ffffff10;--side:#0b1527;--code-bg:#060d1a;color-scheme:dark}
+body{background:var(--paper);background-image:none;font:14px/1.55 var(--sans)}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--side);border-right:1px solid var(--bd);padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 12px;font:600 14px/1.2 var(--sans)}.brand svg{width:24px;height:24px;flex:none}
+.brand small{display:block;font:400 11.5px var(--mono);color:var(--mute);margin-top:2px}
+.grp{font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:14px 8px 4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:500}
+.nav a svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav a:hover{background:var(--soft);color:var(--ink)}
+.nav a[aria-current]{background:var(--soft);color:var(--ink);box-shadow:inset 2px 0 0 var(--mark)}
+.nav kbd{margin-left:auto;font:400 10.5px var(--mono);color:var(--mute);opacity:.7}
+.sidefoot{margin-top:auto;padding:12px 8px 2px;border-top:1px solid var(--bd);font:400 11.5px/1.5 var(--mono);color:var(--mute);display:grid;gap:8px}
+.sidefoot .live{display:flex;align-items:center;gap:7px;color:var(--ink)}.sidefoot .live i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.sidefoot button{justify-self:start}
+.main{min-width:0}
+.bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 28px;border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--paper) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.crumb{font:500 13px var(--sans);color:var(--mute)}.crumb b{color:var(--ink);font-weight:600}
+.bar .acts{display:flex;gap:8px;align-items:center}
+.page{max-width:1000px;padding:26px 28px 72px;display:grid;gap:18px}
+.view{display:none;gap:16px;align-content:start}.view.on{display:grid}
+.view>header h1{font:600 22px/1.2 var(--sans);letter-spacing:-.015em;margin:0}.lede{color:var(--mute);margin:5px 0 0;max-width:62ch}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r)}
+.hero{padding:20px 22px;display:grid;gap:8px}
+.hero h2{font:600 24px/1.2 var(--sans);letter-spacing:-.02em;margin:0}.hero p{margin:0}.hero .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
+.tile{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-height:112px}
+.tile span{order:-1;font:500 12.5px var(--sans);color:var(--mute)}
+.tile b{font:600 26px/1.15 var(--sans);letter-spacing:-.02em}
+.tile small{color:var(--mute);font:400 11.5px var(--mono);margin-top:auto}
+.meter{display:block;height:5px;border-radius:9px;background:var(--soft);overflow:hidden;margin:6px 0 2px}.meter u{display:block;height:100%;background:var(--ink);border-radius:9px;transition:width .7s cubic-bezier(.16,1,.3,1)}
+.meter.ok u{background:var(--ok)}.meter.warn u{background:var(--warn)}.meter.bad u{background:var(--bad)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+.panel{padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.panel h2{font:600 15px/1.3 var(--sans);letter-spacing:0;margin:0}.panel p{margin:0}
+.panel .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel .hd a{font:500 12.5px var(--sans);color:var(--mute);text-decoration:none}.panel .hd a:hover{color:var(--ink)}
+label{display:inline-flex;flex-direction:column;gap:5px;font:500 12px var(--sans);color:var(--mute);margin:0 14px 10px 0}
+input{font:400 13px var(--mono);width:130px;background:var(--paper);color:var(--ink);border:1px solid var(--bd);border-radius:8px;padding:7px 10px}
+input:focus{outline:2px solid var(--mark);outline-offset:1px}
+pre{background:var(--code-bg);color:var(--code-ink);padding:12px 14px;overflow:auto;margin:2px 0 8px;white-space:pre-wrap;font-size:12.5px;border-radius:8px}
+code{font-size:12.5px;background:var(--soft);padding:1px 6px;border-radius:5px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--bd)}tr:last-child td{border-bottom:0}th{color:var(--mute);font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.btn{border-radius:8px;padding:7px 13px;font:500 13px var(--sans);background:var(--card);color:var(--ink);border:1px solid var(--bd)}.btn:hover{background:var(--soft);color:var(--ink)}
+.btn.accent{background:var(--mark);color:#12233f;border-color:#12233f33}.btn.accent:hover{background:var(--mark);filter:brightness(.95);color:#12233f}
+.btn.ghost{background:transparent}.btn.sm{padding:4px 10px;font-size:12px}
+.chip{border-width:1px;font-size:11.5px;padding:2px 9px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
-details summary{cursor:pointer;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase}details[open] summary{margin-bottom:8px}
+details summary{cursor:pointer;font:500 12.5px var(--sans);color:var(--mute)}details[open] summary{margin-bottom:8px}
 ul.adv{margin:6px 0 0;padding-left:18px}ul.adv li{margin:0 0 8px}
 .out{margin-top:2px;min-height:1.4em}.agent p{margin:6px 0}
-.foot{color:var(--mute);font:400 12px var(--mono);text-align:center}
-
-:root{--bd:#12233f;--card:#fffdf7;--soft:#12233f12}
-@media (prefers-color-scheme:dark){:root{--soft:#ffffff12}}
-@media (prefers-color-scheme:dark){:root{--bd:#2a3d5e;--card:#101d33}}
-.top{border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--paper) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.dot{box-shadow:none;border-radius:3px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px}
-.hero{box-shadow:0 30px 60px -40px #ffd84a;border-color:var(--bd)}
-.tiles{border:1px solid var(--bd);border-radius:14px;overflow:hidden;gap:0}
-.tiles .card{border:0;border-radius:0;border-right:1px solid var(--bd)}.tiles .card:last-child{border-right:0}
-.rail{display:none}
-@media (min-width:1240px){
- .rail{display:flex;flex-direction:column;gap:2px;position:fixed;left:max(16px,calc(50% - 520px - 170px));top:96px;width:150px}
- .rail a{font:500 12px var(--mono);letter-spacing:.04em;color:var(--mute);text-decoration:none;padding:7px 10px;border-left:2px solid transparent;border-radius:0 8px 8px 0}
- .rail a:hover{color:var(--ink);background:var(--soft)}
- .rail a[aria-current]{color:var(--ink);border-left-color:var(--mark);background:var(--soft)}
-}
-html{scroll-behavior:smooth}section[id]{scroll-margin-top:84px}
+.apps{display:grid}.apps .r{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--bd);align-items:center}.apps .r:last-child{border-bottom:0}
+.apps .r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.apps .r em{font:400 12px var(--mono);color:var(--mute);font-style:normal;text-align:right}.apps .r .meter{grid-column:1/-1;margin:0}
+.gs{display:grid}.gs a{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--bd);text-decoration:none;color:var(--ink)}.gs a:last-child{border-bottom:0}
+.gs a i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--bd);flex:none;display:grid;place-items:center;font-size:10px;font-style:normal}
+.gs a.done i{background:var(--ok);border-color:var(--ok);color:var(--paper)}.gs a.done span{color:var(--mute);text-decoration:line-through}
+.gs a small{margin-left:auto;color:var(--mute);font:400 12px var(--mono)}.gs a:hover span{text-decoration:underline}
+.foot{color:var(--mute);font:400 11.5px var(--mono);margin-top:8px}
+@media (max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px;gap:4px;border-right:0;border-bottom:1px solid var(--bd)}.brand{width:100%;padding-bottom:6px}.grp,.sidefoot,.nav kbd{display:none}.nav{display:flex;flex-wrap:wrap;gap:2px}.bar{padding:10px 16px}.page{padding:18px 16px 60px}}
 @media (prefers-reduced-motion:no-preference){
-.btn,.chip{transition:background .12s,color .12s,transform .1s}.btn:active{transform:scale(.98)}
-main>*{animation:rise .5s cubic-bezier(.16,1,.3,1) both}
-main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(4){animation-delay:.18s}main>*:nth-child(n+5){animation-delay:.24s}
-.tile b.skel,#hero-name.skel{color:transparent;background:linear-gradient(90deg,#12233f14,#12233f29,#12233f14);background-size:200% 100%;animation:shimmer 1.2s linear infinite;border-radius:2px}
+.btn,.chip,.nav a{transition:background .12s,color .12s,transform .1s}.btn:active{transform:scale(.98)}
+.view.on>*{animation:rise .45s cubic-bezier(.16,1,.3,1) both}.view.on>*:nth-child(2){animation-delay:.05s}.view.on>*:nth-child(3){animation-delay:.1s}.view.on>*:nth-child(n+4){animation-delay:.15s}
+.tile b.skel,#hero-name.skel{color:transparent;background:linear-gradient(90deg,var(--soft),#12233f22,var(--soft));background-size:200% 100%;animation:shimmer 1.2s linear infinite;border-radius:6px}
 .flash{animation:flash .9s ease-out}
 .chip.ok::before,.chip.warn::before,.chip.bad::before{animation:beat 2.4s ease-in-out infinite}
-.out:not(:empty),#heatlist tr,.adv li{animation:rise .35s cubic-bezier(.16,1,.3,1) both}
-#heatlist tr:nth-child(2){animation-delay:.04s}#heatlist tr:nth-child(3){animation-delay:.08s}#heatlist tr:nth-child(n+4){animation-delay:.12s}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sidefoot .live i{animation:beat 2.4s ease-in-out infinite}
+.out:not(:empty),.apps .r,.adv li{animation:rise .35s cubic-bezier(.16,1,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes shimmer{to{background-position:-200% 0}}
 @keyframes flash{from{background:var(--mark)}to{background:transparent}}
 @keyframes beat{50%{opacity:.35}}
 }
 </style></head><body>
-<header class="top"><div><span class="brand"><span class="dot"></span>Sparse Computing · My PC</span>
-<span class="scope">This machine only · nothing leaves it unless you click "look up the market price"</span></div></header>
-<nav class="rail" aria-label="Sections"><a href="#s-now">Now</a><a href="#s-using">Using it</a><a href="#s-cost">Cost</a><a href="#s-speed">Speed</a><a href="#s-rent">Rent</a><a href="#s-idle">Idle</a><a href="#s-passport">Passport</a><a href="#s-agent">Agent</a></nav>
-<main>
-<section class="card hero" id="s-now"><div class="row"><span id="heatchip" class="chip">checking…</span><span id="gpus"></span></div>
-<h1 id="hero-name" class="skel">Reading this computer…</h1><p class="mute" id="hero-sub"></p><p class="mute" id="heatwhy"></p><p class="mute" id="idle"></p></section>
-<div class="tiles">
-<div class="card tile" id="t-heat"><b class="skel">…</b><span>heat</span></div>
-<div class="card tile" id="t-load"><b class="skel">…</b><span>load</span></div>
-<div class="card tile" id="t-cost"><b class="skel">…</b><span>cost</span></div>
+<div class="app">
+<aside class="side"><div class="brand"><svg viewBox="0 0 64 64" role="img" aria-label="Sparse Computing"><g fill="currentColor" opacity=".28"><circle cx="14" cy="14" r="4"/><circle cx="32" cy="14" r="4"/><circle cx="50" cy="32" r="4"/><circle cx="14" cy="32" r="4"/><circle cx="14" cy="50" r="4"/><circle cx="32" cy="50" r="4"/></g><path d="M50 14 32 32l18 18" fill="none" stroke="currentColor" stroke-width="3"/><g fill="currentColor"><circle cx="50" cy="14" r="6"/><circle cx="32" cy="32" r="6"/><circle cx="50" cy="50" r="6"/></g></svg><span>Sparse Computing<small>My PC</small></span></div>
+<nav class="nav" aria-label="Views">
+<div class="grp">This machine</div>
+<a href="#s-now"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Overview<kbd>1</kbd></a>
+<a href="#s-using"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Applications<kbd>2</kbd></a>
+<a href="#s-idle"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>Idle time<kbd>3</kbd></a>
+<div class="grp">Money</div>
+<a href="#s-cost"><svg viewBox="0 0 16 16"><path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/></svg>Cost<kbd>4</kbd></a>
+<a href="#s-rent"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5v7M10 6.2C9.6 5.5 8.9 5.2 8 5.2c-1.1 0-2 .5-2 1.4 0 2 4 1 4 3 0 .9-.9 1.4-2 1.4-.9 0-1.7-.3-2.1-1"/></svg>Rent it out<kbd>5</kbd></a>
+<div class="grp">Tools</div>
+<a href="#s-speed"><svg viewBox="0 0 16 16"><path d="M2 12a6 6 0 1 1 12 0"/><path d="m8 12 3-4"/></svg>Speed<kbd>6</kbd></a>
+<a href="#s-passport"><svg viewBox="0 0 16 16"><path d="M8 1.5 2.5 4v4c0 3 2.3 5.2 5.5 6.5 3.200-1.300 5.500-3.500 5.500-6.500V4z"/><path d="m5.800 8 1.600 1.600L10.500 6.500"/></svg>Passport<kbd>7</kbd></a>
+<a href="#s-agent"><svg viewBox="0 0 16 16"><path d="m4 5 3 3-3 3M9 12h4"/></svg>AI agent<kbd>8</kbd></a>
+</nav>
+<div class="sidefoot"><span class="live"><i></i>This machine only</span><span>127.0.0.1, behind a random key. Nothing leaves it unless you click “look up the market price”.</span><button class="btn ghost sm" id="theme" type="button">Theme</button></div>
+</aside>
+<div class="main">
+<div class="bar"><span class="crumb">My PC / <b id="crumb">Overview</b></span><span class="acts"><span id="heatchip" class="chip">checking…</span><button class="btn sm" id="refresh" type="button">Refresh</button></span></div>
+<main class="page">
+<section class="view" id="s-now"><header><h1>Overview</h1><p class="lede" id="lede-now">What this computer is, how busy it is, and what to look at next.</p></header>
+<div class="card hero"><div class="row"><span id="gpus"></span></div>
+<h2 id="hero-name" class="skel">Reading this computer…</h2><p class="mute" id="hero-sub"></p><p class="mute" id="heatwhy"></p><p class="mute" id="idle"></p></div>
+<div class="kpis">
+<div class="card tile" id="t-heat"><b class="skel">…</b><span>Heat</span></div>
+<div class="card tile" id="t-load"><b class="skel">…</b><span>Processor</span></div>
+<div class="card tile" id="t-mem"><b class="skel">…</b><span>Memory</span></div>
+<div class="card tile" id="t-cost"><b class="skel">…</b><span>Cost</span></div>
 </div>
-<div class="grid">
-<section id="s-using" class="card panel wide"><h2>What is using this computer</h2>
-<p class="mute">Grouped by application. Read only: nothing is stopped for you. <button class="btn ghost" id="heatrefresh" style="padding:4px 10px;margin-left:8px">Refresh</button></p>
+<div class="two">
+<div class="card panel"><div class="hd"><h2>Using it most</h2><a href="#s-using">All applications →</a></div><div class="apps" id="toplist"><span class="mute">reading…</span></div></div>
+<div class="card panel"><div class="hd"><h2>Set up</h2><span class="mute" id="gs-n"></span></div><div class="gs" id="gs">
+<a href="#s-cost" data-k="cost"><i></i><span>Tell it what your PC draws and your tariff</span><small>Cost</small></a>
+<a href="#s-speed" data-k="speed"><i></i><span>Run the speed test</span><small>Speed</small></a>
+<a href="#s-idle" data-k="watch"><i></i><span>Watch it over time</span><small>Idle time</small></a>
+<a href="#s-passport" data-k="pass"><i></i><span>Make a signed passport</span><small>Passport</small></a>
+<a href="#s-agent" data-k="agent"><i></i><span>Connect your AI agent</span><small>AI agent</small></a></div>
+<p class="mute" style="font-size:12px">Ticks only record what you did in this browser.</p></div>
+</div></section>
+<section class="view" id="s-using"><header><h1>Applications</h1><p class="lede">What is using this computer, grouped by application. Read only: nothing is stopped for you.</p></header>
+<div class="card panel"><div class="hd"><h2>Right now</h2><button class="btn sm" id="heatrefresh" type="button">Refresh</button></div>
 <table><thead><tr><th>application</th><th>CPU</th><th>memory</th><th>processes</th></tr></thead><tbody id="heatlist"></tbody></table>
-<details><summary>What would help</summary><ul class="adv" id="heatadvice"></ul></details><p class="mute" id="heatnote"></p></section>
-<section id="s-cost" class="card panel"><h2>What it costs to leave on</h2>
-<p class="mute" id="powernote"></p>
-<div><label>draw at idle, watts <input id="w" type="number" min="0" placeholder="e.g. 60"></label>
-<label>hours on per day <input id="h" type="number" min="0" max="24" value="24"></label>
-<label>your tariff, per kWh <input id="t" type="number" min="0" step="0.01" placeholder="e.g. 0.20"></label></div>
-<div class="out" id="cost">type your numbers: they stay in this browser.</div></section>
-<section id="s-speed" class="card panel"><h2>How fast it really is</h2>
-<p class="mute">Same calculation on the CPU, the GPU and both. A device whose answer differs from the CPU's is not used.</p>
-<div><button class="btn accent" id="speed">Run the speed test</button></div><div class="out" id="speedout"></div></section>
-<section id="s-rent" class="card panel"><h2>Is it worth renting out?</h2>
-<p class="mute">Looks up the public Vast.ai offer list for your GPU (nothing about you is sent). An estimate, not a promise.</p>
-<div><label>draw under load, watts <input id="lw" type="number" min="0" placeholder="e.g. 300"></label>
-<label>share of the time rented, % <input id="u" type="number" min="0" max="100" value="30"></label>
-<label>share of the price you keep, % <input id="hs" type="number" min="1" max="100" value="85"></label></div>
-<div><button class="btn accent" id="mk">Look up the market price</button></div><div class="out" id="mkout"></div></section>
-<section id="s-idle" class="card panel"><h2>Is it idle? Watched over time</h2>
-<p class="mute">Reads the GPU (or the CPU when there is no readable GPU) every few seconds while you ask it to, into a file on this machine. Only observed time is counted; a pause is a gap, not idle time.</p>
-<div><label>price of an hour of it, $ (optional) <input id="wp" type="number" min="0" step="0.01" placeholder="e.g. 0.30"></label></div>
-<div><button class="btn accent" id="wt">Start watching</button></div><div class="out" id="wout">not watching.</div></section>
-<section id="s-passport" class="card panel"><h2>Prove its state</h2>
-<p class="mute">A signed passport: your GPUs, tests with a known answer, a verdict. Show it to a buyer; they check it with <code>sparse passport verify</code>.</p>
-<div><button class="btn accent" id="pp">Make my passport</button></div><div class="out" id="ppout"></div></section>
-<section id="s-agent" class="card panel wide"><h2>Connect your AI agent</h2>
-<p class="mute">So you can just ask. Your agent (Claude Code, Cursor, or another that supports MCP) can then answer questions about this machine. It is read-only: it cannot sign, write files, use the network or run commands.</p>
-<div class="agent">
-<p><b>Claude Code</b>, in a terminal: <button class="btn ghost cp" data-from="ag-cc" style="padding:3px 10px">Copy</button></p><pre id="ag-cc"></pre>
+<details><summary>What would help</summary><ul class="adv" id="heatadvice"></ul></details><p class="mute" id="heatnote"></p></div></section>
+<section class="view" id="s-cost"><header><h1>Cost</h1><p class="lede">What it costs to leave this computer on. Your numbers stay in this browser.</p></header>
+<div class="card panel"><p class="mute" id="powernote"></p>
+<div><label>Draw at idle, watts <input id="w" type="number" min="0" placeholder="e.g. 60"></label>
+<label>Hours on per day <input id="h" type="number" min="0" max="24" value="24"></label>
+<label>Your tariff, per kWh <input id="t" type="number" min="0" step="0.01" placeholder="e.g. 0.20"></label></div>
+<div class="out" id="cost">type your numbers: they stay in this browser.</div></div></section>
+<section class="view" id="s-speed"><header><h1>Speed</h1><p class="lede">The same calculation on the CPU, the GPU and both. A device whose answer differs from the CPU's is not used.</p></header>
+<div class="card panel"><div><button class="btn accent" id="speed">Run the speed test</button></div><div class="out" id="speedout"></div></div></section>
+<section class="view" id="s-rent"><header><h1>Rent it out</h1><p class="lede">Looks up the public Vast.ai offer list for your GPU (nothing about you is sent). An estimate, not a promise.</p></header>
+<div class="card panel"><div><label>Draw under load, watts <input id="lw" type="number" min="0" placeholder="e.g. 300"></label>
+<label>Share of the time rented, % <input id="u" type="number" min="0" max="100" value="30"></label>
+<label>Share of the price you keep, % <input id="hs" type="number" min="1" max="100" value="85"></label></div>
+<div><button class="btn accent" id="mk">Look up the market price</button></div><div class="out" id="mkout"></div></div></section>
+<section class="view" id="s-idle"><header><h1>Idle time</h1><p class="lede">Reads the GPU (or the CPU when there is no readable GPU) every few seconds while you ask it to, into a file on this machine. Only observed time is counted; a pause is a gap, not idle time.</p></header>
+<div class="card panel"><div><label>Price of an hour of it, $ (optional) <input id="wp" type="number" min="0" step="0.01" placeholder="e.g. 0.30"></label></div>
+<div><button class="btn accent" id="wt">Start watching</button></div><div class="out" id="wout">not watching.</div></div></section>
+<section class="view" id="s-passport"><header><h1>Passport</h1><p class="lede">A signed passport: your GPUs, tests with a known answer, a verdict. Show it to a buyer; they check it with <code>sparse passport verify</code>.</p></header>
+<div class="card panel"><div><button class="btn accent" id="pp">Make my passport</button></div><div class="out" id="ppout"></div></div></section>
+<section class="view" id="s-agent"><header><h1>Connect your AI agent</h1><p class="lede">So you can just ask. Your agent (Claude Code, Cursor, or another that supports MCP) can then answer questions about this machine. It is read-only: it cannot sign, write files, use the network or run commands.</p></header>
+<div class="card panel agent">
+<p><b>Claude Code</b>, in a terminal: <button class="btn ghost sm cp" data-from="ag-cc">Copy</button></p><pre id="ag-cc"></pre>
 <p><b>Cursor</b>: <a id="ag-cursor" href="#">Add to Cursor</a> <span class="mute">(not tried in Cursor yet)</span></p>
-<p><b>Any other agent</b>, in its MCP settings: <button class="btn ghost cp" data-from="ag-json" style="padding:3px 10px">Copy</button></p><pre id="ag-json"></pre>
+<p><b>Any other agent</b>, in its MCP settings: <button class="btn ghost sm cp" data-from="ag-json">Copy</button></p><pre id="ag-json"></pre>
 <p class="mute">Then ask, for example: <span id="ag-asks"></span></p></div></section>
-</div>
-<p class="foot">Sparse Computing · local page on 127.0.0.1 · every figure comes from this machine or from numbers you type</p>
-</main>
+<p class="foot">Sparse Computing · local page on 127.0.0.1 · every figure comes from this machine or from numbers you type · keys 1 to 8 switch views</p>
+</main></div></div>
 <script>
 const key=new URLSearchParams(location.search).get("key")||"";
 const esc=s=>String(s??"-").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -332,7 +374,9 @@ async function load(){
  const gb=m.ram_total?(m.ram_total/2**30).toFixed(0)+" GiB":"-";
  $("hero-name").textContent=m.cpu||"This computer";$("hero-name").classList.remove("skel");
  $("hero-sub").textContent=[m.os,m.arch,(m.cores!=null?m.cores+" cores":null),gb+" RAM"].filter(Boolean).join(" · ");
- $("t-load").innerHTML=`<b>${m.cpu_percent==null?"-":Math.round(m.cpu_percent)+"%"}</b><span>processor busy right now</span><small>${m.ram_used_percent==null?"":"memory "+Math.round(m.ram_used_percent)+"% used"}</small>`;
+ const lvl=v=>v==null?"":v>=90?"bad":v>=70?"warn":"ok";
+ $("t-load").innerHTML=`<b>${m.cpu_percent==null?"-":Math.round(m.cpu_percent)+"%"}</b><span>Processor busy now</span>${m.cpu_percent==null?"":`<i class="meter ${lvl(m.cpu_percent)}"><u style="width:${Math.min(100,Math.round(m.cpu_percent))}%"></u></i>`}<small>${m.cores!=null?m.cores+" cores":""}</small>`;
+ $("t-mem").innerHTML=`<b>${m.ram_used_percent==null?"-":Math.round(m.ram_used_percent)+"%"}</b><span>Memory used</span>${m.ram_used_percent==null?"":`<i class="meter ${lvl(m.ram_used_percent)}"><u style="width:${Math.min(100,Math.round(m.ram_used_percent))}%"></u></i>`}<small>of ${gb}</small>`;
  $("gpus").innerHTML=m.gpus.length?m.gpus.map(g=>`<span class="chip">GPU · ${esc(g.name)}${g.vram?" · "+esc(g.vram):""}${g.integrated?" · integrated":""}</span>`).join(" "):`<span class="chip">no GPU found</span>`;
  $("idle").textContent=(m.idle||[]).join(" · ");
  const p=await api("power");$("powernote").textContent=p.measured?("Power sensors found: "+p.sources.join(", ")+". Sparse measures a command's draw with `sparse energy`."):p.note;
@@ -343,18 +387,19 @@ async function agent(){
  $("ag-cc").textContent=a.claude_code;$("ag-json").textContent=JSON.stringify(a.json,null,1);
  if(a.cursor_link.startsWith("cursor://"))$("ag-cursor").href=a.cursor_link;
  $("ag-asks").innerHTML=a.asks.map(q=>"“"+esc(q)+"”").join(" · ");
- for(const b of document.querySelectorAll(".cp"))b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($(b.dataset.from).textContent);b.textContent="Copied"};
+ for(const b of document.querySelectorAll(".cp"))b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($(b.dataset.from).textContent);b.textContent="Copied";done("agent")};
 }
 async function cost(){
  for(const id of ["w","h","t","lw","u","hs"])localStorage.setItem("sparse_"+id,$(id).value);
  const c=await api(`cost?w=${num("w")??""}&h=${num("h")??24}&t=${num("t")??""}`);
  $("cost").innerHTML=c.kwh==null?esc(c.note):`${c.kwh.toFixed(1)} kWh per month`+(c.cost==null?" (add your tariff for the cost)":` · about <b>${money(c.cost)}</b> per month`)+` <span class="mute">(${esc(c.note)})</span>`;
- $("t-cost").innerHTML=c.kwh==null?`<b>-</b><span>to leave on, per month</span><small>fill in the cost card below</small>`:`<b>${c.cost==null?c.kwh.toFixed(1)+" kWh":money(c.cost)}</b><span>${c.cost==null?"per month, add your tariff for the cost":"to leave on, per month"}</span><small>from the numbers you typed</small>`;
+ $("t-cost").innerHTML=c.kwh==null?`<b>-</b><span>Cost to leave on, per month</span><small>set it up under Cost</small>`:`<b>${c.cost==null?c.kwh.toFixed(1)+" kWh":"$"+money(c.cost)}</b><span>${c.cost==null?"Energy per month, add your tariff for the cost":"Cost to leave on, per month"}</span><small>from the numbers you typed</small>`;
 }
-for(const id of ["w","h","t"])$(id).addEventListener("input",cost);
+for(const id of ["w","h","t"])$(id).addEventListener("input",()=>{cost();if($("w").value!==""&&$("t").value!=="")done("cost")});
 $("speed").onclick=async()=>{const b=$("speed");b.disabled=true;$("speedout").textContent="measuring…";
  const r=await api("speed",{method:"POST"});b.disabled=false;
  if(r.error){$("speedout").innerHTML=`<span class="bad">${esc(r.error)}</span>`;return}
+ done("speed");
  const names={cpu:"CPU ("+r.cpu_backend+")",gpu:"GPU",both:"CPU + GPU"};
  $("speedout").innerHTML="<table><tr><th>way</th><th>time</th><th>answer</th></tr>"+Object.entries(r.ways).map(([k,v])=>v.seconds==null?`<tr><td>${names[k]}</td><td colspan=2 class="warn">did not run: ${esc(v.error)}</td></tr>`:`<tr><td>${names[k]}</td><td>${v.seconds.toFixed(4)} s</td><td class="${v.different?"bad":"ok"}">${v.different?v.different+" of "+r.elements+" differ: not used":"identical to the CPU"}</td></tr>`).join("")+`</table><p>chosen for this task: <b>${esc(names[r.choice])}</b>. One kernel (${esc(r.kernel)}, ${r.n}x${r.n}), one machine, one moment: not a general benchmark.</p>`};
 $("mk").onclick=async()=>{cost();const b=$("mk");b.disabled=true;$("mkout").textContent="asking Vast.ai's public list…";
@@ -373,12 +418,14 @@ async function heat(){
  $("heatchip").className="chip "+cls;$("heatchip").textContent=words;flashIfChanged("heatchip",words);
  $("heatwhy").textContent=h.reasons.join(" · ");flashIfChanged("heatwhy",h.reasons.join(" · "));
  const sp=h.signals.speed_limit_pct;
- $("t-heat").innerHTML=`<b>${esc(words)}</b><span>${sp==null?"no CPU speed limit recorded":"CPU held to "+sp+"% of its speed"}</span><small>load ${h.signals.load1==null?"-":h.signals.load1.toFixed(1)} on ${h.signals.cores_logical} threads</small>`;
+ $("t-heat").innerHTML=`<b>${esc(words)}</b><span>Heat</span>${sp==null?"":`<i class="meter ${cls}"><u style="width:${Math.min(100,sp)}%"></u></i>`}<small>${sp==null?"no CPU speed limit recorded · ":"CPU held to "+sp+"% of its speed · "}load ${h.signals.load1==null?"-":h.signals.load1.toFixed(1)} on ${h.signals.cores_logical} threads</small>`;
+ $("toplist").innerHTML=h.using_the_machine.slice(0,5).map(g=>`<div class="r"><span>${esc(g.name)}</span><em>${g.cpu_pct.toFixed(0)}%</em><i class="meter ${g.cpu_pct>=60?"warn":""}"><u style="width:${Math.min(100,g.cpu_pct)}%"></u></i></div>`).join("")||'<span class="mute">nothing stands out</span>';
  $("heatlist").innerHTML=h.using_the_machine.map(g=>`<tr><td>${esc(g.name)}</td><td>${g.cpu_pct.toFixed(0)}%</td><td>${g.ram_mib} MiB</td><td>${g.processes}</td></tr>`).join("");
  $("heatadvice").innerHTML=h.advice.length?h.advice.map(a=>`<li>${esc(a.why)}<br><code>${esc(a.do)}</code></li>`).join(""):"<li>Nothing to fix.</li>";
  $("heatnote").textContent=h.verdict==="ok"&&h.signals.speed_limit_pct==null?"No temperature can be read on this machine, and no CPU limit is recorded. That is not proof it is cool.":"";
 }
 $("heatrefresh").onclick=heat;
+$("refresh").onclick=()=>{load();heat();if($("s-idle").classList.contains("on"))wshow()};
 let wtimer=null;
 async function wshow(){
  const w=await api("watch?p="+(num("wp")??""));
@@ -390,18 +437,26 @@ async function wshow(){
   "<table><tr><th>device</th><th>observed h</th><th>idle h</th><th>mean busy</th></tr>"+w.summary.devices.map(d=>`<tr><td>${esc(d.device)}</td><td>${m(d.observed_h)}</td><td>${m(d.idle_h)}</td><td>${d.mean_util_pct==null?"-":d.mean_util_pct.toFixed(0)+"%"}</td></tr>`).join("")+`</table><span class="mute">Observed time only, nothing extrapolated. Busy is not the same as useful. File: ${esc(w.file)}</span>`;
  clearTimeout(wtimer);if(w.running)wtimer=setTimeout(wshow,10000);
 }
-$("wt").onclick=async()=>{const on=$("wt").textContent.startsWith("Start");await api("watch?on="+(on?1:0),{method:"POST"});wshow()};
+$("wt").onclick=async()=>{const on=$("wt").textContent.startsWith("Start");if(on)done("watch");await api("watch?on="+(on?1:0),{method:"POST"});wshow()};
 $("pp").onclick=async()=>{const b=$("pp");b.disabled=true;$("ppout").textContent="running the tests…";
  const r=await api("passport",{method:"POST"});b.disabled=false;
  if(r.status!=="ok"){$("ppout").innerHTML=`<span class="warn">${esc(r.note||r.error)}</span>`;return}
+ done("pass");
  const url=URL.createObjectURL(new Blob([JSON.stringify(r.signed,null,1)],{type:"application/json"}));
  $("ppout").innerHTML=`verdict: <b class="${r.verdict=="pass"?"ok":"warn"}">${esc(r.verdict.toUpperCase())}</b><br>${r.reasons.map(x=>"· "+esc(x)).join("<br>")}<br>signed by public key ${esc(r.pubkey.slice(0,16))}… · passport ${esc(r.sha.slice(0,16))}…<br><a href="${url}" download="passport.json">download passport.json</a>`};
 load();heat();agent();cost();wshow();
 
-(function(){const links=[...document.querySelectorAll(".rail a")];if(!links.length||!("IntersectionObserver" in window))return;
- const by={};links.forEach(a=>by[a.getAttribute("href").slice(1)]=a);
- const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.removeAttribute("aria-current"));by[e.target.id].setAttribute("aria-current","true")}})},{rootMargin:"-20% 0px -65% 0px"});
- Object.keys(by).forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)})})();
+const VIEWS=["s-now","s-using","s-idle","s-cost","s-rent","s-speed","s-passport","s-agent"];
+function done(k){try{localStorage.setItem("sparse_done_"+k,"1")}catch(e){}checklist()}
+function checklist(){let n=0;document.querySelectorAll("#gs a").forEach(a=>{const d=localStorage.getItem("sparse_done_"+a.dataset.k)==="1";a.classList.toggle("done",d);a.querySelector("i").textContent=d?"✓":"";if(d)n++});$("gs-n").textContent=n+" of 5"}
+function route(){let id=location.hash.slice(1);if(!VIEWS.includes(id))id="s-now";
+ VIEWS.forEach(v=>$(v).classList.toggle("on",v===id));
+ document.querySelectorAll(".nav a").forEach(a=>{const on=a.getAttribute("href")==="#"+id;if(on){a.setAttribute("aria-current","page");$("crumb").textContent=a.firstChild?a.textContent.replace(/\d$/,""):""}else a.removeAttribute("aria-current")});
+ if(id==="s-idle")wshow();scrollTo(0,0)}
+addEventListener("hashchange",route);
+addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test((e.target||{}).tagName))return;const i=Number(e.key);if(i>=1&&i<=8)location.hash=document.querySelectorAll(".nav a")[i-1].getAttribute("href")});
+$("theme").onclick=()=>{const d=document.documentElement,cur=d.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"),nx=cur==="dark"?"light":"dark";d.dataset.theme=nx;try{localStorage.setItem("sparse_theme",nx)}catch(e){}};
+checklist();route();
 </script></body></html>"""
 PAGE = PAGE.replace("/*THEME*/", theme.css())
 

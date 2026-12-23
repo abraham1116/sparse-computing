@@ -183,3 +183,12 @@ def test_heat_endpoint_reads_only_and_returns_a_verdict(server):
     assert st == 200 and body["verdict"] in ("ok", "warm", "hot") and "using_the_machine" in body and "advice" in body
     assert get(server.port, f"/api/heat?key={k}", headers={"Origin": "http://evil.example"})[0] == 403
     assert get(server.port, f"/api/heat?key={k}", method="POST", headers={"Content-Length": "0"})[0] in (404, 405)
+
+
+def test_page_is_an_app_shell_with_one_view_per_section_and_a_theme_switch(server):
+    st, page = get(server.port, f"/?key={server.key}")
+    html = page.decode()
+    views = ["s-now", "s-using", "s-idle", "s-cost", "s-rent", "s-speed", "s-passport", "s-agent"]
+    for v in views:
+        assert f'id="{v}"' in html and f'href="#{v}"' in html            # every view has a section and a sidebar link
+    assert 'id="theme"' in html and "sparse_theme" in html and "http://" not in html.replace("http://127.0.0.1", "")   # no outside request
