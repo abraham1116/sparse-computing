@@ -152,11 +152,11 @@ function orgSwitcher() {
   return sel;
 }
 const ICONS = {
-  overview: "M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z", apps: "M2 4h12M2 8h12M2 12h8", jobs: "M3 3h10v10H3zM6 6.5l1.5 1.5L6 9.5M9 10h2",
+  overview: "M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z", tools: "M10.500 2.500a3.200 3.200 0 0 0-3 4.300L2.500 11.800l1.700 1.700 5-5a3.200 3.200 0 0 0 4.300-3l-2 2-1.500-.5-.5-1.500z", apps: "M2 4h12M2 8h12M2 12h8", jobs: "M3 3h10v10H3zM6 6.5l1.5 1.5L6 9.5M9 10h2",
   fleet: "M2 4h12v4H2zM2 10h12v4H2zM4.5 6h.01M4.5 12h.01", keys: "M10.5 5.5a3 3 0 1 1-2.1 5.1L3 16v-2.5H5V12H6.5l1.4-1.4", team: "M5.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM1.5 13c0-2.2 1.8-4 4-4s4 1.8 4 4M11 7.5a1.7 1.7 0 1 0 0-3.4M12 9.2c1.600.3 2.800 1.700 2.800 3.800",
   billing: "M2 4.5h12v8H2zM2 7.5h12", settings: "M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8 1.500v1.700M8 12.800v1.700M1.500 8h1.700M12.800 8h1.700", admin: "M8 1.500 2.500 4v4c0 3 2.300 5.200 5.500 6.500 3.200-1.300 5.500-3.500 5.500-6.500V4z", docs: "M4 2h6l3 3v9H4zM10 2v3h3",
 };
-const TITLES = {overview: "Overview", apps: "Apps", jobs: "Jobs", fleet: "Fleet", keys: "API keys", team: "Team", billing: "Usage & billing", settings: "Settings", admin: "Admin"};
+const TITLES = {overview: "Overview", tools: "Toolbox", apps: "Apps", jobs: "Jobs", fleet: "Fleet", keys: "API keys", team: "Team", billing: "Usage & billing", settings: "Settings", admin: "Admin"};
 const ico = k => svg("svg", {viewBox: "0 0 16 16", class: "ico", "aria-hidden": "true"}, svg("path", {d: ICONS[k] || ICONS.apps}));
 function toggleTheme() { const d = document.documentElement, cur = d.dataset.theme || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"), nx = cur === "dark" ? "light" : "dark"; d.dataset.theme = nx; try { localStorage.setItem("sparse-theme", nx); } catch (e) { /* private mode */ } }
 function shell(active, ...content) {
@@ -164,7 +164,7 @@ function shell(active, ...content) {
   const unverified = S.requireVerified && !S.me.email_verified && !S.me.is_admin;
   return h("div", {class: "shell"},
     h("aside", {class: "side"}, h("div", {class: "logo"}, h("img", {src: "/logo.svg", alt: ""}), h("span", {}, "Sparse Computing", h("small", {}, "Console"))), orgSwitcher(),
-      h("div", {class: "grp"}, "Workspace"), link("#/", "Overview", "overview"), link("#/apps", "Apps", "apps"), link("#/jobs", "Jobs", "jobs"), link("#/fleet", "Fleet", "fleet"),
+      h("div", {class: "grp"}, "Workspace"), link("#/", "Overview", "overview"), link("#/tools", "Toolbox", "tools"), link("#/apps", "Apps", "apps"), link("#/jobs", "Jobs", "jobs"), link("#/fleet", "Fleet", "fleet"),
       h("div", {class: "grp"}, "Access"), link("#/keys", "API keys", "keys"), link("#/team", "Team", "team"),
       h("div", {class: "grp"}, "Account"), can("billing.read") ? link("#/billing", "Usage & billing", "billing") : null, link("#/settings", "Settings", "settings"),
       S.me.is_admin ? link("#/admin", "Admin", "admin") : null,
@@ -277,6 +277,39 @@ async function jobsPanel(onlyApp) {
     h("div", {class: "card"}, h("h2", {}, "Recent jobs"), jobsTable(rows), fl.nodes.filter(n => n.alive).length ? null : h("p", {class: "small mute"}, "No node of yours is online: queued jobs wait until one connects (", h("a", {href: "#/fleet"}, "add a machine"), ").")));
   if (apps.apps.length) setTimeout(renderParams, 0);
   return el;
+}
+/* ---------------------------------------------------------------- toolbox */
+const TOOLBOX = [
+  ["In this console", "These act on your account here.", [
+    ["Create an app", "A project with its own API keys, usage and monthly budget.", null, {label: "Create app", run: () => newAppDialog()}, "console"],
+    ["Create an API key", "A client key to send work, or a node key to add a machine.", null, {label: "Open API keys", href: "#/keys"}, "console"],
+    ["Run a job", "Submit work to your fleet and follow it.", null, {label: "Open Jobs", href: "#/jobs"}, "console"],
+    ["See your fleet", "The machines that joined with your node keys: up or down, load, price.", null, {label: "Open Fleet", href: "#/fleet"}, "fleet"],
+    ["Invite a teammate", "Roles and invitations for your organisation.", null, {label: "Open Team", href: "#/team"}, "console"],
+    ["Use the REST API", "Everything above, from scripts.", null, null, "api"]]],
+  ["On your own computer", "These run in a terminal on the machine you choose: copy the command.", [
+    ["Connect a machine", "Adds a computer to your fleet. Needs a node key from API keys.", () => "sparse agent --hub " + (S.hub || "HUB:7700") + " --token-file node.tok", null, "agent"],
+    ["Pick the cheapest way to run a job", "Prices each way to do a job, picks the cheapest, can run and check it.", () => "sparse optimize --help", null, "planner"],
+    ["Is this machine hot or overloaded?", "Reads its own heat and load signals. Changes nothing.", () => "sparse cool", null, "cool"],
+    ["Test a GPU machine you rent or buy", "Checks it against limits agreed in advance; the result is signed.", () => "sparse accept --help", null, "used"],
+    ["Check a signed passport", "A buyer checks a seller's signed record of a machine.", () => "sparse passport verify --help", null, "trust"],
+    ["Count idle GPU hours", "The hours you paid for and nobody used, and their cost.", () => "sparse waste --help", null, "cli"],
+    ["Forecast and reconcile cost", "Predicts what a job will cost and compares an invoice with the jobs you ran.", () => "sparse budget --help", null, "cli"],
+    ["Replay an AI decision", "Runs the same input again: same output, or not.", () => "sparse replay --help", null, "trust"],
+    ["Start a team console", "The console and the hub on one machine, and the line others run to join.", () => "sparse team", null, "console"],
+    ["Let your AI agent ask", "A read-only MCP server for Claude Code, Cursor or another agent.", () => "sparse mcp", null, "agent"]]],
+];
+async function toolsView() {
+  return shell("tools", pageTop("Toolbox", "What you can do, how, and a button where the console can do it for you."),
+    TOOLBOX.map(([title, lead, items]) => h("div", {},
+      h("div", {class: "tgrp"}, title), h("p", {class: "mute small tlead"}, lead),
+      h("div", {class: "tools"}, items.map(([name, does, cmd, act, doc]) => h("div", {class: "card tool"}, h("h3", {}, name), h("p", {class: "mute"}, does),
+        cmd ? h("pre", {class: "code"}, cmd()) : null,
+        h("div", {class: "acts"},
+          act ? (act.href ? h("a", {class: "btn sm", href: act.href}, act.label) : h("button", {class: "btn sm", type: "button", onclick: act.run}, act.label)) : null,
+          cmd ? h("button", {class: "btn ghost sm", type: "button", onclick: () => copy(cmd())}, "Copy command") : null,
+          h("a", {class: "dl", href: S.docs.replace(/index\.html.*$/, "") + doc + ".html", target: "_blank", rel: "noopener"}, "Docs ↗")))))))
+  );
 }
 async function jobsView() { return shell("jobs", pageTop("Jobs", "Submit work to your fleet and follow it."), await jobsPanel(null)); }
 
@@ -496,6 +529,7 @@ async function route() {
     else if (hash === "/") view = await overviewView();
     else if (hash === "/apps") view = await appsView();
     else if (/^\/apps\/\d+(\/\w+)?$/.test(hash)) { const p = hash.split("/"); view = await appView(p[2], p[3]); }
+    else if (hash === "/tools") view = await toolsView();
     else if (hash === "/jobs") view = await jobsView();
     else if (hash === "/fleet") view = await fleetView();
     else if (hash === "/keys") view = await keysView();

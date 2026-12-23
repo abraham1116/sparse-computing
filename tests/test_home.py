@@ -192,3 +192,21 @@ def test_page_is_an_app_shell_with_one_view_per_section_and_a_theme_switch(serve
     for v in views:
         assert f'id="{v}"' in html and f'href="#{v}"' in html            # every view has a section and a sidebar link
     assert 'id="theme"' in html and "sparse_theme" in html and "http://" not in html.replace("http://127.0.0.1", "")   # no outside request
+
+
+def test_toolbox_lists_every_tool_and_runs_only_fixed_read_only_commands(server):
+    k = server.key
+    st, body = get(server.port, f"/api/tools?key={k}")
+    tools = json.loads(body)
+    assert st == 200 and len(tools) >= 12
+    for t in tools:
+        assert t["how"].startswith("sparse ") and t["does"] and len(t["fr"]) == 2 and t["docs"].startswith("https://sparse-computing.vercel.app/docs/")
+        assert "run" not in t                                       # the argument list is never sent to the page
+    assert {t["id"] for t in tools if t["runnable"]} == {"cool", "audit", "status", "devices", "algos"}
+    st, body = get(server.port, f"/api/tool?key={k}&id=devices", method="POST", headers={"Content-Length": "0"})
+    r = json.loads(body)
+    assert st == 200 and r["rc"] == 0 and "cpu" in r["output"]
+    for bad in ("speed", "rm%20-rf", "audit%3Bls", ""):                 # an id that is not a runnable tool runs nothing
+        st, body = get(server.port, f"/api/tool?key={k}&id={bad}", method="POST", headers={"Content-Length": "0"})
+        assert "error" in json.loads(body)
+    assert get(server.port, f"/api/tool?key={k}&id=audit", headers={})[0] == 404            # GET never runs a tool

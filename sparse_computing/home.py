@@ -156,6 +156,80 @@ def passport(key_path: Path | None = None) -> dict:
             "pubkey": signed["pubkey"], "sha": signed["report_sha256"], "signed": signed}
 
 
+# ---------------------------------------------------------------- the toolbox (what each tool does, how to use it, a button when it is safe to run here)
+# `run` is a fixed argument list of a read-only command: the page never passes your text to a command.
+TOOLS = [
+    {"id": "cool", "group": "Check this machine", "name": "Is it hot or overloaded?", "how": "sparse cool", "run": ["cool"], "doc": "cool",
+     "does": "Reads the machine's own heat and load signals and lists what uses it most. Changes nothing, stops nothing.",
+     "fr": ["Est-ce trop chaud ou surchargé ?", "Lit les signaux de chaleur et de charge de la machine et liste ce qui l'utilise le plus. Ne change rien, n'arrête rien."]},
+    {"id": "audit", "group": "Check this machine", "name": "Hardware audit", "how": "sparse audit", "run": ["audit"], "doc": "cli",
+     "does": "Detects the processor, graphics card, memory and limits of this computer.",
+     "fr": ["Audit du matériel", "Détecte le processeur, la carte graphique, la mémoire et les limites de cet ordinateur."]},
+    {"id": "status", "group": "Check this machine", "name": "What works here", "how": "sparse status", "run": ["status"], "doc": "cli",
+     "does": "Says plainly which parts of Sparse work on this machine and which do not.",
+     "fr": ["Ce qui marche ici", "Dit franchement quelles parties de Sparse fonctionnent sur cette machine et lesquelles non."]},
+    {"id": "devices", "group": "Check this machine", "name": "Compute devices", "how": "sparse devices", "run": ["devices"], "doc": "accelerators",
+     "does": "Lists the processor and graphics cards Sparse can use here.",
+     "fr": ["Appareils de calcul", "Liste le processeur et les cartes graphiques que Sparse peut utiliser ici."]},
+    {"id": "speed", "group": "Speed", "name": "Speed test", "how": "sparse accelerate --help", "view": "s-speed", "doc": "accelerators",
+     "does": "Runs one calculation on the CPU, the GPU and both, and keeps only the choices that give the same answer as the CPU.",
+     "fr": ["Test de vitesse", "Lance un calcul sur le CPU, le GPU et les deux, et ne garde que les choix qui donnent la même réponse que le CPU."]},
+    {"id": "algos", "group": "Speed", "name": "Algorithm check", "how": "sparse algos --list", "run": ["algos", "--list"], "doc": "cli",
+     "does": "Simple algorithms, each with a reference version and faster versions, every faster one checked to give the same result.",
+     "fr": ["Vérification d'algorithmes", "Des algorithmes simples, chacun avec une version de référence et des versions plus rapides, chacune vérifiée pour donner le même résultat."]},
+    {"id": "cost", "group": "Money", "name": "Electricity cost", "how": "sparse energy run -- <your command>", "view": "s-cost", "doc": "cli",
+     "does": "What it costs to leave this computer on, from the watts and tariff you type. Needs a sensor or a wall meter for the real draw.",
+     "fr": ["Coût de l'électricité", "Ce que coûte une machine allumée, d'après les watts et le tarif que vous saisissez. Pour la vraie consommation il faut un capteur ou un wattmètre."]},
+    {"id": "rent", "group": "Money", "name": "Is it worth renting out?", "how": "sparse market --help", "view": "s-rent", "doc": "used",
+     "does": "Compares public GPU rental prices with your electricity. An estimate, not a promise.",
+     "fr": ["Vaut-il la peine de louer ?", "Compare les prix publics de location de GPU à votre électricité. Une estimation, pas une promesse."]},
+    {"id": "waste", "group": "Money", "name": "Idle hours and their cost", "how": "sparse waste --help", "view": "s-idle", "doc": "cli",
+     "does": "Counts the hours your GPUs were paid for and idle, and what they cost. Only observed time counts.",
+     "fr": ["Heures inactives et leur coût", "Compte les heures où vos GPU étaient payés et inactifs, et ce qu'elles coûtent. Seul le temps observé compte."]},
+    {"id": "budget", "group": "Money", "name": "Job cost forecast", "how": "sparse budget --help", "doc": "cli",
+     "does": "Predicts what a job will cost from how wrong past estimates were, and compares an invoice with the jobs you ran.",
+     "fr": ["Prévision du coût d'un job", "Prévoit ce que coûtera un job d'après l'erreur des estimations passées, et compare une facture aux jobs lancés."]},
+    {"id": "passport", "group": "Prove", "name": "Signed passport", "how": "sparse passport --help", "view": "s-passport", "doc": "trust",
+     "does": "A signed record of this machine: its GPUs, tests with a known answer, a verdict. A buyer checks it with sparse passport verify.",
+     "fr": ["Passeport signé", "Un relevé signé de cette machine : ses GPU, des tests à réponse connue, un verdict. Un acheteur le vérifie avec sparse passport verify."]},
+    {"id": "accept", "group": "Prove", "name": "Acceptance test", "how": "sparse accept --help", "doc": "used",
+     "does": "Tests a GPU machine you rent, buy, sell or lend against limits agreed in advance. The result is signed.",
+     "fr": ["Test de réception", "Teste une machine GPU que vous louez, achetez, vendez ou prêtez, selon des limites convenues d'avance. Le résultat est signé."]},
+    {"id": "replay", "group": "Prove", "name": "Replay an AI decision", "how": "sparse replay --help", "doc": "trust",
+     "does": "Checks an AI decision record by running the same input again: same output, or not.",
+     "fr": ["Rejouer une décision d'IA", "Vérifie un enregistrement de décision d'IA en relançant la même entrée : même sortie, ou non."]},
+    {"id": "agent", "group": "Connect", "name": "Connect your AI agent", "how": "sparse mcp", "view": "s-agent", "doc": "agent",
+     "does": "Lets Claude Code, Cursor or another agent ask about this machine. Read-only.",
+     "fr": ["Connecter votre agent IA", "Permet à Claude Code, Cursor ou un autre agent de poser des questions sur cette machine. Lecture seule."]},
+    {"id": "team", "group": "Connect", "name": "Start a team console", "how": "sparse team", "doc": "console",
+     "does": "Starts the account console and the fleet hub on this machine and prints the line other machines run to join.",
+     "fr": ["Lancer une console d'équipe", "Démarre la console de comptes et le hub de flotte sur cette machine et affiche la ligne que les autres machines lancent pour la rejoindre."]},
+]
+DOCS_URL = "https://sparse-computing.vercel.app/docs/%s.html"
+
+
+def run_tool(tool_id: str) -> dict:
+    """Run one read-only tool from the list above, in this process, with its fixed arguments. Output is capped."""
+    import contextlib
+    import io
+    tool = next((t for t in TOOLS if t["id"] == tool_id and t.get("run")), None)
+    if tool is None:
+        return {"error": "this tool cannot be run from the page: copy its command instead"}
+    from . import cli
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+        try:
+            rc = cli.main(list(tool["run"]))
+        except SystemExit as e:
+            rc = e.code if isinstance(e.code, int) else 1
+    out = buf.getvalue()
+    return {"id": tool_id, "command": tool["how"], "rc": rc or 0, "output": out[:20000] + ("\n[output cut]" if len(out) > 20000 else "")}
+
+
+def toolbox() -> list[dict]:
+    return [{k: v for k, v in t.items() if k != "run"} | {"runnable": bool(t.get("run")), "docs": DOCS_URL % t["doc"]} for t in TOOLS]
+
+
 # ---------------------------------------------------------------- watching over time (reuses `sparse waste`)
 class Watcher:
     """Reads this machine's GPU (or CPU) busy % every `interval_s` while you ask it to, appending to a local file.
@@ -277,6 +351,12 @@ ul.adv{margin:6px 0 0;padding-left:18px}ul.adv li{margin:0 0 8px}
 .gs a.done i{background:var(--ok);border-color:var(--ok);color:var(--paper)}.gs a.done span{color:var(--mute);text-decoration:line-through}
 .gs a small{margin-left:auto;color:var(--mute);font:400 12px var(--mono)}.gs a:hover span{text-decoration:underline}
 .foot{color:var(--mute);font:400 11.5px var(--mono);margin-top:8px}
+.tgrp{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:10px 0 8px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-bottom:6px}
+.tool{padding:16px 18px;display:flex;flex-direction:column;gap:9px}.tool h3{font:600 15px/1.3 var(--sans);margin:0}.tool p{margin:0;color:var(--mute);font-size:13.5px}
+.tool pre{margin:0;padding:8px 10px;font-size:12px;border-radius:8px}.tool .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;align-items:center}
+.tool .acts a{font:500 12.5px var(--sans);color:var(--mute);text-decoration:none;margin-left:auto}.tool .acts a:hover{color:var(--ink)}
+#toolrun pre{max-height:360px}
 @media (max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px;gap:4px;border-right:0;border-bottom:1px solid var(--bd)}.brand{width:100%;padding-bottom:6px}.grp,.sidefoot,.nav kbd{display:none}.nav{display:flex;flex-wrap:wrap;gap:2px}.bar{padding:10px 16px}.page{padding:18px 16px 60px}}
 @media (prefers-reduced-motion:no-preference){
 .btn,.chip,.nav a{transition:background .12s,color .12s,transform .1s}.btn:active{transform:scale(.98)}
@@ -297,15 +377,16 @@ ul.adv{margin:6px 0 0;padding-left:18px}ul.adv li{margin:0 0 8px}
 <nav class="nav" aria-label="Views">
 <div class="grp">This machine</div>
 <a href="#s-now"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Overview<kbd>1</kbd></a>
-<a href="#s-using"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Applications<kbd>2</kbd></a>
-<a href="#s-idle"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>Idle time<kbd>3</kbd></a>
+<a href="#s-tools"><svg viewBox="0 0 16 16"><path d="M10.500 2.500a3.200 3.200 0 0 0-3 4.300L2.500 11.800l1.700 1.700 5-5a3.200 3.200 0 0 0 4.300-3l-2 2-1.500-.5-.5-1.500z"/></svg>Toolbox<kbd>2</kbd></a>
+<a href="#s-using"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h8"/></svg>Applications<kbd>3</kbd></a>
+<a href="#s-idle"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>Idle time<kbd>4</kbd></a>
 <div class="grp">Money</div>
-<a href="#s-cost"><svg viewBox="0 0 16 16"><path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/></svg>Cost<kbd>4</kbd></a>
-<a href="#s-rent"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5v7M10 6.2C9.6 5.5 8.9 5.2 8 5.2c-1.1 0-2 .5-2 1.4 0 2 4 1 4 3 0 .9-.9 1.4-2 1.4-.9 0-1.7-.3-2.1-1"/></svg>Rent it out<kbd>5</kbd></a>
+<a href="#s-cost"><svg viewBox="0 0 16 16"><path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/></svg>Cost<kbd>5</kbd></a>
+<a href="#s-rent"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5v7M10 6.2C9.6 5.5 8.9 5.2 8 5.2c-1.1 0-2 .5-2 1.4 0 2 4 1 4 3 0 .9-.9 1.4-2 1.4-.9 0-1.7-.3-2.1-1"/></svg>Rent it out<kbd>6</kbd></a>
 <div class="grp">Tools</div>
-<a href="#s-speed"><svg viewBox="0 0 16 16"><path d="M2 12a6 6 0 1 1 12 0"/><path d="m8 12 3-4"/></svg>Speed<kbd>6</kbd></a>
-<a href="#s-passport"><svg viewBox="0 0 16 16"><path d="M8 1.5 2.5 4v4c0 3 2.3 5.2 5.5 6.5 3.200-1.300 5.500-3.500 5.500-6.500V4z"/><path d="m5.800 8 1.600 1.600L10.500 6.500"/></svg>Passport<kbd>7</kbd></a>
-<a href="#s-agent"><svg viewBox="0 0 16 16"><path d="m4 5 3 3-3 3M9 12h4"/></svg>AI agent<kbd>8</kbd></a>
+<a href="#s-speed"><svg viewBox="0 0 16 16"><path d="M2 12a6 6 0 1 1 12 0"/><path d="m8 12 3-4"/></svg>Speed<kbd>7</kbd></a>
+<a href="#s-passport"><svg viewBox="0 0 16 16"><path d="M8 1.5 2.5 4v4c0 3 2.3 5.2 5.5 6.5 3.200-1.300 5.500-3.500 5.500-6.500V4z"/><path d="m5.800 8 1.600 1.600L10.500 6.500"/></svg>Passport<kbd>8</kbd></a>
+<a href="#s-agent"><svg viewBox="0 0 16 16"><path d="m4 5 3 3-3 3M9 12h4"/></svg>AI agent<kbd>9</kbd></a>
 </nav>
 <div class="sidefoot"><span class="live"><i></i>This machine only</span><span>127.0.0.1, behind a random key. Nothing leaves it unless you click “look up the market price”.</span><span style="display:flex;gap:6px"><button class="btn ghost sm" id="theme" type="button">Theme</button><button class="btn ghost sm" id="lang" type="button">Français</button></span></div>
 </aside>
@@ -331,6 +412,9 @@ ul.adv{margin:6px 0 0;padding-left:18px}ul.adv li{margin:0 0 8px}
 <a href="#s-agent" data-k="agent"><i></i><span>Connect your AI agent</span><small>AI agent</small></a></div>
 <p class="mute" style="font-size:12px">Ticks only record what you did in this browser.</p></div>
 </div></section>
+<section class="view" id="s-tools"><header><h1>Toolbox</h1><p class="lede">Everything Sparse can do on this computer, in one place: what each tool does, how to use it, and a button when it is safe to run from here. The others show the command to copy.</p></header>
+<div class="card panel" id="toolrun" hidden><div class="hd"><h2 id="toolrun-h">Output</h2><button class="btn sm" id="toolrun-x" type="button">Close</button></div><pre id="toolrun-o"></pre></div>
+<div id="toolgrid"></div></section>
 <section class="view" id="s-using"><header><h1>Applications</h1><p class="lede">What is using this computer, grouped by application. Read only: nothing is stopped for you.</p></header>
 <div class="card panel"><div class="hd"><h2>Right now</h2><button class="btn sm" id="heatrefresh" type="button">Refresh</button></div>
 <table><thead><tr><th>application</th><th>CPU</th><th>memory</th><th>processes</th></tr></thead><tbody id="heatlist"></tbody></table>
@@ -359,10 +443,10 @@ ul.adv{margin:6px 0 0;padding-left:18px}ul.adv li{margin:0 0 8px}
 <p><b>Cursor</b>: <a id="ag-cursor" href="#">Add to Cursor</a> <span class="mute">(not tried in Cursor yet)</span></p>
 <p><b>Any other agent</b>, in its MCP settings: <button class="btn ghost sm cp" data-from="ag-json">Copy</button></p><pre id="ag-json"></pre>
 <p class="mute">Then ask, for example: <span id="ag-asks"></span></p></div></section>
-<p class="foot">Sparse Computing · local page on 127.0.0.1 · every figure comes from this machine or from numbers you type · keys 1 to 8 switch views</p>
+<p class="foot">Sparse Computing · local page on 127.0.0.1 · every figure comes from this machine or from numbers you type · keys 1 to 9 switch views</p>
 </main></div></div>
 <script>
-const FR=[["So you can just ask. Your agent (Claude Code, Cursor, or another that supports MCP) can then answer questions about this machine. It is read-only: it cannot sign, write files, use the network or run commands.", "Pour pouvoir simplement demander. Votre agent (Claude Code, Cursor ou un autre compatible MCP) peut alors répondre à des questions sur cette machine. Lecture seule : il ne peut ni signer, ni écrire de fichiers, ni utiliser le réseau, ni lancer de commandes."], ["Reads the GPU (or the CPU when there is no readable GPU) every few seconds while you ask it to, into a file on this machine. Only observed time is counted; a pause is a gap, not idle time.", "Lit le GPU (ou le CPU s'il n'y a pas de GPU lisible) toutes les quelques secondes tant que vous le demandez, dans un fichier sur cette machine. Seul le temps observé est compté ; une pause est un trou, pas du temps inactif."], ["Sparse Computing · local page on 127.0.0.1 · every figure comes from this machine or from numbers you type · keys 1 to 8 switch views", "Sparse Computing · page locale sur 127.0.0.1 · chaque chiffre vient de cette machine ou de ce que vous saisissez · touches 1 à 8 pour changer de vue · les notes détaillées de la machine restent en anglais"], ["The same calculation on the CPU, the GPU and both. A device whose answer differs from the CPU's is not used.", "Le même calcul sur le CPU, le GPU et les deux. Un appareil dont la réponse diffère de celle du CPU n'est pas utilisé."], ["Looks up the public Vast.ai offer list for your GPU (nothing about you is sent). An estimate, not a promise.", "Consulte la liste publique d'offres Vast.ai pour votre GPU (rien sur vous n'est envoyé). Une estimation, pas une promesse."], ["A signed passport: your GPUs, tests with a known answer, a verdict. Show it to a buyer; they check it with ", "Un passeport signé : vos GPU, des tests à réponse connue, un verdict. Montrez-le à un acheteur ; il le vérifie avec "], ["127.0.0.1, behind a random key. Nothing leaves it unless you click “look up the market price”.", "127.0.0.1, derrière une clé aléatoire. Rien n'en sort sauf si vous cliquez « Chercher le prix du marché »."], ["What is using this computer, grouped by application. Read only: nothing is stopped for you.", "Ce qui utilise cet ordinateur, regroupé par application. Lecture seule : rien n'est arrêté à votre place."], ["Observed time only, nothing extrapolated. Busy is not the same as useful. File: ", "Temps observé seulement, rien d'extrapolé. Occupé n'est pas utile. Fichier : "], ["What it costs to leave this computer on. Your numbers stay in this browser.", "Ce que coûte une machine allumée. Vos chiffres restent dans ce navigateur."], ["What this computer is, how busy it is, and what to look at next.", "Ce qu'est cet ordinateur, son niveau d'occupation, et quoi regarder ensuite."], ["), one machine, one moment: not a general benchmark.", "), une machine, un instant : pas un benchmark général."], ["Ticks only record what you did in this browser.", "Les coches enregistrent seulement ce que vous avez fait dans ce navigateur."], ["Energy per month, add your tariff for the cost", "Énergie par mois, ajoutez votre tarif pour le coût"], ["type your numbers: they stay in this browser.", "saisissez vos chiffres : ils restent dans ce navigateur."], ["Tell it what your PC draws and your tariff", "Indiquer la consommation de votre PC et votre tarif"], ["Price of an hour of it, $ (optional)", "Prix d'une heure, $ (facultatif)"], ["Share of the price you keep, %", "Part du prix que vous gardez, %"], ["asking Vast.ai's public list…", "interrogation de la liste publique de Vast.ai…"], ["At the median price, rented ", "Au prix médian, loué "], ["Cost to leave on, per month", "Coût d'une machine allumée, par mois"], ["no CPU speed limit recorded", "aucune limite de vitesse enregistrée"], ["Share of the time rented, %", "Part du temps louée, %"], ["Could not read the machine", "Lecture impossible"], ["% of the time and keeping ", "% du temps et en gardant "], ["watching… no duration yet", "surveillance en cours… pas encore de durée"], ["(not tried in Cursor yet)", "(pas encore essayé dans Cursor)"], ["Look up the market price", "Chercher le prix du marché"], [", in its MCP settings: ", ", dans ses réglages MCP : "], ["Then ask, for example: ", "Demandez ensuite, par exemple : "], ["Reading this computer…", "Lecture de l'ordinateur…"], ["Make a signed passport", "Créer un passeport signé"], ["Draw under load, watts", "Consommation en charge, watts"], ["% of it: income about ", "% du prix : revenu d'environ "], ["download passport.json", "télécharger passport.json"], ["Too hot or overloaded", "Trop chaud ou surchargé"], ["Connect your AI agent", "Connecter votre agent IA"], ["chosen for this task:", "choisi pour cette tâche :"], ["set it up under Cost", "à renseigner dans Coût"], ["Your tariff, per kWh", "Votre tarif, par kWh"], ["identical to the CPU", "identique au CPU"], [", electricity about ", ", électricité d'environ "], ["not watching. File: ", "pas de surveillance. Fichier : "], ["Draw at idle, watts", "Consommation au repos, watts"], ["Processor busy now", "Processeur occupé maintenant"], ["All applications →", "Toutes les applications →"], ["nothing stands out", "rien ne ressort"], ["Run the speed test", "Lancer le test de vitesse"], ["Watch it over time", "Le surveiller dans le temps"], ["Run the speed test", "Lancer le test de vitesse"], [" offers, cheapest ", " offres, la moins chère "], ["running the tests…", "tests en cours…"], ["This machine only", "Cette machine seulement"], [", in a terminal: ", ", dans un terminal : "], ["Hours on per day", "Heures allumée par jour"], ["Make my passport", "Créer mon passeport"], ["What would help", "Ce qui aiderait"], ["Nothing to fix.", "Rien à corriger."], ["Any other agent", "N'importe quel autre agent"], ["% of its speed", "% de sa vitesse"], ["Start watching", "Commencer la surveillance"], ["This computer", "Cet ordinateur"], [" · integrated", " · intégré"], ["Using it most", "Les plus gourmandes"], ["did not run: ", "n'a pas tourné : "], ["Stop watching", "Arrêter la surveillance"], ["not watching.", "pas de surveillance."], [" h observed, ", " h observées, "], ["Add to Cursor", "Ajouter à Cursor"], ["This machine", "Cette machine"], ["Getting warm", "Ça chauffe"], ["CPU held to ", "Processeur limité à "], ["no GPU found", "aucun GPU trouvé"], ["One kernel (", "Un seul noyau ("], [", net about ", ", net d'environ "], ["Rent it out", "Louer"], ["Memory used", "Mémoire utilisée"], ["application", "application"], [" readings, ", " mesures, "], ["Looks fine", "Tout va bien"], ["measuring…", "mesure en cours…"], ["observed h", "h observées"], ["Idle time", "Temps d'inactivité"], ["checking…", "vérification…"], ["Processor", "Processeur"], ["Right now", "En ce moment"], ["processes", "processus"], [" differ: ", " diffèrent : "], [", median ", ", médiane "], ["mean busy", "occupation moyenne"], ["verdict: ", "verdict : "], ["Overview", "Vue d'ensemble"], ["Passport", "Passeport"], ["AI agent", "Agent IA"], [" threads", " threads"], ["reading…", "lecture…"], ["not used", "non utilisé"], ["watching", "surveillance en cours"], ["My PC /", "Mon PC /"], ["Refresh", "Actualiser"], ["$/month", "$/mois"], ["stopped", "arrêtée"], [" h idle", " h inactives"], ["Memory", "Mémoire"], [" cores", " cœurs"], ["Set up", "À configurer"], ["memory", "mémoire"], ["answer", "réponse"], ["device", "appareil"], ["idle h", "h inactives"], ["Copied", "Copié"], ["My PC", "Mon PC"], ["Money", "Argent"], ["Tools", "Outils"], ["Speed", "Vitesse"], ["Theme", "Thème"], ["load ", "charge "], [" of 5", " sur 5"], ["e.g. ", "ex. "], ["Heat", "Chaleur"], [" on ", " sur "], [" RAM", " de RAM"], ["Cost", "Coût"], ["time", "durée"], [" of ", " sur "], ["Copy", "Copier"], ["of ", "sur "], ["way", "mode"]];
+const FR=[["So you can just ask. Your agent (Claude Code, Cursor, or another that supports MCP) can then answer questions about this machine. It is read-only: it cannot sign, write files, use the network or run commands.", "Pour pouvoir simplement demander. Votre agent (Claude Code, Cursor ou un autre compatible MCP) peut alors répondre à des questions sur cette machine. Lecture seule : il ne peut ni signer, ni écrire de fichiers, ni utiliser le réseau, ni lancer de commandes."], ["Reads the GPU (or the CPU when there is no readable GPU) every few seconds while you ask it to, into a file on this machine. Only observed time is counted; a pause is a gap, not idle time.", "Lit le GPU (ou le CPU s'il n'y a pas de GPU lisible) toutes les quelques secondes tant que vous le demandez, dans un fichier sur cette machine. Seul le temps observé est compté ; une pause est un trou, pas du temps inactif."], ["Everything Sparse can do on this computer, in one place: what each tool does, how to use it, and a button when it is safe to run from here. The others show the command to copy.", "Tout ce que Sparse sait faire sur cet ordinateur, au même endroit : ce que fait chaque outil, comment l'utiliser, et un bouton quand on peut le lancer d'ici sans risque. Pour les autres, la commande est à copier."], ["Sparse Computing · local page on 127.0.0.1 · every figure comes from this machine or from numbers you type · keys 1 to 9 switch views", "Sparse Computing · page locale sur 127.0.0.1 · chaque chiffre vient de cette machine ou de ce que vous saisissez · touches 1 à 9 pour changer de vue · les notes détaillées de la machine restent en anglais"], ["The same calculation on the CPU, the GPU and both. A device whose answer differs from the CPU's is not used.", "Le même calcul sur le CPU, le GPU et les deux. Un appareil dont la réponse diffère de celle du CPU n'est pas utilisé."], ["Looks up the public Vast.ai offer list for your GPU (nothing about you is sent). An estimate, not a promise.", "Consulte la liste publique d'offres Vast.ai pour votre GPU (rien sur vous n'est envoyé). Une estimation, pas une promesse."], ["A signed passport: your GPUs, tests with a known answer, a verdict. Show it to a buyer; they check it with ", "Un passeport signé : vos GPU, des tests à réponse connue, un verdict. Montrez-le à un acheteur ; il le vérifie avec "], ["127.0.0.1, behind a random key. Nothing leaves it unless you click “look up the market price”.", "127.0.0.1, derrière une clé aléatoire. Rien n'en sort sauf si vous cliquez « Chercher le prix du marché »."], ["What is using this computer, grouped by application. Read only: nothing is stopped for you.", "Ce qui utilise cet ordinateur, regroupé par application. Lecture seule : rien n'est arrêté à votre place."], ["Observed time only, nothing extrapolated. Busy is not the same as useful. File: ", "Temps observé seulement, rien d'extrapolé. Occupé n'est pas utile. Fichier : "], ["What it costs to leave this computer on. Your numbers stay in this browser.", "Ce que coûte une machine allumée. Vos chiffres restent dans ce navigateur."], ["What this computer is, how busy it is, and what to look at next.", "Ce qu'est cet ordinateur, son niveau d'occupation, et quoi regarder ensuite."], ["), one machine, one moment: not a general benchmark.", "), une machine, un instant : pas un benchmark général."], ["Ticks only record what you did in this browser.", "Les coches enregistrent seulement ce que vous avez fait dans ce navigateur."], ["Energy per month, add your tariff for the cost", "Énergie par mois, ajoutez votre tarif pour le coût"], ["type your numbers: they stay in this browser.", "saisissez vos chiffres : ils restent dans ce navigateur."], ["Tell it what your PC draws and your tariff", "Indiquer la consommation de votre PC et votre tarif"], ["Price of an hour of it, $ (optional)", "Prix d'une heure, $ (facultatif)"], ["Share of the price you keep, %", "Part du prix que vous gardez, %"], ["asking Vast.ai's public list…", "interrogation de la liste publique de Vast.ai…"], ["At the median price, rented ", "Au prix médian, loué "], ["Cost to leave on, per month", "Coût d'une machine allumée, par mois"], ["no CPU speed limit recorded", "aucune limite de vitesse enregistrée"], ["Share of the time rented, %", "Part du temps louée, %"], ["Could not read the machine", "Lecture impossible"], ["% of the time and keeping ", "% du temps et en gardant "], ["watching… no duration yet", "surveillance en cours… pas encore de durée"], ["(not tried in Cursor yet)", "(pas encore essayé dans Cursor)"], ["Look up the market price", "Chercher le prix du marché"], [", in its MCP settings: ", ", dans ses réglages MCP : "], ["Then ask, for example: ", "Demandez ensuite, par exemple : "], ["Reading this computer…", "Lecture de l'ordinateur…"], ["Make a signed passport", "Créer un passeport signé"], ["Draw under load, watts", "Consommation en charge, watts"], ["% of it: income about ", "% du prix : revenu d'environ "], ["download passport.json", "télécharger passport.json"], ["Too hot or overloaded", "Trop chaud ou surchargé"], ["Connect your AI agent", "Connecter votre agent IA"], ["chosen for this task:", "choisi pour cette tâche :"], ["set it up under Cost", "à renseigner dans Coût"], ["Your tariff, per kWh", "Votre tarif, par kWh"], ["identical to the CPU", "identique au CPU"], [", electricity about ", ", électricité d'environ "], ["not watching. File: ", "pas de surveillance. Fichier : "], ["Draw at idle, watts", "Consommation au repos, watts"], ["Processor busy now", "Processeur occupé maintenant"], ["All applications →", "Toutes les applications →"], ["nothing stands out", "rien ne ressort"], ["Run the speed test", "Lancer le test de vitesse"], ["Watch it over time", "Le surveiller dans le temps"], ["Run the speed test", "Lancer le test de vitesse"], [" offers, cheapest ", " offres, la moins chère "], ["running the tests…", "tests en cours…"], ["Check this machine", "Vérifier cette machine"], ["This machine only", "Cette machine seulement"], [", in a terminal: ", ", dans un terminal : "], ["Hours on per day", "Heures allumée par jour"], ["Make my passport", "Créer mon passeport"], ["What would help", "Ce qui aiderait"], ["Nothing to fix.", "Rien à corriger."], ["Any other agent", "N'importe quel autre agent"], ["% of its speed", "% de sa vitesse"], ["Start watching", "Commencer la surveillance"], ["This computer", "Cet ordinateur"], [" · integrated", " · intégré"], ["Using it most", "Les plus gourmandes"], ["did not run: ", "n'a pas tourné : "], ["Stop watching", "Arrêter la surveillance"], ["not watching.", "pas de surveillance."], [" h observed, ", " h observées, "], ["Add to Cursor", "Ajouter à Cursor"], ["This machine", "Cette machine"], ["Getting warm", "Ça chauffe"], ["CPU held to ", "Processeur limité à "], ["no GPU found", "aucun GPU trouvé"], ["One kernel (", "Un seul noyau ("], [", net about ", ", net d'environ "], ["Rent it out", "Louer"], ["Memory used", "Mémoire utilisée"], ["application", "application"], [" readings, ", " mesures, "], ["Looks fine", "Tout va bien"], ["measuring…", "mesure en cours…"], ["observed h", "h observées"], ["Idle time", "Temps d'inactivité"], ["checking…", "vérification…"], ["Processor", "Processeur"], ["Right now", "En ce moment"], ["processes", "processus"], [" differ: ", " diffèrent : "], [", median ", ", médiane "], ["mean busy", "occupation moyenne"], ["verdict: ", "verdict : "], ["Overview", "Vue d'ensemble"], ["Passport", "Passeport"], ["AI agent", "Agent IA"], [" threads", " threads"], ["reading…", "lecture…"], ["not used", "non utilisé"], ["watching", "surveillance en cours"], ["My PC /", "Mon PC /"], ["Refresh", "Actualiser"], ["$/month", "$/mois"], ["stopped", "arrêtée"], [" h idle", " h inactives"], ["Toolbox", "Boîte à outils"], ["Connect", "Connecter"], ["Memory", "Mémoire"], [" cores", " cœurs"], ["Set up", "À configurer"], ["memory", "mémoire"], ["answer", "réponse"], ["device", "appareil"], ["idle h", "h inactives"], ["Copied", "Copié"], ["Output", "Résultat"], ["My PC", "Mon PC"], ["Money", "Argent"], ["Tools", "Outils"], ["Speed", "Vitesse"], ["Theme", "Thème"], ["load ", "charge "], [" of 5", " sur 5"], ["e.g. ", "ex. "], ["Prove", "Prouver"], ["Close", "Fermer"], ["Heat", "Chaleur"], [" on ", " sur "], [" RAM", " de RAM"], ["Cost", "Coût"], ["time", "durée"], [" of ", " sur "], ["Copy", "Copier"], ["Open", "Ouvrir"], ["of ", "sur "], ["way", "mode"], ["Run", "Lancer"]];
 const LANG=(()=>{try{const v=localStorage.getItem("sparse_lang");if(v)return v}catch(e){}return(navigator.language||"en").toLowerCase().startsWith("fr")?"fr":"en"})();
 const SUBK=new Set([" · integrated"," readings, "," h observed, "," h idle","$/month",", electricity about ",", net about "," offers, cheapest ",", median ","% of it: income about ","), one machine, one moment: not a general benchmark.","did not run: ","verdict: ","One kernel (","chosen for this task:","e.g. ","not watching. File: "]);
 const EXM=new Map(),SUB=[];for(const [a,b] of FR){if(a.length<24&&!SUBK.has(a))EXM.set(a,b);else SUB.push([a,b])}
@@ -456,7 +540,7 @@ $("pp").onclick=async()=>{const b=$("pp");b.disabled=true;$("ppout").textContent
  $("ppout").innerHTML=`verdict: <b class="${r.verdict=="pass"?"ok":"warn"}">${esc(r.verdict.toUpperCase())}</b><br>${r.reasons.map(x=>"· "+esc(x)).join("<br>")}<br>signed by public key ${esc(r.pubkey.slice(0,16))}… · passport ${esc(r.sha.slice(0,16))}…<br><a href="${url}" download="passport.json">download passport.json</a>`};
 load();heat();agent();cost();wshow();
 
-const VIEWS=["s-now","s-using","s-idle","s-cost","s-rent","s-speed","s-passport","s-agent"];
+const VIEWS=["s-now", "s-tools", "s-using", "s-idle", "s-cost", "s-rent", "s-speed", "s-passport", "s-agent"];
 function done(k){try{localStorage.setItem("sparse_done_"+k,"1")}catch(e){}checklist()}
 function checklist(){let n=0;document.querySelectorAll("#gs a").forEach(a=>{const d=localStorage.getItem("sparse_done_"+a.dataset.k)==="1";a.classList.toggle("done",d);a.querySelector("i").textContent=d?"✓":"";if(d)n++});$("gs-n").textContent=n+" of 5"}
 function route(){let id=location.hash.slice(1);if(!VIEWS.includes(id))id="s-now";
@@ -464,9 +548,22 @@ function route(){let id=location.hash.slice(1);if(!VIEWS.includes(id))id="s-now"
  document.querySelectorAll(".nav a").forEach(a=>{const on=a.getAttribute("href")==="#"+id;if(on){a.setAttribute("aria-current","page");$("crumb").textContent=a.firstChild?a.textContent.replace(/\d$/,""):""}else a.removeAttribute("aria-current")});
  if(id==="s-idle")wshow();scrollTo(0,0)}
 addEventListener("hashchange",route);
-addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test((e.target||{}).tagName))return;const i=Number(e.key);if(i>=1&&i<=8)location.hash=document.querySelectorAll(".nav a")[i-1].getAttribute("href")});
+addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test((e.target||{}).tagName))return;const i=Number(e.key);if(i>=1&&i<=9)location.hash=document.querySelectorAll(".nav a")[i-1].getAttribute("href")});
 $("theme").onclick=()=>{const d=document.documentElement,cur=d.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"),nx=cur==="dark"?"light":"dark";d.dataset.theme=nx;try{localStorage.setItem("sparse_theme",nx)}catch(e){}};
-checklist();route();
+async function tools(){
+ const list=await api("tools");if(!Array.isArray(list))return;
+ const groups=[...new Set(list.map(x=>x.group))];
+ $("toolgrid").innerHTML=groups.map(g=>`<div class="tgrp">${esc(g)}</div><div class="tools">`+list.filter(x=>x.group===g).map(x=>{const n=LANG==="fr"?x.fr[0]:x.name,d=LANG==="fr"?x.fr[1]:x.does;
+  return `<div class="card tool"><h3>${esc(n)}</h3><p>${esc(d)}</p><pre>${esc(x.how)}</pre><div class="acts">`+
+  (x.runnable?`<button class="btn accent sm" data-run="${esc(x.id)}" type="button">Run</button>`:"")+
+  (x.view?`<a class="btn sm" href="#${esc(x.view)}">Open</a>`:"")+
+  `<button class="btn ghost sm" data-copycmd="${esc(x.how)}" type="button">Copy</button><a href="${esc(x.docs)}" target="_blank" rel="noopener">Docs ↗</a></div></div>`}).join("")+`</div>`).join("");
+ for(const b of document.querySelectorAll("[data-copycmd]"))b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copycmd);b.textContent=LANG==="fr"?"Copié":"Copied"};
+ for(const b of document.querySelectorAll("[data-run]"))b.onclick=async()=>{b.disabled=true;$("toolrun").hidden=false;$("toolrun-h").textContent=(LANG==="fr"?"Résultat de ":"Output of ")+b.closest(".tool").querySelector("pre").textContent;$("toolrun-o").textContent=LANG==="fr"?"en cours…":"running…";$("toolrun").scrollIntoView({block:"nearest"});
+  const r=await api("tool?id="+encodeURIComponent(b.dataset.run),{method:"POST"});b.disabled=false;$("toolrun-o").textContent=r.error?r.error:r.output+(r.rc?`\n[exit ${r.rc}]`:"");done("tools")};
+}
+$("toolrun-x").onclick=()=>{$("toolrun").hidden=true};
+checklist();route();tools();
 $("lang").textContent=LANG==="fr"?"English":"Français";
 $("lang").onclick=()=>{try{localStorage.setItem("sparse_lang",LANG==="fr"?"en":"fr")}catch(e){}location.reload()};
 </script></body></html>"""
@@ -531,6 +628,8 @@ class Home:
                         return self._send(200, power())
                     if path == "/api/agent":
                         return self._send(200, agent_setup())
+                    if path == "/api/tools":
+                        return self._send(200, toolbox())
                     if path == "/api/heat":
                         from . import cool
                         return self._send(200, cool.status(6))
@@ -558,6 +657,8 @@ class Home:
                 try:
                     if path == "/api/speed":
                         return self._send(200, speed_test())
+                    if path == "/api/tool":
+                        return self._send(200, run_tool((q.get("id") or [""])[0]))
                     if path == "/api/market":
                         return self._send(200, market((q.get("gpu") or [""])[0]))
                     if path == "/api/passport":
