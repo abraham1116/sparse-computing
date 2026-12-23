@@ -4,7 +4,6 @@ import os
 import re
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 
 from sparse_computing import __version__, mcp
@@ -22,9 +21,11 @@ def test_manifest_lists_exactly_the_tools_the_server_offers():
 
 
 def test_versions_follow_the_package():
-    bundle = tomllib.loads((BUNDLE / "pyproject.toml").read_text())["project"]
-    assert MANIFEST["version"] == bundle["version"] == __version__
-    assert bundle["dependencies"] == [f"sparse-computing>={__version__}"]
+    text = (BUNDLE / "pyproject.toml").read_text()      # read with a regex: tomllib does not exist on Python 3.10
+    version = re.search(r'^version = "([^"]+)"', text, re.M).group(1)
+    deps = re.search(r"^dependencies = \[(.*?)\]", text, re.M | re.S).group(1)
+    assert MANIFEST["version"] == version == __version__
+    assert re.findall(r'"([^"]+)"', deps) == [f"sparse-computing>={__version__}"]
 
 
 def test_manifest_starts_the_bundled_entry_point_and_is_honest_about_itself():
