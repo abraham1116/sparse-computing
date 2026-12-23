@@ -70,7 +70,7 @@ def test_run_passes_the_exit_code_and_lowers_priority(tmp_path):
     out = tmp_path / "nice.txt"
     kw = dict(lock_path=tmp_path / "l", probe=lambda: COOL, poll_s=0.05, say=lambda m: None)
     r = cool.run_cooled([sys.executable, "-c", f"import os;open({str(out)!r},'w').write(str(os.nice(0)))"], niceness=7, **kw)
-    assert r["returncode"] == 0 and int(out.read_text()) >= 7
+    assert r["returncode"] == 0 and int(out.read_text()) == min(os.nice(0) + 7, 19)    # relative: some CI runners start below 0
     assert cool.run_cooled([sys.executable, "-c", "raise SystemExit(3)"], **kw)["returncode"] == 3
     assert cool.run_cooled(["definitely-not-a-command-xyz"], **kw)["returncode"] == 127
 
