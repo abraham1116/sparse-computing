@@ -6,7 +6,7 @@
 # Read it before you run it:  curl -fsSL https://sparse-computing.vercel.app/install-macos.sh
 set -eu
 
-VERSION="${SPARSE_VERSION:-0.36.0}"
+VERSION="${SPARSE_VERSION:-0.36.2}"
 BASE="https://github.com/abraham1116/sparse-computing/releases/download/v$VERSION"
 DEST="${SPARSE_INSTALL_DIR:-/Applications}"
 
