@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sparse-computing"
-version = "0.36.2"
+version = "0.36.3"
 description = "Sparse Computing: get more from your compute and know what you got. Waste and cost reports, faster ways that keep the exact same answer, independent signed proof about computers and GPUs (acceptance tests, replayable AI records), and a way to run programs built for another system"
 readme = "README.md"
 license = "Apache-2.0"

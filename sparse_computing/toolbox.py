@@ -15,8 +15,11 @@ def _t(id, group, name, how, does, fr_name, fr_does, doc, cmds, run=None, view=N
             "cmds": list(cmds), "run": run, "view": view}
 
 
-G_CHECK, G_SPEED, G_RUN, G_MONEY, G_PROVE, G_FLEET, G_CONNECT = (
-    "Check this machine", "Speed", "Run work", "Money", "Prove", "Fleet and accounts", "Connect")
+# Three steps of one loop, then the plumbing: measure what you get, improve it, prove it.
+G_MEASURE, G_IMPROVE, G_PROVE, G_PLUG = "Measure", "Improve", "Prove", "Connect and fleet"
+G_CHECK = G_MONEY = G_MEASURE
+G_SPEED = G_RUN = G_IMPROVE
+G_FLEET = G_CONNECT = G_PLUG
 
 TOOLS = [
     # ---- check this machine

@@ -164,7 +164,7 @@ function shell(active, ...content) {
   const unverified = S.requireVerified && !S.me.email_verified && !S.me.is_admin;
   return h("div", {class: "shell"},
     h("aside", {class: "side"}, h("div", {class: "logo"}, h("img", {src: "/logo.svg", alt: ""}), h("span", {}, "Sparse Computing", h("small", {}, "Console"))), orgSwitcher(),
-      link("#/", "Overview", "overview"), link("#/tools", "Toolbox", "tools"), link("#/apps", "Apps", "apps"), link("#/keys", "API keys", "keys"), link("#/jobs", "Jobs", "jobs"), link("#/fleet", "Fleet", "fleet"),
+      link("#/", "Overview", "overview"), link("#/tools", "Toolbox", "tools"), h("div", {class: "grp"}, "Machines and work"), link("#/fleet", "Fleet", "fleet"), link("#/jobs", "Jobs", "jobs"), link("#/apps", "Apps", "apps"), link("#/keys", "API keys", "keys"),
       h("details", {class: "more", open: ["team", "billing", "settings", "admin"].includes(active) || null}, h("summary", {}, "More"),
         link("#/team", "Team", "team"), can("billing.read") ? link("#/billing", "Usage & billing", "billing") : null, link("#/settings", "Settings", "settings"),
         S.me.is_admin ? link("#/admin", "Admin", "admin") : null,
@@ -190,15 +190,16 @@ async function overviewView() {
     h("ol", {class: "steps"}, o.checklist.map(c => h("li", {class: c.done ? "done" : ""}, h("div", {}, h("b", {}, c.title), h("p", {class: "mute small"}, c.hint)),
       c.done ? tag("done", "ok") : h("button", {class: "btn sm", onclick: actions[c.key]}, labels[c.key]))))) : null;
   return shell("overview",
-    pageTop("Hello, " + S.me.name.split(" ")[0] + ".", "Your infrastructure at a glance, for " + o.period + ".", newAppBtn()),
+    pageTop("Hello, " + S.me.name.split(" ")[0] + ".", "Get more from your compute. Know what you got. This month: " + o.period + ".", newAppBtn()),
     check,
     h("div", {class: "kpis"}, kpi(o.apps, "apps"), kpi(o.keys, "active API keys"), kpi(o.nodes_up + " / " + o.nodes_total, "nodes up", o.nodes_total ? 100 * o.nodes_up / o.nodes_total : null), kpi(o.tasks_this_month, "tasks this month"), kpi(fmt.hours(o.compute_hours_this_month * 3600), "compute this month"), kpi(fmt.usd(o.estimated_usd), "estimated charge")),
     a.apps.length ? h("div", {class: "card"}, h("div", {class: "cardhead"}, h("h2", {}, "Apps"), h("a", {href: "#/apps"}, "All apps →")), appsTable(a.apps)) : null,
-    h("div", {class: "card"}, h("h2", {}, "What each part of the console does"),
-      h("div", {class: "grid3"}, ...[["Apps", "A project: its own keys, usage and budget.", "console.html"], ["Jobs", "Submit work and follow it.", "fleet.html"], ["Fleet", "The machines that joined with your node keys.", "fleet.html"],
-        ["API keys", "Client keys send work, node keys add machines.", "console.html"], ["Usage & billing", "Metered compute, invoices, payment.", "console.html"], ["Settings", "Profile, sessions, account tokens for the REST API.", "api.html"]]
-        .map(([t, d, p]) => h("div", {}, h("b", {}, t), h("p", {class: "mute small"}, d, " ", docLink("docs/" + p, "Docs"))))),
-      h("p", {class: "small mute"}, "The engines behind it (planner, accelerators, interconnect, operations) are described in the ", docLink("docs/index.html", "documentation"), ".")));
+    h("div", {class: "loop"}, ...[
+      ["1 · Measure", "What you get", "Each machine that joined: up or down, load, price, and the compute it delivered to your apps.", "Open Fleet", "#/fleet"],
+      ["2 · Improve", "Get more from it", "Send work to the machines you own, per app, with a monthly budget. The command-line tools find idle hours and the fastest safe way to run.", "Open Jobs", "#/jobs"],
+      ["3 · Prove", "Know what you got", "Signed acceptance reports and passports anyone can check. They run from a terminal today; the Toolbox has the commands.", "Open Toolbox", "#/tools"]]
+      .map(([e, t, d, l, href]) => h("a", {class: "card lp", href}, h("em", {}, e), h("b", {}, t), h("span", {}, d), h("small", {}, l + " →")))),
+    h("p", {class: "small mute"}, "Parts of the console: Apps (keys, usage, budget), Jobs, Fleet, API keys, Usage & billing, Settings. The engines behind it are described in the ", docLink("docs/index.html", "documentation"), "."));
 }
 function appsTable(apps) {
   return h("table", {}, th(["App", "Keys", "Compute this month", "Budget", ""]),

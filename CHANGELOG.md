@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.36.3 (2026-12-24)
+- **One loop, not a long list**: both dashboards and the site now show the same three steps, **Measure** what you get, **Improve** it, **Prove** it, under the promise "Get more from your compute. Know what you got." The Toolbox groups all 34 commands under Measure, Improve, Prove and Connect and fleet (it was seven groups). `sparse home`: the menu is grouped under those labels (the collapsed "More" is gone, so all nine views are one click away) and the overview opens with three cards, each showing how many of its set-up steps you ticked in this browser. Console: the overview shows the same three cards, each opening Fleet, Jobs or the Toolbox, and the menu is grouped under "Machines and work". Site: the toolbox section has three columns. Nothing new was measured; this is structure and wording.
+- Fixed: in `sparse home` an empty "Output" card was visible in the Toolbox before any tool was run.
+- The installers of 0.36.2 on the GitHub release still carry the previous menu; they are not rebuilt for this version.
+
 ## 0.36.2 (2026-12-23)
 - **Easier flow in both dashboards**, from what usability research says (short primary navigation, empty states that name the next action, plain-language status). `sparse home`: four main views and a collapsed "More"; one plain sentence under the status ("Your computer is getting warm: heavy jobs may slow down.") with a link to what uses it; the set-up list highlights the single next step; the four cards link to their detail view. Console: six main entries and a collapsed "More"; an empty Fleet shows three numbered steps with a copy button and the `sparse team` shortcut. No usability test with real users has been done yet.
 - The installers are rebuilt from this version (0.36.1 on PyPI had no installers of its own: the Apple-silicon build never got a runner).
