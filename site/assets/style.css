@@ -495,3 +495,8 @@ html:not([data-theme="dark"]) .vok{color:#2f8f4e}
 .btn.off small{font:400 11px var(--mono);letter-spacing:.02em}
 .dl-card .dl-btns .btn{display:flex;justify-content:space-between}
 .dl-card .dl-build{margin-top:10px}
+
+.ostabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin:14px 0 12px}
+.ostabs button{font:500 13.5px var(--sans);padding:8px 14px;border:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:8px 8px 0 0}
+.ostabs button:hover{background:var(--soft);color:var(--ink)}.ostabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--mark)}
+.ospanel[hidden]{display:none}

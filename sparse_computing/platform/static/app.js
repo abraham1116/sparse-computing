@@ -43,7 +43,7 @@ async function guarded(ev, fn, errId = "err") {
   try { await fn(); } catch (e) { showErr(e.message, errId); } finally { if (b) b.disabled = false; }
 }
 const field = (label, id, type = "text", extra = {}) => [h("label", {for: id}, label), h("input", {id, name: id, type, required: extra.required !== false, autocomplete: extra.autocomplete || "off", ...extra})];
-const kpi = (value, label) => h("div", {}, h("b", {}, value), h("span", {}, label));
+const kpi = (value, label, pct) => h("div", {}, h("b", {}, value), h("span", {}, label), pct == null ? null : h("i", {class: "meter"}, h("u", {style: "width:" + Math.max(0, Math.min(100, pct)) + "%"})));
 const tag = (text, cls) => h("span", {class: "tag " + (cls || "mute")}, text);
 const th = cols => h("thead", {}, h("tr", {}, ...cols.map(x => h("th", {}, x))));
 const docLink = (path, text) => h("a", {href: S.docs.replace(/index\.html.*$/, "") + path, target: "_blank", rel: "noopener"}, text);
@@ -156,6 +156,7 @@ const ICONS = {
   fleet: "M2 4h12v4H2zM2 10h12v4H2zM4.5 6h.01M4.5 12h.01", keys: "M10.5 5.5a3 3 0 1 1-2.1 5.1L3 16v-2.5H5V12H6.5l1.4-1.4", team: "M5.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM1.5 13c0-2.2 1.8-4 4-4s4 1.8 4 4M11 7.5a1.7 1.7 0 1 0 0-3.4M12 9.2c1.600.3 2.800 1.700 2.800 3.800",
   billing: "M2 4.5h12v8H2zM2 7.5h12", settings: "M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8 1.500v1.700M8 12.800v1.700M1.500 8h1.700M12.800 8h1.700", admin: "M8 1.500 2.500 4v4c0 3 2.300 5.200 5.500 6.500 3.200-1.300 5.500-3.500 5.500-6.500V4z", docs: "M4 2h6l3 3v9H4zM10 2v3h3",
 };
+const TITLES = {overview: "Overview", apps: "Apps", jobs: "Jobs", fleet: "Fleet", keys: "API keys", team: "Team", billing: "Usage & billing", settings: "Settings", admin: "Admin"};
 const ico = k => svg("svg", {viewBox: "0 0 16 16", class: "ico", "aria-hidden": "true"}, svg("path", {d: ICONS[k] || ICONS.apps}));
 function toggleTheme() { const d = document.documentElement, cur = d.dataset.theme || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"), nx = cur === "dark" ? "light" : "dark"; d.dataset.theme = nx; try { localStorage.setItem("sparse-theme", nx); } catch (e) { /* private mode */ } }
 function shell(active, ...content) {
@@ -171,8 +172,10 @@ function shell(active, ...content) {
       h("div", {class: "grow"}), h("div", {class: "me"}, h("b", {}, S.me.name), h("span", {}, S.me.email),
         h("span", {class: "mebtns"}, h("button", {class: "btn ghost sm", type: "button", onclick: toggleTheme}, "Theme"),
           h("a", {class: "btn ghost sm", href: "#/", onclick: async ev => { ev.preventDefault(); await api("POST", "/api/logout"); S.me = null; location.hash = "#/login"; }}, "Sign out")))),
+    h("div", {class: "pane"}, h("div", {class: "topbar"}, h("span", {class: "crumbs2"}, "Console / ", h("b", {}, TITLES[active] || "Console")),
+        h("span", {class: "topr"}, S.hub ? h("span", {class: "hubpill", title: "the fleet hub this console talks to"}, h("i", {}), "hub " + S.hub) : null, h("a", {class: "btn ghost sm", href: S.docs, target: "_blank", rel: "noopener"}, "Docs ↗"))),
     h("main", {class: "main"}, unverified ? h("div", {class: "notice"}, "Confirm your e-mail address to create API keys and run jobs: open the link we sent you. ",
-      h("button", {class: "btn ghost sm", onclick: async () => { try { await api("POST", "/api/verify/resend"); toast("Sent again"); } catch (e) { toast(e.message); } }}, "Send it again")) : null, ...content));
+      h("button", {class: "btn ghost sm", onclick: async () => { try { await api("POST", "/api/verify/resend"); toast("Sent again"); } catch (e) { toast(e.message); } }}, "Send it again")) : null, ...content)));
 }
 const pageTop = (title, lead, ...actions) => h("div", {class: "top"}, h("div", {}, h("h1", {}, title), lead ? h("p", {class: "mute"}, lead) : null), h("div", {class: "row"}, ...actions));
 const newAppBtn = () => h("button", {class: "btn", onclick: () => newAppDialog()}, "New app");
@@ -189,7 +192,7 @@ async function overviewView() {
   return shell("overview",
     pageTop("Hello, " + S.me.name.split(" ")[0] + ".", "Your infrastructure at a glance, for " + o.period + ".", newAppBtn()),
     check,
-    h("div", {class: "kpis"}, kpi(o.apps, "apps"), kpi(o.keys, "active API keys"), kpi(o.nodes_up + " / " + o.nodes_total, "nodes up"), kpi(o.tasks_this_month, "tasks this month"), kpi(fmt.hours(o.compute_hours_this_month * 3600), "compute this month"), kpi(fmt.usd(o.estimated_usd), "estimated charge")),
+    h("div", {class: "kpis"}, kpi(o.apps, "apps"), kpi(o.keys, "active API keys"), kpi(o.nodes_up + " / " + o.nodes_total, "nodes up", o.nodes_total ? 100 * o.nodes_up / o.nodes_total : null), kpi(o.tasks_this_month, "tasks this month"), kpi(fmt.hours(o.compute_hours_this_month * 3600), "compute this month"), kpi(fmt.usd(o.estimated_usd), "estimated charge")),
     a.apps.length ? h("div", {class: "card"}, h("div", {class: "cardhead"}, h("h2", {}, "Apps"), h("a", {href: "#/apps"}, "All apps →")), appsTable(a.apps)) : null,
     h("div", {class: "card"}, h("h2", {}, "What each part of the console does"),
       h("div", {class: "grid3"}, ...[["Apps", "A project: its own keys, usage and budget.", "console.html"], ["Jobs", "Submit work and follow it.", "fleet.html"], ["Fleet", "The machines that joined with your node keys.", "fleet.html"],

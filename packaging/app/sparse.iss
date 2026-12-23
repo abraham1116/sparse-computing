@@ -1,4 +1,4 @@
-; Inno Setup script for the Windows installer. Built by .github/workflows/app.yml:  iscc /DVersion=0.36.0 packaging\app\sparse.iss
+; Inno Setup script for the Windows installer. Built by .github/workflows/app.yml:  iscc /DVersion=0.36.1 packaging\app\sparse.iss
 ; The result is dist-installer\SparseComputing-<version>-Windows-x64-Setup.exe. It installs for the current user only (no administrator
 ; prompt), adds a Start-menu entry, optionally a desktop icon, and offers to open the app at the end. It is not signed.
 #ifndef Version

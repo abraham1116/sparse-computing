@@ -8,8 +8,11 @@
 <div class="callout"><b>Python 3.10 or newer</b>Tested on macOS 13 (Intel) with Python 3.13, and in CI on Linux and macOS.</div>
 <div class="callout"><b>On PyPI</b>Published as <code>sparse-computing</code>. To work on the code itself, clone the GitHub repository and run <code>pip install -e ".[dev]"</code>.</div>
 <h2>1. Environment</h2>
-<pre id="q1"><code>python3 -m venv .venv &amp;&amp; source .venv/bin/activate
-pip install sparse-computing</code></pre>
+<div class="ostabs" role="tablist"><button type="button" role="tab" data-os="mac">macOS</button><button type="button" role="tab" data-os="lin">Linux</button><button type="button" role="tab" data-os="win">Windows</button></div><div class="ospanel" data-os="mac"><pre><code>python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install sparse-computing</code></pre><p class="mute">Tested here (macOS 13 Intel) and in CI (macOS, Python 3.12).</p></div><div class="ospanel" data-os="lin"><pre><code>python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install sparse-computing</code></pre><p class="mute">Tested in CI on Ubuntu, Python 3.10 to 3.13.</p></div><div class="ospanel" data-os="win"><pre><code>py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install sparse-computing</code></pre><p class="mute">The same steps in PowerShell. Not tried by hand: only the packaged app is built and smoke-tested on Windows in CI (it runs <code>sparse audit</code>). If a step fails, tell us.</p></div>
 <p><code>numpy</code> (&lt; 2.2) and <code>numba</code> (&lt; 0.62) are bounded: newer Numba needs an <code>llvmlite</code> that does not build on the reference Mac.</p>
 <h2>2. Verify</h2>
 <pre><code>sparse audit

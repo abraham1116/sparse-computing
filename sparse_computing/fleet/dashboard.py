@@ -17,26 +17,35 @@ from .alerts import AlertEngine, post_webhook
 from .ha import connect_active
 
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sparse Fleet</title><style>
-:root{--paper:#f6f4ec;--ink:#12233f;--mute:#4f5f7a;--mark:#ffd84a;--ok:#2f8f3a;--bad:#c0392b;--warn:#b7791f;--grid:#12233f14;
---serif:"Instrument Serif",Georgia,serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root{--paper:#0e1a30;--ink:#f6f4ec;--mute:#9fb0cc;--grid:#f6f4ec14;--ok:#b8f171;--bad:#ff8a7a;--warn:#ffd84a}}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 var(--mono);
-background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
-header{display:flex;justify-content:space-between;align-items:baseline;padding:18px 24px;border-bottom:1px solid var(--ink);background:var(--paper)}
-h1{font:400 32px var(--serif);margin:0}h2{font:400 22px var(--serif);margin:0 0 8px}
-main{max-width:1180px;margin:0 auto;padding:16px 24px;display:grid;gap:16px}
-section{background:var(--paper);border:1px solid var(--ink);padding:14px 16px;overflow-x:auto}
-table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 10px 4px 0;white-space:nowrap}th{color:var(--mute);font-weight:400}
-.bar{display:inline-block;width:90px;height:8px;border:1px solid var(--ink);vertical-align:middle;margin-right:6px}.bar i{display:block;height:100%;background:var(--ink)}
-.tag{padding:1px 6px;border:1px solid currentColor}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mute{color:var(--mute)}
-#banner{display:none;background:var(--bad);color:#fff;padding:10px 24px}
-.kpis{display:flex;gap:28px;flex-wrap:wrap}.kpis b{font:400 30px var(--serif);display:block}
+<title>Sparse Fleet</title><script>try{var t=localStorage.getItem("sparse_theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>
+:root{--paper:#f6f4ec;--ink:#12233f;--mute:#4f5f7a;--mark:#ffd84a;--ok:#2f8f3a;--bad:#c0392b;--warn:#b7791f;--bd:#12233f1f;--card:#fffdf7;--soft:#12233f0d;
+--mono:"DM Mono",ui-monospace,Menlo,monospace;--sans:Inter,system-ui,sans-serif;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--paper:#0e1a30;--ink:#f6f4ec;--mute:#9fb0cc;--ok:#b8f171;--bad:#ff8a7a;--warn:#ffd84a;--bd:#ffffff1f;--card:#101d33;--soft:#ffffff10}}
+html[data-theme=light]{--paper:#f6f4ec;--ink:#12233f;--mute:#4f5f7a;--ok:#2f8f3a;--bad:#c0392b;--warn:#b7791f;--bd:#12233f1f;--card:#fffdf7;--soft:#12233f0d;color-scheme:light}
+html[data-theme=dark]{--paper:#0e1a30;--ink:#f6f4ec;--mute:#9fb0cc;--ok:#b8f171;--bad:#ff8a7a;--warn:#ffd84a;--bd:#ffffff1f;--card:#101d33;--soft:#ffffff10;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 28px;border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--paper) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:10px;font:600 14px var(--sans)}.brand svg{width:22px;height:22px}.brand small{font:400 11.5px var(--mono);color:var(--mute);margin-left:4px}
+#meta{font:400 12px var(--mono);color:var(--mute)}header button{font:500 12px var(--sans);padding:5px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+h1{display:none}h2{font:600 15px var(--sans);margin:0 0 10px}
+main{max-width:1180px;margin:0 auto;padding:22px 28px 64px;display:grid;gap:16px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px 18px;overflow-x:auto}
+section.plain{background:transparent;border:0;padding:0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 14px 9px 0;white-space:nowrap;border-bottom:1px solid var(--bd)}tr:last-child td{border-bottom:0}
+th{color:var(--mute);font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.bar{display:inline-block;width:90px;height:5px;border-radius:9px;background:var(--soft);vertical-align:middle;margin-right:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:9px;transition:width .7s cubic-bezier(.16,1,.3,1)}
+.tag{padding:1px 9px;border:1px solid currentColor;border-radius:99px;font:500 11.5px var(--mono)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mute{color:var(--mute)}
+#banner{display:none;background:var(--bad);color:#fff;padding:10px 28px;font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.kpis div{display:flex;flex-direction:column-reverse;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:13px 15px;color:var(--mute);font:500 12.5px var(--sans)}
+.kpis b{font:600 26px/1.15 var(--sans);letter-spacing:-.02em;color:var(--ink)}
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px}
+@media (prefers-reduced-motion:no-preference){main>*{animation:rise .45s cubic-bezier(.16,1,.3,1) both}main>*:nth-child(2){animation-delay:.05s}main>*:nth-child(3){animation-delay:.1s}main>*:nth-child(n+4){animation-delay:.15s}.live{animation:beat 2.4s ease-in-out infinite}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes beat{50%{opacity:.35}}}
 </style></head><body>
 <div id="banner" role="alert"></div>
-<header><h1>Sparse Fleet</h1><span id="meta" class="mute">connecting…</span></header>
+<header><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor" opacity=".28"><circle cx="14" cy="14" r="4"/><circle cx="32" cy="14" r="4"/><circle cx="50" cy="32" r="4"/><circle cx="14" cy="32" r="4"/><circle cx="14" cy="50" r="4"/><circle cx="32" cy="50" r="4"/></g><path d="M50 14 32 32l18 18" fill="none" stroke="currentColor" stroke-width="3"/><g fill="currentColor"><circle cx="50" cy="14" r="6"/><circle cx="32" cy="32" r="6"/><circle cx="50" cy="50" r="6"/></g></svg>Sparse Fleet<small>read-only · this machine only</small></span><span><span id="meta" class="mute"><i class="live"></i>connecting…</span> <button id="theme" type="button">Theme</button></span></header><h1>Sparse Fleet</h1>
 <main>
-<section><div class="kpis" id="kpis"></div></section>
+<section class="plain"><div class="kpis" id="kpis"></div></section>
 <section><h2>Alerts</h2><div id="alerts" class="mute">none</div></section>
 <section><h2>Nodes</h2><table id="nodes"></table></section>
 <section><h2>Recommendations</h2><div id="recs" class="mute">none</div></section>
@@ -52,7 +61,7 @@ async function tick(){
   const r=await fetch("api/state?key="+encodeURIComponent(key),{cache:"no-store"});
   if(!r.ok) throw new Error(r.status);
   const s=await r.json();
-  document.getElementById("meta").textContent=`hub ${s.hub.name} · ${s.hub.role} · epoch ${s.hub.epoch} · updated ${new Date(s.ts*1000).toLocaleTimeString()}`;
+  document.getElementById("meta").innerHTML=`<i class="live"></i>`+esc(`hub ${s.hub.name} · ${s.hub.role} · epoch ${s.hub.epoch} · updated ${new Date(s.ts*1000).toLocaleTimeString()}`);
   const u=s.utilization;
   document.getElementById("kpis").innerHTML=[["nodes",u.nodes],["cores",u.cores],["CPU",u.cpu_utilization_pct==null?"-":f(u.cpu_utilization_pct,1)+"%"],
    ["queued",s.queue.counts.queued||0],["running",s.queue.counts.running||0],["done",s.queue.counts.done||0],["failed",s.queue.counts.failed||0]].map(([k,v])=>`<div><b>${esc(v)}</b>${k}</div>`).join("");
@@ -69,6 +78,7 @@ async function tick(){
    s.queue.recent.map(t=>`<tr><td>${esc(t.id)}${t.gang?" (gang)":""}</td><td>${esc(t.workload)}</td><td class="${t.state=="failed"?"bad":t.state=="done"?"ok":""}">${esc(t.state)}</td><td>${esc(t.node)}</td><td>${esc(t.tenant)}</td><td>${f(t.wall_s,2)}</td></tr>`).join("");
  }catch(e){document.getElementById("meta").textContent="no data: "+e.message}
 }
+document.getElementById("theme").onclick=()=>{const d=document.documentElement,cur=d.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"),nx=cur==="dark"?"light":"dark";d.dataset.theme=nx;try{localStorage.setItem("sparse_theme",nx)}catch(e){}};
 tick();setInterval(tick,3000);
 </script></body></html>"""
 

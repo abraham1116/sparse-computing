@@ -156,3 +156,14 @@ document.querySelectorAll("[data-copy]").forEach(function (btn) {
   var b = document.getElementById("sbtn"); if (b) b.addEventListener("click", open);
   if (!/Mac|iPhone|iPad/.test(navigator.platform || "")) { var k = b && b.querySelector("kbd"); if (k) k.textContent = "Ctrl K"; }
 })();
+
+(function () {
+  var tabs = document.querySelector(".ostabs"); if (!tabs) return;
+  var ua = navigator.userAgent, def = /Windows/.test(ua) ? "win" : /Mac/.test(ua) ? "mac" : "lin";
+  function show(os) {
+    tabs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.os === os)); });
+    document.querySelectorAll(".ospanel").forEach(function (p) { p.hidden = p.dataset.os !== os; });
+  }
+  tabs.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show(b.dataset.os); });
+  show(def);
+})();

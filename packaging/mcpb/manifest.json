@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "sparse-computing",
   "display_name": "Sparse Computing",
-  "version": "0.36.0",
+  "version": "0.36.1",
   "description": "Ask your AI assistant about this computer: what it is, what it costs to leave on, how fast it is, whether a used-GPU report is genuine. Read-only.",
   "long_description": "Eight read-only tools. They measure and read; they never sign anything, write files, use the network or run commands you supply. Needs no account. The server is the open-source sparse-computing package, installed by Claude Desktop with uv. This bundle has not yet been tried in Claude Desktop by its authors.",
   "author": {

@@ -1,6 +1,6 @@
 [project]
 name = "sparse-computing-mcpb"
-version = "0.36.0"
+version = "0.36.1"
 description = "One-click bundle: the read-only Sparse Computing MCP server for Claude Desktop"
 requires-python = ">=3.10"
-dependencies = ["sparse-computing>=0.36.0"]
+dependencies = ["sparse-computing>=0.36.1"]
