@@ -115,13 +115,31 @@ total      observed 0.003 h, idle 0.003 h, idle hours cost 0.01 $ of 0.01 $"""),
 ]
 
 T["en"].update(
+  dl="Download",
   win_title="sparse home · running on your own machine", win_tag="A real reading, replayed",
   win_note="Values from sparse home on the one 2017 laptop this was built on, while it was getting warm. The loading is replayed for the demo; the numbers are not changed.",
   lab_label="Try a tool", lab_note="Real output from the same laptop, trimmed to fit. File names and the key are shortened. Each command is typed again when you pick it.")
 T["fr"].update(
+  dl="Télécharger",
   win_title="sparse home · sur votre propre machine", win_tag="Une vraie mesure, rejouée",
   win_note="Valeurs de sparse home sur le seul portable de 2017 qui a servi à tout construire, pendant qu'il chauffait. Le chargement est rejoué pour la démonstration ; les chiffres ne sont pas modifiés.",
   lab_label="Essayer un outil", lab_note="Sorties réelles du même portable, raccourcies pour tenir. Les noms de fichiers et la clé sont abrégés. Chaque commande est retapée quand vous la choisissez.")
+
+def _ico(body: str) -> str:
+    return f'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{body}</svg>'
+
+
+# a toolbox: spanner, hammer, gauge, ruler, shield, bolt, magnifier, screwdriver, pliers-like clamp
+TOOL_ICONS = [
+    _ico('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
+    _ico('<rect x="3" y="3" width="13" height="6" rx="1"/><path d="M9.5 9v12"/>'),
+    _ico('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1"/>'),
+    _ico('<rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/>'),
+    _ico('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
+    _ico('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
+    _ico('<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>'),
+    _ico('<path d="M4 20l7-7"/><path d="M10 11l5-5 3 3-5 5z"/><path d="M15 6l3-3 3 3-3 3"/>'),
+]
 
 START_CMDS = "pip install sparse-computing\nsparse home --open"
 
@@ -141,14 +159,13 @@ def render(lang: str, ctx: dict, version: str) -> str:
 <div class="win-tiles"><div><b class="rv-val">Getting warm</b><span>CPU held to 100% of its speed</span><small>load 10.7 on 4 threads</small></div>
 <div><b class="rv-val">28%</b><span>processor busy right now</span><small>memory 62% used</small></div>
 <div><b class="rv-val">-</b><span>to leave on, per month</span><small>fill in the cost card below</small></div></div></div></div>'''
-    spots = [(10, 12), (16, 30), (9, 50), (18, 68), (11, 84), (24, 92), (76, 8), (86, 24), (80, 44), (90, 60), (74, 76), (86, 90), (24, 5), (66, 94)]
-    names = [c for _verb, tools in t["kit"] for c, _d in tools]
-    chips = "".join(f'<span style="--x:{x}%;--y:{y}%;--d:{(i * 7) % 11 * -0.9:.1f}s;--t:{9 + (i * 5) % 6}s;--g:{i % 4}">{E(names[i % len(names)])}</span>' for i, (x, y) in enumerate(spots))
+    spots = [(9, 14), (17, 34), (8, 54), (19, 72), (10, 88), (26, 94), (77, 10), (87, 28), (81, 48), (91, 64), (75, 80), (87, 92), (25, 6), (66, 95)]
+    chips = "".join(f'<span style="--x:{x}%;--y:{y}%;--d:{(n * 7) % 11 * -0.9:.1f}s;--t:{9 + (n * 5) % 6}s;--r:{(-1) ** n * (8 + n % 5 * 5)}deg">{TOOL_ICONS[n % len(TOOL_ICONS)]}</span>' for n, (x, y) in enumerate(spots))
     p.append(f'''<div class="lp-hero"><div class="bg-tools" aria-hidden="true">{chips}</div><div class="wrap"><div class="hero-c">
 <p class="eyebrow">{t["eyebrow"].format(v=version)}</p>
 <h1>{t["h1a"]} <em>{t["h1b"]}</em></h1>
 <p class="sub">{t["sub"]}</p>
-<div class="cta"><a class="btn" href="{start_href}">{t["start"]}</a><a class="btn ghost" href="docs/index.html">{t["docs"]}</a></div>
+<div class="cta"><a class="btn" href="download.html">{t["dl"]}</a><a class="btn ghost" href="{start_href}">{t["start"]}</a><a class="btn ghost" href="docs/index.html">{t["docs"]}</a></div>
 <pre class="install" id="inst" tabindex="0"><button class="copy" data-copy="inst" type="button">Copy</button>{E(START_CMDS)}</pre>
 <p class="assure">{"".join("<span>" + E(a) + "</span>" for a in t["assure"])}</p></div>{win}</div></div>''')
     cells = "".join(f"<div><b>{E(n)}</b><span>{E(c)}</span></div>" for n, c in t["stats"])

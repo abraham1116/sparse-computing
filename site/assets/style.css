@@ -478,17 +478,20 @@ html:not([data-theme="dark"]) .vok{color:#2f8f4e}
   @keyframes pop{0%,5%{transform:translateY(8px);opacity:0}15%,100%{transform:none;opacity:1}}
 }
 
-/* the toolbox in the background of the hero: the real command names drift slowly; decorative, hidden from screen readers, off for reduced motion */
+/* the toolbox in the background of the hero: real tool icons (spanner, hammer, gauge, ruler, shield, bolt, magnifier, screwdriver) drift and turn slowly; decorative, hidden from screen readers, off for reduced motion */
 .bg-tools{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.bg-tools span{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);font:500 12px var(--mono);padding:6px 12px 6px 22px;border:1px solid var(--bd);border-radius:99px;background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--mute);white-space:nowrap;opacity:.7}
-.bg-tools span::before{content:"";position:absolute;left:9px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ink)}
-.bg-tools span[style*="--g:1"]::before{background:var(--mark)}
-.bg-tools span[style*="--g:2"]::before{background:#2f8f4e}
-.bg-tools span[style*="--g:3"]::before{background:var(--mute)}
-@media (max-width:1100px){.bg-tools span:nth-child(n+8){display:none}.bg-tools span{opacity:.45}}
+.bg-tools span{position:absolute;left:var(--x);top:var(--y);width:54px;height:54px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%) rotate(var(--r));border:1px solid var(--bd);border-radius:14px;background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--mute);opacity:.75;box-shadow:0 10px 24px -16px #12233f66}
+.bg-tools span:nth-child(3n+1){color:var(--ink)}
+.bg-tools span:nth-child(5n+2){background:color-mix(in srgb,var(--mark) 55%,transparent);color:#12233f;border-color:transparent}
+@media (max-width:1100px){.bg-tools span:nth-child(n+9){display:none}.bg-tools span{opacity:.5}}
 @media (max-width:700px){.bg-tools{display:none}}
 @media (prefers-reduced-motion:no-preference){
-  .bg-tools span{animation:drift var(--t) ease-in-out infinite,appear .8s ease-out both;animation-delay:var(--d),calc(var(--g) * .12s)}
-  @keyframes drift{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(calc(-50% + 10px),calc(-50% - 16px))}}
-  @keyframes appear{from{opacity:0}to{opacity:.7}}
+  .bg-tools span{animation:drift var(--t) ease-in-out infinite,appear .8s ease-out both;animation-delay:var(--d),calc(var(--d) * -.05)}
+  @keyframes drift{0%,100%{transform:translate(-50%,-50%) rotate(var(--r))}50%{transform:translate(calc(-50% + 10px),calc(-50% - 18px)) rotate(calc(var(--r) * -1))}}
+  @keyframes appear{from{opacity:0}to{opacity:.75}}
 }
+.btn.off{background:transparent;color:var(--mute);border-style:dashed;cursor:not-allowed;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.btn.off:hover{background:transparent;color:var(--mute);border-color:var(--bd)}
+.btn.off small{font:400 11px var(--mono);letter-spacing:.02em}
+.dl-card .dl-btns .btn{display:flex;justify-content:space-between}
+.dl-card .dl-build{margin-top:10px}

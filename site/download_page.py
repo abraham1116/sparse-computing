@@ -15,10 +15,10 @@ T = {
   title="Download — Sparse Computing", desc="Install Sparse Computing from the command line today. The desktop app and the Claude Desktop extension are built but not published yet.",
   eyebrow="Download · v{v}", h1="Install it in one line.", sub="It runs on your machine and nothing is sent anywhere unless you click. The command line works today. The desktop app and the Claude Desktop extension are built and tested by hand, and not published yet.",
   cards=[("Command line", "available", "Available now", "Python 3.10 or newer. One line, then your own PC page opens in the browser.", "install", "pip install sparse-computing\nsparse home --open"),
-         ("Desktop app", "soon", "Not published yet", "A folder you unzip and double-click: no Python needed. Built once by hand on one Intel Mac (233 MB), unsigned, so macOS and Windows will warn you. The automatic build has never run.", "none", ""),
+         ("Desktop app", "soon", "Not published yet", "An installer you download and open: no Python needed. The macOS one was built and run by hand on one Intel Mac (88 MB download); the Windows one has never run. Unsigned, so both systems will warn you.", "none", ""),
          ("Claude Desktop extension", "soon", "Not published yet", "A 2 kB bundle that adds Sparse's eight read-only tools to Claude Desktop. Validated and unpacked by hand; never tried inside Claude Desktop.", "none", "")],
   other_h="Other ways in", other=[("uvx --from sparse-computing sparse home --open", "Without installing anything (needs uv)"), ("pipx install sparse-computing", "In its own isolated environment")],
-  build="Build it yourself from the recipe →", dl_for="Download for {os}", dl_names={"mac-arm64": "macOS (Apple silicon)", "mac-x64": "macOS (Intel)", "win-x64": "Windows"}, size="{mb} MB", sha="SHA-256",
+  build="Build it yourself from the recipe →", soon="not published yet", dl_for="Download for {os}", dl_names={"mac-arm64": "macOS (Apple silicon)", "mac-x64": "macOS (Intel)", "win-x64": "Windows"}, size="{mb} MB", sha="SHA-256",
   flow_h="What happens when you click", flow=[("Click", "The file starts downloading."), ("Open the file", "Double-click it in your Downloads."), ("The installer starts", "Follow the steps, then open the app.")],
   flow_note="An illustration of the three steps. Until an installer is published, no file is offered.", warn_h="If your system warns you",
   warn=["<b>macOS</b>: the installer is not signed, so it says the developer cannot be verified. Right-click the app, choose Open, then Open again.", "<b>Windows</b>: SmartScreen warns about unsigned programs. Choose More info, then Run anyway.", "Check the file you downloaded against its SHA-256 on this page before you open it."], copy="Copy", pick="Your system", detected="Detected: {os}",
@@ -33,10 +33,10 @@ T = {
   title="Télécharger — Sparse Computing", desc="Installez Sparse Computing en ligne de commande dès aujourd'hui. L'application de bureau et l'extension Claude Desktop sont construites mais pas encore publiées.",
   eyebrow="Télécharger · v{v}", h1="Installez-le en une ligne.", sub="Il tourne sur votre machine et rien n'est envoyé nulle part sans votre clic. La ligne de commande fonctionne aujourd'hui. L'application de bureau et l'extension Claude Desktop sont construites et testées à la main, pas encore publiées.",
   cards=[("Ligne de commande", "available", "Disponible", "Python 3.10 ou plus récent. Une ligne, puis la page de votre PC s'ouvre dans le navigateur.", "install", "pip install sparse-computing\nsparse home --open"),
-         ("Application de bureau", "soon", "Pas encore publiée", "Un dossier à décompresser puis à ouvrir d'un double-clic : sans Python. Construit une fois à la main sur un seul Mac Intel (233 Mo), non signé : macOS et Windows vous avertiront. La construction automatique n'a jamais tourné.", "none", ""),
+         ("Application de bureau", "soon", "Pas encore publiée", "Un installeur à télécharger puis à ouvrir : sans Python. Celui de macOS a été construit et lancé à la main sur un seul Mac Intel (88 Mo à télécharger) ; celui de Windows n'a jamais tourné. Non signés : les deux systèmes vous avertiront.", "none", ""),
          ("Extension Claude Desktop", "soon", "Pas encore publiée", "Un paquet de 2 ko qui ajoute les huit outils en lecture seule de Sparse à Claude Desktop. Validé et déballé à la main ; jamais essayé dans Claude Desktop.", "none", "")],
   other_h="Autres façons", other=[("uvx --from sparse-computing sparse home --open", "Sans rien installer (demande uv)"), ("pipx install sparse-computing", "Dans son propre environnement isolé")],
-  build="Le construire vous-même avec la recette →", dl_for="Télécharger pour {os}", dl_names={"mac-arm64": "macOS (Apple silicon)", "mac-x64": "macOS (Intel)", "win-x64": "Windows"}, size="{mb} Mo", sha="SHA-256",
+  build="Le construire vous-même avec la recette →", soon="pas encore publié", dl_for="Télécharger pour {os}", dl_names={"mac-arm64": "macOS (Apple silicon)", "mac-x64": "macOS (Intel)", "win-x64": "Windows"}, size="{mb} Mo", sha="SHA-256",
   flow_h="Ce qui se passe quand vous cliquez", flow=[("Cliquer", "Le fichier se télécharge."), ("Ouvrir le fichier", "Double-clic dans vos Téléchargements."), ("L'installeur démarre", "Suivez les étapes, puis ouvrez l'application.")],
   flow_note="Une illustration des trois étapes. Tant qu'aucun installeur n'est publié, aucun fichier n'est proposé.", warn_h="Si votre système vous avertit",
   warn=["<b>macOS</b> : l'installeur n'est pas signé, le système dit donc que le développeur ne peut pas être vérifié. Clic droit sur l'application, Ouvrir, puis Ouvrir encore.", "<b>Windows</b> : SmartScreen avertit pour les programmes non signés. Choisissez Informations complémentaires, puis Exécuter quand même.", "Comparez le fichier téléchargé avec son SHA-256 indiqué sur cette page avant de l'ouvrir."], copy="Copier", pick="Votre système", detected="Détecté : {os}",
@@ -63,10 +63,21 @@ def render(lang: str, version: str) -> None:
     alt = "fr/download.html" if lang == "en" else "../download.html"
     cards = ""
     for n, (h, state, badge, body, kind, cmd) in enumerate(t["cards"]):
-        if n == 1 and ASSETS:
-            btns = "".join(f'<a class="btn dlbtn" data-key="{E(a["os"] + "-" + a["arch"])}" href="{E(a["url"])}" download>{E(t["dl_for"].format(os=t["dl_names"].get(a["os"] + "-" + a["arch"], a["os"])))} ↓</a>'
-                           f'<span class="dlmeta">{E(a["file"])} · {E(t["size"].format(mb=a["size_mb"]))} · {t["sha"]} {E(a["sha256"][:16])}…</span>' for a in ASSETS)
-            cards += f'<div class="dl-card available"><span class="dl-badge available">{E("Available now" if lang == "en" else "Disponible")}</span><h3>{E(h)}</h3><p>{E(body)}</p><div class="dl-btns">{btns}</div></div>'
+        if n == 1:                                       # the desktop app: one button per system, real when published, plainly "soon" when not
+            by_key = {a["os"] + "-" + a["arch"]: a for a in ASSETS}
+            btns, any_live = "", False
+            for key in ("mac-arm64", "mac-x64", "win-x64"):
+                label = t["dl_for"].format(os=t["dl_names"][key])
+                a = by_key.get(key)
+                if a:
+                    any_live = True
+                    btns += (f'<a class="btn dlbtn" data-key="{key}" href="{E(a["url"])}" download>{E(label)} ↓</a>'
+                             f'<span class="dlmeta">{E(a["file"])} · {E(t["size"].format(mb=a["size_mb"]))} · {t["sha"]} {E(a["sha256"][:16])}…</span>')
+                else:
+                    btns += f'<span class="btn dlbtn off" data-key="{key}" aria-disabled="true">{E(label)}<small>{E(t["soon"])}</small></span>'
+            state, badge = ("available", "Available now" if lang == "en" else "Disponible") if any_live else ("soon", t["cards"][1][2])
+            cards += (f'<div class="dl-card {state}"><span class="dl-badge {state}">{E(badge)}</span><h3>{E(h)}</h3><p>{E(body)}</p><div class="dl-btns">{btns}</div>'
+                      f'<a class="dl-build" href="{REPO}/tree/main/packaging/app" rel="noopener">{t["build"]}</a></div>')
             continue
         action = (f'<pre class="cmd" id="c{n}" tabindex="0"><button class="copy" data-copy="c{n}" type="button">{t["copy"]}</button>{E(cmd)}</pre>'
                   if kind == "install" else f'<a class="dl-build" href="{REPO}/tree/main/packaging/{"app" if n == 1 else "mcpb"}" rel="noopener">{t["build"]}</a>')
